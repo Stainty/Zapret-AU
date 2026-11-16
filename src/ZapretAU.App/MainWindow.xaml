@@ -10,6 +10,7 @@
         Height="880" Width="820"
         MinHeight="700" MinWidth="740"
         WindowStartupLocation="CenterScreen"
+        Icon="Assets/app.ico"
         Background="#F8FAFC"
         FontFamily="Segoe UI, Segoe UI Variable, sans-serif">
 
@@ -63,9 +64,12 @@
 
             <StackPanel Grid.Column="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border CornerRadius="6" Background="#0F1115" Width="30" Height="30" Margin="0,0,10,0">
+                        <Image Source="Assets/icon.png" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
                     <TextBlock Text="Zapret-AU" FontSize="20" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
                     <Border Background="#E0E7FF" CornerRadius="4" Margin="10,0,0,0" Padding="6,2" VerticalAlignment="Center">
-                        <TextBlock Text="v0.6.0 (Этап 6)" FontSize="11" FontWeight="SemiBold" Foreground="#3730A3"/>
+                        <TextBlock Text="v1.0.0" FontSize="11" FontWeight="SemiBold" Foreground="#3730A3"/>
                     </Border>
                 </StackPanel>
                 <TextBlock Text="Менеджер обновлений Flowseal Zapret: BAT-режим и управление службой Windows" 

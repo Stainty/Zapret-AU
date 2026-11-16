@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -54,6 +53,9 @@ public class TrayIconManager : IDisposable
     [DllImport("shell32.dll", CharSet = CharSet.Auto)]
     private static extern bool Shell_NotifyIcon(int dwMessage, ref NOTIFYICONDATA lpData);
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Auto)]
+    private static extern IntPtr GetModuleHandle(string? lpModuleName);
+
     [DllImport("user32.dll")]
     private static extern IntPtr LoadIcon(IntPtr hInstance, IntPtr lpIconName);
 
@@ -83,8 +85,13 @@ public class TrayIconManager : IDisposable
         _hwndSource = HwndSource.FromHwnd(_hwnd);
         _hwndSource?.AddHook(WndProc);
 
-        // Load default application icon (IDI_APPLICATION = 32512)
-        _iconHandle = LoadIcon(IntPtr.Zero, (IntPtr)32512);
+        // Load application embedded icon (resource ID 1 set via <ApplicationIcon>), fallback to IDI_APPLICATION
+        var hModule = GetModuleHandle(null);
+        _iconHandle = LoadIcon(hModule, (IntPtr)1);
+        if (_iconHandle == IntPtr.Zero)
+        {
+            _iconHandle = LoadIcon(IntPtr.Zero, (IntPtr)32512);
+        }
 
         var nid = CreateNotifyData();
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
