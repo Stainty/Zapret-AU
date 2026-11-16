@@ -7,8 +7,8 @@
         xmlns:converters="clr-namespace:ZapretAU.App.Converters"
         mc:Ignorable="d"
         Title="Zapret-AU — Автообновление Flowseal Zapret" 
-        Height="840" Width="800"
-        MinHeight="680" MinWidth="720"
+        Height="880" Width="820"
+        MinHeight="700" MinWidth="740"
         WindowStartupLocation="CenterScreen"
         Background="#F8FAFC"
         FontFamily="Segoe UI, Segoe UI Variable, sans-serif">
@@ -65,10 +65,10 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Zapret-AU" FontSize="20" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
                     <Border Background="#E0E7FF" CornerRadius="4" Margin="10,0,0,0" Padding="6,2" VerticalAlignment="Center">
-                        <TextBlock Text="v0.4.0 (Этап 4)" FontSize="11" FontWeight="SemiBold" Foreground="#3730A3"/>
+                        <TextBlock Text="v0.5.0 (Этап 5)" FontSize="11" FontWeight="SemiBold" Foreground="#3730A3"/>
                     </Border>
                 </StackPanel>
-                <TextBlock Text="Менеджер транзакционных обновлений Flowseal Zapret с сохранением конфигурации" 
+                <TextBlock Text="Менеджер обновлений Flowseal Zapret: BAT-режим и управление службой Windows" 
                            FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
             </StackPanel>
 
@@ -163,7 +163,83 @@
                     </StackPanel>
                 </Border>
 
-                <!-- CARD 2: ОБНОВЛЕНИЯ И УСТАНОВКА (ЭТАП 4) -->
+                <!-- CARD 2: СПОСОБ ЗАПУСКА И УПРАВЛЕНИЕ (ЭТАП 5) -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Способ запуска и управление процессами" Style="{StaticResource SectionTitleStyle}"/>
+
+                        <!-- Current status alert -->
+                        <Border Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Текущее состояние системы:" Style="{StaticResource LabelStyle}"/>
+                                <TextBlock Text="{Binding RuntimeStatus.StatusSummary}" FontWeight="Medium" FontSize="13" Foreground="#0F172A" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Two Column Control: Service vs BAT -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- COLUMN 1: WINDOWS SERVICE -->
+                            <Border Grid.Column="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="Служба Windows (zapret)" FontWeight="Bold" FontSize="13" Foreground="#0F172A" Margin="0,0,0,6"/>
+                                    <TextBlock Text="{Binding RuntimeStatus.ServiceState, StringFormat='Состояние: {0}'}" Style="{StaticResource ValueStyle}"/>
+                                    <TextBlock Text="{Binding RuntimeStatus.ServiceStrategyName, StringFormat='Стратегия: {0}', TargetNullValue='Стратегия: не назначена'}" 
+                                               FontSize="11" Foreground="#64748B" Margin="0,2,0,10"/>
+
+                                    <!-- Service Actions -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <Button Command="{Binding StartServiceCommand}" Content="Запустить" Height="28" Padding="10,0" Margin="0,0,6,0"
+                                                Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand"/>
+                                        <Button Command="{Binding StopServiceCommand}" Content="Остановить" Height="28" Padding="10,0" Margin="0,0,6,0"
+                                                Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"/>
+                                        <Button Command="{Binding InstallServiceCommand}" Content="Установить" Height="28" Padding="10,0"
+                                                Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand"/>
+                                    </StackPanel>
+
+                                    <Button Command="{Binding UninstallServiceCommand}" Content="Удалить службу из Windows" Height="24" Padding="8,0"
+                                            Background="Transparent" BorderThickness="0" Foreground="#DC2626" FontSize="11" Cursor="Hand" HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- COLUMN 2: BAT STRATEGY -->
+                            <Border Grid.Column="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="Запуск через BAT-стратегию" FontWeight="Bold" FontSize="13" Foreground="#0F172A" Margin="0,0,0,6"/>
+                                    <TextBlock Text="Выбор стратегии:" Style="{StaticResource LabelStyle}"/>
+                                    <ComboBox ItemsSource="{Binding SelectedInstallation.AvailableStrategies}"
+                                              SelectedItem="{Binding SelectedStrategy}"
+                                              Height="30" VerticalContentAlignment="Center"
+                                              Padding="8,0" Background="#FFFFFF" BorderBrush="#CBD5E1" Margin="0,0,0,10"/>
+
+                                    <!-- BAT Actions -->
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Command="{Binding LaunchBatCommand}" Content="▶ Запустить BAT" Height="28" Padding="12,0" Margin="0,0,6,0"
+                                                Background="#059669" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand"/>
+                                        <Button Command="{Binding StopBatCommand}" Content="⏹ Остановить BAT" Height="28" Padding="10,0"
+                                                Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Process commandline preview (if running) -->
+                        <StackPanel Margin="0,0,0,0">
+                            <TextBlock Text="Аргументы запущенного winws.exe:" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Text="{Binding RuntimeStatus.RunningProcessCommandLine, Mode=OneWay, TargetNullValue='Процесс winws.exe не запущен'}"
+                                     IsReadOnly="True" TextWrapping="Wrap" MaxHeight="55"
+                                     VerticalScrollBarVisibility="Auto" Background="#F8FAFC" BorderBrush="#E2E8F0"
+                                     FontSize="11" FontFamily="Consolas, monospace" Foreground="#475569" Padding="6"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- CARD 3: ОБНОВЛЕНИЯ И УСТАНОВКА -->
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <Grid Margin="0,0,0,10">
@@ -265,58 +341,6 @@
                                  IsReadOnly="True" TextWrapping="Wrap" MaxHeight="80"
                                  VerticalScrollBarVisibility="Auto" Background="#F8FAFC" BorderBrush="#E2E8F0"
                                  FontSize="11" Foreground="#475569" Padding="6"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- CARD 3: СПОСОБ ЗАПУСКА И СОСТОЯНИЕ -->
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <TextBlock Text="Способ запуска и состояние процессов" Style="{StaticResource SectionTitleStyle}"/>
-
-                        <!-- Current status alert -->
-                        <Border Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
-                            <StackPanel>
-                                <TextBlock Text="Текущее состояние системы:" Style="{StaticResource LabelStyle}"/>
-                                <TextBlock Text="{Binding RuntimeStatus.StatusSummary}" FontWeight="Medium" FontSize="13" Foreground="#0F172A" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Service Info -->
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Служба Windows (zapret):" Style="{StaticResource LabelStyle}"/>
-                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10,8">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding RuntimeStatus.ServiceState, StringFormat='Состояние: {0}'}" Style="{StaticResource ValueStyle}"/>
-                                        <TextBlock Text="{Binding RuntimeStatus.ServiceStrategyName, StringFormat='Стратегия службы: {0}', TargetNullValue='Стратегия службы: не задана'}" 
-                                                   FontSize="11" Foreground="#64748B" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-
-                            <!-- BAT Strategy Selection -->
-                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                <TextBlock Text="Предпочитаемая BAT-стратегия:" Style="{StaticResource LabelStyle}"/>
-                                <ComboBox ItemsSource="{Binding SelectedInstallation.AvailableStrategies}"
-                                          SelectedItem="{Binding SelectedStrategy}"
-                                          Height="36" VerticalContentAlignment="Center"
-                                          Padding="8,0" Background="#FFFFFF" BorderBrush="#CBD5E1"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- Process commandline preview (if running) -->
-                        <StackPanel Margin="0,4,0,0">
-                            <TextBlock Text="Аргументы запущенного winws.exe:" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Text="{Binding RuntimeStatus.RunningProcessCommandLine, Mode=OneWay, TargetNullValue='Процесс winws.exe не запущен'}"
-                                     IsReadOnly="True" TextWrapping="Wrap" MaxHeight="60"
-                                     VerticalScrollBarVisibility="Auto" Background="#F8FAFC" BorderBrush="#E2E8F0"
-                                     FontSize="11" FontFamily="Consolas, monospace" Foreground="#475569" Padding="6"/>
-                        </StackPanel>
                     </StackPanel>
                 </Border>
 

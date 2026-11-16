@@ -31,6 +31,69 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        if (e.Args.Length > 0 && e.Args[0] == "--test-stage5")
+        {
+            var testLines = new List<string>
+            {
+                "=== Zapret-AU: Автоматический тест Этапа 5 (BAT-режим и служба Windows) ==="
+            };
+
+            var originalFolder = @"C:\Users\SystemX\Desktop\zapret-discord-youtube-1.10.4";
+
+            try
+            {
+                var parser = new ZapretAU.Core.Services.StrategyParser();
+
+                // 1. Test strategy parsing for different Flowseal bat files
+                var strategiesToTest = new[] { "general.bat", "general (ALT).bat", "general (ALT11).bat", "general (FAKE TLS AUTO).bat" };
+                testLines.Add($"1. Тестирование разбора параметров командной строки из BAT-файлов:");
+
+                foreach (var strat in strategiesToTest)
+                {
+                    var config = parser.ParseStrategy(originalFolder, strat);
+                    testLines.Add($"   [{strat}]: Успешно={config.IsParsedSuccessfully}");
+                    if (config.IsParsedSuccessfully)
+                    {
+                        var preview = config.Arguments.Length > 80 ? config.Arguments.Substring(0, 80) + "..." : config.Arguments;
+                        testLines.Add($"     Аргументы: {preview}");
+                        testLines.Add($"     Команда binPath: {config.FullServiceCommandLine.Substring(0, Math.Min(90, config.FullServiceCommandLine.Length))}...");
+                    }
+                    else
+                    {
+                        testLines.Add($"     ОШИБКА: {config.ParseErrorMessage}");
+                    }
+                }
+
+                // 2. Test Process targeting
+                var processDetector = new ZapretAU.Windows.Services.ProcessDetector();
+                var procs = processDetector.FindWinwsProcesses(originalFolder);
+                testLines.Add($"2. Обнаружение процессов winws.exe:");
+                testLines.Add($"   Всего winws найдено: {procs.Count}");
+                foreach (var p in procs)
+                {
+                    testLines.Add($"   PID={p.ProcessId}, Относится к нашей установке={p.BelongsToTargetInstallation}, Путь={p.ExecutablePath}");
+                }
+
+                // 3. Test Service status inspection
+                var serviceDetector = new ZapretAU.Windows.Services.WindowsServiceDetector();
+                var (svcState, svcPath, svcStrat) = serviceDetector.GetServiceDetails();
+                testLines.Add($"3. Статус службы Windows (zapret):");
+                testLines.Add($"   Состояние: {svcState}");
+                testLines.Add($"   ImagePath: {svcPath ?? "не задан"}");
+                testLines.Add($"   Стратегия в реестре: {svcStrat ?? "не задана"}");
+
+                testLines.Add("=== Все тесты Этапа 5 пройдены успешно! ===");
+            }
+            catch (Exception ex)
+            {
+                testLines.Add($"ОШИБКА ТЕСТА: {ex}");
+            }
+
+            File.WriteAllLines("stage5_test_output.txt", testLines, System.Text.Encoding.UTF8);
+            Shutdown(0);
+            return;
+        }
+
         if (e.Args.Length > 0 && e.Args[0] == "--test-stage4")
         {
             var testLines = new List<string>

@@ -21,6 +21,8 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly GitHubReleaseService _gitHubService = new();
     private readonly WindowsRuntimeStateController _runtimeController = new();
     private readonly UpdateService _updateService;
+    private readonly WindowsServiceManager _serviceManager = new();
+    private readonly BatLauncherService _batLauncher = new();
 
     private ZapretInstallation? _selectedInstallation;
     private ZapretRuntimeStatus _runtimeStatus = new();
@@ -170,6 +172,7 @@ public class MainViewModel : INotifyPropertyChanged
         set => SetField(ref _statusMessage, value);
     }
 
+    // Commands
     public ICommand ScanCommand { get; }
     public ICommand RefreshStatusCommand { get; }
     public ICommand BrowseFolderCommand { get; }
@@ -179,6 +182,15 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand CheckUpdatesCommand { get; }
     public ICommand DownloadReleaseCommand { get; }
     public ICommand ApplyUpdateCommand { get; }
+
+    // Stage 5: Execution Mode & Service Management Commands
+    public ICommand LaunchBatCommand { get; }
+    public ICommand StopBatCommand { get; }
+    public ICommand InstallServiceCommand { get; }
+    public ICommand StartServiceCommand { get; }
+    public ICommand StopServiceCommand { get; }
+    public ICommand UninstallServiceCommand { get; }
+    public ICommand ReinstallServiceCommand { get; }
 
     public MainViewModel()
     {
@@ -193,6 +205,15 @@ public class MainViewModel : INotifyPropertyChanged
         CheckUpdatesCommand = new AsyncRelayCommand(CheckUpdatesAsync);
         DownloadReleaseCommand = new AsyncRelayCommand(DownloadReleaseAsync);
         ApplyUpdateCommand = new AsyncRelayCommand(ApplyUpdateAsync);
+
+        // Stage 5 commands
+        LaunchBatCommand = new RelayCommand(LaunchBat);
+        StopBatCommand = new RelayCommand(StopBat);
+        InstallServiceCommand = new RelayCommand(InstallService);
+        StartServiceCommand = new RelayCommand(StartService);
+        StopServiceCommand = new RelayCommand(StopService);
+        UninstallServiceCommand = new RelayCommand(UninstallService);
+        ReinstallServiceCommand = new RelayCommand(ReinstallService);
     }
 
     public async Task InitializeAsync()
@@ -281,6 +302,169 @@ public class MainViewModel : INotifyPropertyChanged
         StatusMessage = $"Статус обновлен в {DateTime.Now:HH:mm:ss}";
         OnPropertyChanged(nameof(SelectedInstallation));
     }
+
+    // --- STAGE 5: BAT LAUNCH & STOP ---
+
+    private void LaunchBat()
+    {
+        if (_selectedInstallation == null || string.IsNullOrEmpty(_selectedStrategy)) return;
+
+        // Check if service is currently running
+        if (_runtimeStatus.ServiceState == ServiceState.Running)
+        {
+            var confirm = MessageBox.Show(
+                $"Внимание: служба Windows zapret сейчас запущена!\n\n" +
+                $"Одновременная работа службы и BAT-файла приведёт к конфликту драйвера WinDivert.\n\n" +
+                $"Остановить службу zapret и запустить BAT-стратегию '{_selectedStrategy}'?",
+                "Переключение на BAT-режим",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (confirm != MessageBoxResult.Yes) return;
+
+            _serviceManager.StopService();
+        }
+
+        // Check if another winws is already running
+        if (_runtimeStatus.RunningProcessIds.Count > 0)
+        {
+            var confirm = MessageBox.Show(
+                $"Экземпляр winws.exe уже запущен (PID: {string.Join(", ", _runtimeStatus.RunningProcessIds)}).\n\n" +
+                $"Остановить предыдущий процесс перед запуском новой стратегии?",
+                "Процесс уже запущен",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirm == MessageBoxResult.Yes)
+            {
+                _batLauncher.StopBatProcesses(_selectedInstallation.FolderPath);
+            }
+        }
+
+        StatusMessage = $"Запуск стратегии {_selectedStrategy}...";
+        var success = _batLauncher.LaunchBatStrategy(_selectedInstallation.FolderPath, _selectedStrategy);
+
+        if (success)
+        {
+            Thread.Sleep(1000);
+            RefreshStatus();
+            StatusMessage = $"Стратегия {_selectedStrategy} запущена в фоновом окне";
+        }
+        else
+        {
+            StatusMessage = $"Не удалось запустить {_selectedStrategy}";
+            MessageBox.Show($"Не удалось запустить стратегию {_selectedStrategy}.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void StopBat()
+    {
+        if (_selectedInstallation == null) return;
+
+        StatusMessage = "Остановка процессов winws.exe...";
+        var stopped = _batLauncher.StopBatProcesses(_selectedInstallation.FolderPath);
+        RefreshStatus();
+
+        if (stopped)
+        {
+            StatusMessage = "Процессы winws.exe успешно остановлены";
+        }
+        else
+        {
+            StatusMessage = "Не удалось остановить некоторые процессы";
+        }
+    }
+
+    // --- STAGE 5: SERVICE MANAGEMENT ---
+
+    private void InstallService()
+    {
+        if (_selectedInstallation == null || string.IsNullOrEmpty(_selectedStrategy)) return;
+
+        var confirm = MessageBox.Show(
+            $"Установить службу Windows zapret со стратегией '{_selectedStrategy}'?\n\n" +
+            $"• Исполняемый файл: {_selectedInstallation.FolderPath}\\bin\\winws.exe\n" +
+            $"• Тип запуска: Автоматически при входе в систему (start=auto)\n" +
+            $"• Служба будет настроена в точном соответствии с правилами Flowseal service.bat.\n\n" +
+            $"Если сейчас запущен BAT-процесс, он будет автоматически остановлен во избежание конфликта.",
+            "Установка службы Windows",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        // Stop BAT process if running
+        if (_runtimeStatus.RunningProcessIds.Count > 0)
+        {
+            _batLauncher.StopBatProcesses(_selectedInstallation.FolderPath);
+        }
+
+        StatusMessage = $"Установка службы zapret ({_selectedStrategy})...";
+        var result = _serviceManager.InstallService(_selectedInstallation.FolderPath, _selectedStrategy, startNow: true);
+        RefreshStatus();
+
+        StatusMessage = result.Message;
+        MessageBox.Show(result.Message, result.Success ? "Служба установлена" : "Ошибка",
+            MessageBoxButton.OK, result.Success ? MessageBoxImage.Information : MessageBoxImage.Error);
+    }
+
+    private void StartService()
+    {
+        if (_runtimeStatus.RunningProcessIds.Count > 0)
+        {
+            var confirm = MessageBox.Show(
+                $"Обнаружен активный BAT-процесс winws.exe (PID: {string.Join(", ", _runtimeStatus.RunningProcessIds)}).\n\n" +
+                $"Остановить BAT-процесс перед запуском службы?",
+                "Конфликт режимов",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (confirm != MessageBoxResult.Yes) return;
+            if (_selectedInstallation != null) _batLauncher.StopBatProcesses(_selectedInstallation.FolderPath);
+        }
+
+        StatusMessage = "Запуск службы zapret...";
+        var started = _serviceManager.StartService();
+        RefreshStatus();
+
+        StatusMessage = started ? "Служба zapret успешно запущена" : "Не удалось запустить службу zapret";
+    }
+
+    private void StopService()
+    {
+        StatusMessage = "Остановка службы zapret...";
+        var stopped = _serviceManager.StopService();
+        RefreshStatus();
+
+        StatusMessage = stopped ? "Служба zapret остановлена" : "Не удалось остановить службу zapret";
+    }
+
+    private void UninstallService()
+    {
+        var confirm = MessageBox.Show(
+            $"Вы действительно хотите полностью удалить службу Windows zapret?\n\n" +
+            $"Файлы вашей установки Zapret, пользовательские списки и настройки останутся НЕтронутыми.",
+            "Подтверждение удаления службы",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        StatusMessage = "Удаление службы zapret...";
+        var result = _serviceManager.UninstallService();
+        RefreshStatus();
+
+        StatusMessage = result.Message;
+        MessageBox.Show(result.Message, result.Success ? "Служба удалена" : "Ошибка",
+            MessageBoxButton.OK, result.Success ? MessageBoxImage.Information : MessageBoxImage.Error);
+    }
+
+    private void ReinstallService()
+    {
+        InstallService();
+    }
+
+    // --- RELEASES & UPDATES ---
 
     public async Task CheckUpdatesAsync()
     {
@@ -381,10 +565,8 @@ public class MainViewModel : INotifyPropertyChanged
             return;
         }
 
-        // Check if downloaded archive is ready
         if (string.IsNullOrEmpty(DownloadedArchivePath) || !File.Exists(DownloadedArchivePath) || DownloadedArchiveResult == null || !DownloadedArchiveResult.IsValid)
         {
-            // Auto-download first
             if (LatestRelease != null && !string.IsNullOrEmpty(LatestRelease.ZipAssetUrl))
             {
                 var ask = MessageBox.Show(
