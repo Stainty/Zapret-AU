@@ -11,6 +11,9 @@
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+publish/
+*_test_output.txt
+diag_output.txt
 
 ## ZapretAU runtime data
 data/
