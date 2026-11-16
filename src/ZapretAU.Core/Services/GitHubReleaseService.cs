@@ -30,7 +30,7 @@ public class GitHubReleaseService
     {
         var url = $"https://api.github.com/repos/{repoOwner}/{repoName}/releases/latest";
 
-        using var response = await HttpClient.GetAsync(url, cancellationToken);
+        using var response = await HttpClient.GetAsync(url, cancellationToken).ConfigureAwait(false);
 
         if (response.StatusCode is HttpStatusCode.Forbidden or (HttpStatusCode)429)
         {
@@ -52,8 +52,8 @@ public class GitHubReleaseService
             throw new HttpRequestException($"Ошибка получения релиза с GitHub: HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
         }
 
-        using var jsonStream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var doc = await JsonDocument.ParseAsync(jsonStream, cancellationToken: cancellationToken);
+        using var jsonStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+        using var doc = await JsonDocument.ParseAsync(jsonStream, cancellationToken: cancellationToken).ConfigureAwait(false);
         var root = doc.RootElement;
 
         var tagName = root.GetProperty("tag_name").GetString() ?? string.Empty;
@@ -119,21 +119,21 @@ public class GitHubReleaseService
 
         try
         {
-            using var response = await HttpClient.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            using var response = await HttpClient.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
 
             var totalBytes = response.Content.Headers.ContentLength ?? -1L;
 
-            using (var contentStream = await response.Content.ReadAsStreamAsync(cancellationToken))
+            using (var contentStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false))
             using (var fileStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
             {
                 var buffer = new byte[81920];
                 long totalRead = 0;
                 int bytesRead;
 
-                while ((bytesRead = await contentStream.ReadAsync(buffer, 0, buffer.Length, cancellationToken)) > 0)
+                while ((bytesRead = await contentStream.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false)) > 0)
                 {
-                    await fileStream.WriteAsync(buffer, 0, bytesRead, cancellationToken);
+                    await fileStream.WriteAsync(buffer, 0, bytesRead, cancellationToken).ConfigureAwait(false);
                     totalRead += bytesRead;
 
                     if (totalBytes > 0 && progress != null)
