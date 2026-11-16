@@ -120,4 +120,32 @@ public class ProcessDetector
 
         return results;
     }
+
+    public bool StopProcessesForInstallation(string targetInstallationPath, int timeoutSeconds = 5)
+    {
+        var processes = FindWinwsProcesses(targetInstallationPath);
+        var targetProcesses = processes.Where(p => p.BelongsToTargetInstallation).ToList();
+
+        if (targetProcesses.Count == 0) return true;
+
+        foreach (var p in targetProcesses)
+        {
+            try
+            {
+                using var proc = Process.GetProcessById(p.ProcessId);
+                proc.Kill(entireProcessTree: true);
+                proc.WaitForExit(timeoutSeconds * 1000);
+            }
+            catch
+            {
+                // Process might have already exited
+            }
+        }
+
+        // Verify all target processes are gone
+        var remaining = FindWinwsProcesses(targetInstallationPath)
+            .Where(p => p.BelongsToTargetInstallation).ToList();
+
+        return remaining.Count == 0;
+    }
 }

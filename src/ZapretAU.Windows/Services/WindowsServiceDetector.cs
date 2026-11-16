@@ -104,4 +104,38 @@ public class WindowsServiceDetector
             return false;
         }
     }
+
+    public bool StartService(int timeoutSeconds = 10)
+    {
+        try
+        {
+            using var sc = new ServiceController(ServiceName);
+            if (sc.Status == ServiceControllerStatus.Running) return true;
+
+            sc.Start();
+            sc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(timeoutSeconds));
+            return sc.Status == ServiceControllerStatus.Running;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public bool StopService(int timeoutSeconds = 10)
+    {
+        try
+        {
+            using var sc = new ServiceController(ServiceName);
+            if (sc.Status == ServiceControllerStatus.Stopped) return true;
+
+            sc.Stop();
+            sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(timeoutSeconds));
+            return sc.Status == ServiceControllerStatus.Stopped;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 }

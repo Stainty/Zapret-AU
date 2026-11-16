@@ -1,0 +1,336 @@
+using System.IO.Compression;
+using ZapretAU.Core.Interfaces;
+using ZapretAU.Core.Models;
+using ZapretAU.Core.Utils;
+
+namespace ZapretAU.Core.Services;
+
+public class UpdateService
+{
+    private readonly BackupService _backupService;
+    private readonly IpSetStorageService _ipSetStorageService;
+    private readonly GitHubReleaseService _gitHubService;
+    private readonly IRuntimeStateController _runtimeController;
+    private readonly ZapretDetector _detector = new();
+
+    private const string MarkerNone = "203.0.113.113/32";
+
+    public UpdateService(
+        BackupService backupService,
+        IpSetStorageService ipSetStorageService,
+        GitHubReleaseService gitHubService,
+        IRuntimeStateController runtimeController)
+    {
+        _backupService = backupService;
+        _ipSetStorageService = ipSetStorageService;
+        _gitHubService = gitHubService;
+        _runtimeController = runtimeController;
+    }
+
+    public async Task<UpdateResult> ApplyUpdateAsync(
+        ZapretInstallation installation,
+        string zipArchiveFilePath,
+        ServiceSnapshotInfo serviceInfo,
+        IProgress<UpdateProgressInfo>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        await Task.Yield();
+
+        var result = new UpdateResult
+        {
+            PreviousVersion = installation.Version
+        };
+
+        void Log(string message, UpdateStep step, double pct)
+        {
+            var line = $"[{DateTime.Now:HH:mm:ss}] {message}";
+            result.OperationLog.Add(line);
+            progress?.Report(new UpdateProgressInfo
+            {
+                Step = step,
+                StepDescription = message,
+                Percentage = pct
+            });
+        }
+
+        string? backupFolder = null;
+        string? stagingFolder = null;
+
+        try
+        {
+            // 1. Check prerequisites
+            Log("Проверка предварительных условий и архива...", UpdateStep.CheckPrerequisites, 5);
+            var archiveVerification = _gitHubService.VerifyReleaseArchive(zipArchiveFilePath);
+            if (!archiveVerification.IsValid)
+            {
+                throw new InvalidOperationException($"Релизный архив не прошёл проверку: {archiveVerification.ErrorMessage}");
+            }
+
+            if (!Directory.Exists(installation.FolderPath))
+            {
+                throw new DirectoryNotFoundException($"Папка установки не найдена: {installation.FolderPath}");
+            }
+
+            // 2. Create Pre-Update Snapshot
+            Log("Создание контрольного снимка перед обновлением...", UpdateStep.CreateBackup, 15);
+            var manifest = _backupService.CreateSnapshot(installation, serviceInfo);
+            result.BackupId = manifest.BackupId;
+            backupFolder = Path.Combine(_backupService.GetBackupsDirectory(installation.FolderPath), manifest.BackupId);
+            Log($"Снимок успешно создан: {manifest.BackupId} ({manifest.Files.Count} файлов)", UpdateStep.CreateBackup, 25);
+
+            // 3. Prepare Staging
+            Log("Распаковка новой версии в промежуточную папку (staging)...", UpdateStep.PrepareStaging, 35);
+            stagingFolder = Path.Combine(Path.GetTempPath(), "ZapretAU", "Staging", $"staging_{DateTime.Now:yyyyMMdd_HHmmss}");
+            Directory.CreateDirectory(stagingFolder);
+
+            ExtractZipWithPrefixStripping(zipArchiveFilePath, stagingFolder, archiveVerification.RootPrefix);
+
+            // Extract new version number from staging's service.bat
+            var stagingServiceBat = Path.Combine(stagingFolder, "service.bat");
+            if (File.Exists(stagingServiceBat))
+            {
+                var newVer = _detector.InspectInstallation(stagingFolder).Version;
+                result.NewVersion = newVer;
+            }
+
+            // 4. Preserve User Data
+            Log("Наложение защищённых и пользовательских файлов на новую версию...", UpdateStep.PreserveUserData, 50);
+            PreserveUserDataInStaging(installation.FolderPath, stagingFolder);
+
+            // 5. Prepare IPSet
+            Log("Синхронизация IPSet: объединение официальной базы и пользовательского слоя...", UpdateStep.PrepareIpSet, 65);
+            PrepareIpSetInStaging(installation.FolderPath, stagingFolder);
+
+            // 6. Stop Running Processes
+            Log("Остановка работающих экземпляров Zapret...", UpdateStep.StopRunningProcesses, 75);
+            if (serviceInfo.State == ServiceState.Running)
+            {
+                Log("Остановка службы Windows zapret...", UpdateStep.StopRunningProcesses, 77);
+                _runtimeController.StopService(timeoutSeconds: 10);
+            }
+            _runtimeController.StopProcesses(installation.FolderPath, timeoutSeconds: 5);
+
+            // 7. Apply Files
+            Log("Применение обновленных файлов к установке...", UpdateStep.ApplyFiles, 85);
+            CopyDirectoryContent(stagingFolder, installation.FolderPath);
+
+            // 8. Verify Installation
+            Log("Проверка целостности обновленной установки...", UpdateStep.VerifyInstallation, 92);
+            var verifiedMeta = _detector.InspectInstallation(installation.FolderPath);
+            if (!verifiedMeta.IsValidStructure)
+            {
+                throw new InvalidOperationException("Целостность обновлённой структуры нарушена: отсутствуют ключевые файлы.");
+            }
+
+            // 9. Restore Runtime State
+            Log("Восстановление состояния запуска...", UpdateStep.RestoreRuntimeState, 96);
+            if (serviceInfo.WasInstalled && serviceInfo.State == ServiceState.Running)
+            {
+                Log("Перезапуск службы Windows zapret...", UpdateStep.RestoreRuntimeState, 98);
+                _runtimeController.StartService(timeoutSeconds: 10);
+            }
+
+            // 10. Completed
+            result.Success = true;
+            Log($"Обновление успешно завершено! Установлена версия: {result.NewVersion}", UpdateStep.Completed, 100);
+        }
+        catch (Exception ex)
+        {
+            Log($"ОШИБКА ОБНОВЛЕНИЯ: {ex.Message}. Запуск автоматического отката...", UpdateStep.RolledBack, 90);
+            result.Success = false;
+            result.ErrorMessage = ex.Message;
+
+            // Rollback
+            try
+            {
+                if (backupFolder != null && Directory.Exists(backupFolder))
+                {
+                    Log("Откат: восстановление файлов из резервного снимка...", UpdateStep.RolledBack, 95);
+                    _backupService.RestoreSnapshot(backupFolder, installation.FolderPath);
+
+                    if (serviceInfo.WasInstalled && serviceInfo.State == ServiceState.Running)
+                    {
+                        Log("Откат: запуск исходной службы Windows...", UpdateStep.RolledBack, 98);
+                        _runtimeController.StartService(timeoutSeconds: 10);
+                    }
+
+                    result.WasRolledBack = true;
+                    Log("Откат успешно выполнен. Исходная конфигурация восстановлена без потерь.", UpdateStep.RolledBack, 100);
+                }
+            }
+            catch (Exception rollbackEx)
+            {
+                Log($"КРИТИЧЕСКАЯ ОШИБКА ОТКАТА: {rollbackEx.Message}", UpdateStep.Failed, 100);
+            }
+        }
+        finally
+        {
+            // Cleanup staging
+            if (stagingFolder != null && Directory.Exists(stagingFolder))
+            {
+                try { Directory.Delete(stagingFolder, recursive: true); } catch { }
+            }
+        }
+
+        return result;
+    }
+
+    private static void ExtractZipWithPrefixStripping(string zipPath, string destinationDirectory, string rootPrefix)
+    {
+        using var archive = ZipFile.OpenRead(zipPath);
+        var normPrefix = rootPrefix.Replace('\\', '/');
+
+        foreach (var entry in archive.Entries)
+        {
+            var normName = entry.FullName.Replace('\\', '/');
+            if (normName.EndsWith("/")) continue; // directory marker
+
+            string relativePath = normName;
+            if (!string.IsNullOrEmpty(normPrefix) && normName.StartsWith(normPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                relativePath = normName.Substring(normPrefix.Length);
+            }
+
+            if (string.IsNullOrWhiteSpace(relativePath)) continue;
+
+            // Zip Slip protection
+            if (relativePath.Contains("../") || relativePath.Contains("..\\") || relativePath.StartsWith("/") || relativePath.StartsWith("\\"))
+            {
+                throw new InvalidOperationException($"Небезопасный путь в архиве: {entry.FullName}");
+            }
+
+            var targetFilePath = Path.Combine(destinationDirectory, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            var targetDir = Path.GetDirectoryName(targetFilePath);
+            if (targetDir != null) Directory.CreateDirectory(targetDir);
+
+            entry.ExtractToFile(targetFilePath, overwrite: true);
+        }
+    }
+
+    private static void PreserveUserDataInStaging(string sourceInstallationPath, string stagingPath)
+    {
+        // 1. Protected domain lists
+        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("lists", "list-general-user.txt"));
+        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("lists", "list-exclude-user.txt"));
+        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("lists", "ipset-exclude-user.txt"));
+
+        // 2. Game filter & checks
+        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("utils", "game_filter.enabled"));
+        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("utils", "check_updates.enabled"));
+
+        // 3. UDP fakes
+        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("bin", "ACTIVE_DISCORD_UDP.bin"));
+        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("bin", "ACTIVE_GAME_UDP.bin"));
+
+        // 4. Custom unknown files in source
+        var backupService = new BackupService();
+        var baseDir = backupService.GetBackupsDirectory(sourceInstallationPath);
+        // Copy any custom .bat files in root
+        foreach (var file in Directory.GetFiles(sourceInstallationPath, "*.bat", SearchOption.TopDirectoryOnly))
+        {
+            var name = Path.GetFileName(file);
+            if (string.Equals(name, "service.bat", StringComparison.OrdinalIgnoreCase)) continue;
+            if (name.StartsWith("general", StringComparison.OrdinalIgnoreCase)) continue;
+
+            // User-created custom bat strategy: copy to staging
+            File.Copy(file, Path.Combine(stagingPath, name), overwrite: true);
+        }
+    }
+
+    private void PrepareIpSetInStaging(string sourceInstallationPath, string stagingPath)
+    {
+        var sourceLists = Path.Combine(sourceInstallationPath, "lists");
+        var stagingLists = Path.Combine(stagingPath, "lists");
+        Directory.CreateDirectory(stagingLists);
+
+        var (mode, _, _) = IpSetStorageService.DetectActiveMode(sourceLists);
+
+        // Get new official base from staging (either from backup or active)
+        var stagingBackup = Path.Combine(stagingLists, "ipset-all.txt.backup");
+        var stagingActive = Path.Combine(stagingLists, "ipset-all.txt");
+
+        var newUpstreamFile = File.Exists(stagingBackup) ? stagingBackup : stagingActive;
+        var newUpstreamRecords = IpSetStorageService.ParseIpList(newUpstreamFile);
+
+        // Read user additions, removals, and unknown origin from storage
+        var storageDir = _ipSetStorageService.GetInstanceStorageDirectory(sourceInstallationPath);
+        var additionsFile = Path.Combine(storageDir, "user-additions.txt");
+        var removalsFile = Path.Combine(storageDir, "user-removals.txt");
+        var unknownOriginFile = Path.Combine(storageDir, "unknown-origin.txt");
+
+        var userAdditions = File.Exists(additionsFile) ? IpSetStorageService.ParseIpList(additionsFile) : new List<string>();
+        var userRemovals = File.Exists(removalsFile) ? new HashSet<string>(IpSetStorageService.ParseIpList(removalsFile), StringComparer.OrdinalIgnoreCase) : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var unknownOrigin = File.Exists(unknownOriginFile) ? IpSetStorageService.ParseIpList(unknownOriginFile) : new List<string>();
+
+        // Merged list = (new_upstream ∪ user_additions ∪ unknown_origin) - user_removals
+        var mergedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var r in newUpstreamRecords)
+        {
+            if (!userRemovals.Contains(r)) mergedSet.Add(r);
+        }
+        foreach (var r in userAdditions)
+        {
+            if (!userRemovals.Contains(r)) mergedSet.Add(r);
+        }
+        foreach (var r in unknownOrigin)
+        {
+            if (!userRemovals.Contains(r)) mergedSet.Add(r);
+        }
+
+        var mergedList = mergedSet.ToList();
+
+        // Write according to active mode
+        switch (mode)
+        {
+            case IpSetMode.Loaded:
+                File.WriteAllLines(stagingActive, mergedList);
+                if (File.Exists(stagingBackup))
+                {
+                    File.WriteAllLines(stagingBackup, mergedList);
+                }
+                break;
+
+            case IpSetMode.None:
+                File.WriteAllText(stagingActive, MarkerNone);
+                File.WriteAllLines(stagingBackup, mergedList);
+                break;
+
+            case IpSetMode.Any:
+                File.WriteAllText(stagingActive, string.Empty);
+                File.WriteAllLines(stagingBackup, mergedList);
+                break;
+
+            default:
+                File.WriteAllLines(stagingActive, mergedList);
+                break;
+        }
+    }
+
+    private static void CopyIfExists(string sourceBase, string destBase, string relativePath)
+    {
+        var src = Path.Combine(sourceBase, relativePath);
+        if (File.Exists(src))
+        {
+            var dst = Path.Combine(destBase, relativePath);
+            var dir = Path.GetDirectoryName(dst);
+            if (dir != null) Directory.CreateDirectory(dir);
+            File.Copy(src, dst, overwrite: true);
+        }
+    }
+
+    private static void CopyDirectoryContent(string sourceDir, string destinationDir)
+    {
+        var dir = new DirectoryInfo(sourceDir);
+        Directory.CreateDirectory(destinationDir);
+
+        foreach (var file in dir.GetFiles())
+        {
+            file.CopyTo(Path.Combine(destinationDir, file.Name), true);
+        }
+
+        foreach (var subDir in dir.GetDirectories())
+        {
+            CopyDirectoryContent(subDir.FullName, Path.Combine(destinationDir, subDir.Name));
+        }
+    }
+}

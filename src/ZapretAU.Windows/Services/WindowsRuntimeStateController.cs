@@ -1,0 +1,26 @@
+using System.Runtime.Versioning;
+using ZapretAU.Core.Interfaces;
+
+namespace ZapretAU.Windows.Services;
+
+[SupportedOSPlatform("windows")]
+public class WindowsRuntimeStateController : IRuntimeStateController
+{
+    private readonly WindowsServiceDetector _serviceDetector = new();
+    private readonly ProcessDetector _processDetector = new();
+
+    public bool StopService(int timeoutSeconds = 10)
+    {
+        return _serviceDetector.StopService(timeoutSeconds);
+    }
+
+    public bool StartService(int timeoutSeconds = 10)
+    {
+        return _serviceDetector.StartService(timeoutSeconds);
+    }
+
+    public bool StopProcesses(string installationPath, int timeoutSeconds = 5)
+    {
+        return _processDetector.StopProcessesForInstallation(installationPath, timeoutSeconds);
+    }
+}

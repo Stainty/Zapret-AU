@@ -19,6 +19,8 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly BackupService _backupService = new();
     private readonly IpSetStorageService _ipSetStorageService = new();
     private readonly GitHubReleaseService _gitHubService = new();
+    private readonly WindowsRuntimeStateController _runtimeController = new();
+    private readonly UpdateService _updateService;
 
     private ZapretInstallation? _selectedInstallation;
     private ZapretRuntimeStatus _runtimeStatus = new();
@@ -29,10 +31,16 @@ public class MainViewModel : INotifyPropertyChanged
     private bool _isScanning;
     private bool _isCheckingUpdates;
     private bool _isDownloading;
+    private bool _isUpdating;
+
     private double _downloadProgress;
     private string _downloadProgressText = string.Empty;
+    private double _updateProgress;
+    private string _updateProgressText = string.Empty;
+
     private ArchiveVerificationResult? _downloadedArchiveResult;
     private string? _downloadedArchivePath;
+    private UpdateResult? _lastUpdateResult;
 
     private string _statusMessage = "Готово";
     private string? _selectedStrategy;
@@ -90,6 +98,12 @@ public class MainViewModel : INotifyPropertyChanged
         set => SetField(ref _isDownloading, value);
     }
 
+    public bool IsUpdating
+    {
+        get => _isUpdating;
+        set => SetField(ref _isUpdating, value);
+    }
+
     public double DownloadProgress
     {
         get => _downloadProgress;
@@ -102,6 +116,18 @@ public class MainViewModel : INotifyPropertyChanged
         set => SetField(ref _downloadProgressText, value);
     }
 
+    public double UpdateProgress
+    {
+        get => _updateProgress;
+        set => SetField(ref _updateProgress, value);
+    }
+
+    public string UpdateProgressText
+    {
+        get => _updateProgressText;
+        set => SetField(ref _updateProgressText, value);
+    }
+
     public ArchiveVerificationResult? DownloadedArchiveResult
     {
         get => _downloadedArchiveResult;
@@ -112,6 +138,12 @@ public class MainViewModel : INotifyPropertyChanged
     {
         get => _downloadedArchivePath;
         set => SetField(ref _downloadedArchivePath, value);
+    }
+
+    public UpdateResult? LastUpdateResult
+    {
+        get => _lastUpdateResult;
+        set => SetField(ref _lastUpdateResult, value);
     }
 
     public string? SelectedStrategy
@@ -146,9 +178,12 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand MigrateIpSetCommand { get; }
     public ICommand CheckUpdatesCommand { get; }
     public ICommand DownloadReleaseCommand { get; }
+    public ICommand ApplyUpdateCommand { get; }
 
     public MainViewModel()
     {
+        _updateService = new UpdateService(_backupService, _ipSetStorageService, _gitHubService, _runtimeController);
+
         ScanCommand = new AsyncRelayCommand(ScanAsync);
         RefreshStatusCommand = new RelayCommand(RefreshStatus);
         BrowseFolderCommand = new RelayCommand(BrowseFolder);
@@ -157,12 +192,12 @@ public class MainViewModel : INotifyPropertyChanged
         MigrateIpSetCommand = new RelayCommand(MigrateIpSet);
         CheckUpdatesCommand = new AsyncRelayCommand(CheckUpdatesAsync);
         DownloadReleaseCommand = new AsyncRelayCommand(DownloadReleaseAsync);
+        ApplyUpdateCommand = new AsyncRelayCommand(ApplyUpdateAsync);
     }
 
     public async Task InitializeAsync()
     {
         await ScanAsync();
-        // Check updates automatically in background
         _ = CheckUpdatesAsync();
     }
 
@@ -318,17 +353,6 @@ public class MainViewModel : INotifyPropertyChanged
             if (verifyResult.IsValid)
             {
                 StatusMessage = $"Архив v{LatestRelease.NormalizedVersion} успешно проверен! (SHA-256: {verifyResult.Sha256.Substring(0, 12)}...)";
-                MessageBox.Show(
-                    $"Архив успешно загружен и проверен!\n\n" +
-                    $"• Файл: {Path.GetFileName(targetZipPath)}\n" +
-                    $"• Размер: {new FileInfo(targetZipPath).Length / 1024} КБ\n" +
-                    $"• SHA-256: {verifyResult.Sha256}\n" +
-                    $"• Защита Zip Slip: пройдена\n" +
-                    $"• Файлов в архиве: {verifyResult.EntryCount}\n" +
-                    $"• Обязательные компоненты (winws, service.bat, lists): найдены",
-                    "Архив проверен",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
             }
             else
             {
@@ -346,6 +370,125 @@ public class MainViewModel : INotifyPropertyChanged
         finally
         {
             IsDownloading = false;
+        }
+    }
+
+    public async Task ApplyUpdateAsync()
+    {
+        if (_selectedInstallation == null)
+        {
+            MessageBox.Show("Папка установки не выбрана.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // Check if downloaded archive is ready
+        if (string.IsNullOrEmpty(DownloadedArchivePath) || !File.Exists(DownloadedArchivePath) || DownloadedArchiveResult == null || !DownloadedArchiveResult.IsValid)
+        {
+            // Auto-download first
+            if (LatestRelease != null && !string.IsNullOrEmpty(LatestRelease.ZipAssetUrl))
+            {
+                var ask = MessageBox.Show(
+                    $"Релизный архив еще не скачан. Скачать и подготовить архив v{LatestRelease.NormalizedVersion} сейчас?",
+                    "Требуется загрузка архива",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (ask != MessageBoxResult.Yes) return;
+
+                await DownloadReleaseAsync();
+
+                if (DownloadedArchiveResult == null || !DownloadedArchiveResult.IsValid)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                MessageBox.Show("Сначала проверьте обновления и скачайте архив релиза.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        }
+
+        var newVer = LatestRelease?.NormalizedVersion ?? "новой версии";
+        var confirm = MessageBox.Show(
+            $"Установить обновление Flowseal Zapret v{newVer}?\n\n" +
+            $"• Папка установки: {_selectedInstallation.FolderPath}\n" +
+            $"• Текущая версия: v{_selectedInstallation.Version}\n" +
+            $"• Режим IPSet: {_selectedInstallation.IpSetMode} (будет сохранен)\n" +
+            $"• Game Filter: {_selectedInstallation.GameFilter.Summary} (будет сохранен)\n" +
+            $"• Пользовательские списки: будут сохранены\n\n" +
+            $"Перед заменой файлов будет создан автоматический снимок конфигурации. В случае ошибки все изменения будут автоматически откатаны.",
+            "Подтверждение обновления",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        IsUpdating = true;
+        UpdateProgress = 0;
+        UpdateProgressText = "Запуск транзакционного обновления...";
+        StatusMessage = "Выполняется обновление Zapret...";
+
+        try
+        {
+            var serviceInfo = new ServiceSnapshotInfo
+            {
+                WasInstalled = _runtimeStatus.ServiceState != ServiceState.NotInstalled,
+                ServiceName = _runtimeStatus.ServiceName,
+                State = _runtimeStatus.ServiceState,
+                ImagePath = _runtimeStatus.ServiceImagePath,
+                StrategyName = _runtimeStatus.ServiceStrategyName
+            };
+
+            var progress = new Progress<UpdateProgressInfo>(p =>
+            {
+                UpdateProgress = p.Percentage;
+                UpdateProgressText = p.StepDescription;
+                StatusMessage = p.StepDescription;
+            });
+
+            var result = await Task.Run(() => _updateService.ApplyUpdateAsync(
+                _selectedInstallation,
+                DownloadedArchivePath!,
+                serviceInfo,
+                progress));
+
+            LastUpdateResult = result;
+            RefreshStatus();
+
+            if (result.Success)
+            {
+                MessageBox.Show(
+                    $"Обновление успешно установлено!\n\n" +
+                    $"• Новая версия: v{result.NewVersion}\n" +
+                    $"• Резервный снимок: {result.BackupId}\n" +
+                    $"• Все пользовательские домены, IPSet и настройки сохранены.\n\n" +
+                    $"Способ запуска: {RuntimeStatus.ExecutionModeDescription}",
+                    "Обновление завершено",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            else
+            {
+                var rollbackNote = result.WasRolledBack
+                    ? "Все файлы и настройки были безопасно возвращены к исходному снимку (откат успешен)."
+                    : "Внимание: проверьте резервный снимок вручную.";
+
+                MessageBox.Show(
+                    $"Не удалось применить обновление:\n{result.ErrorMessage}\n\n{rollbackNote}",
+                    "Ошибка обновления",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка выполнения обновления: {ex.Message}";
+            MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsUpdating = false;
         }
     }
 

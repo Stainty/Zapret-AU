@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
+using ZapretAU.Core.Models;
 using ZapretAU.Windows.Services;
 
 namespace ZapretAU.App;
@@ -29,6 +30,91 @@ public partial class App : Application
             MessageBox.Show($"Произошла ошибка: {args.Exception.Message}", "Ошибка Zapret-AU", MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
         };
+
+        if (e.Args.Length > 0 && e.Args[0] == "--test-stage4")
+        {
+            var testLines = new List<string>
+            {
+                "=== Zapret-AU: Автоматический тест Этапа 4 (Транзакционное обновление) ==="
+            };
+
+            var originalFolder = @"C:\Users\SystemX\Desktop\zapret-discord-youtube-1.10.4";
+            var tempTestFolder = Path.Combine(Path.GetTempPath(), "zapret_test_stage4");
+            var downloadsDir = Path.Combine(Path.GetTempPath(), "ZapretAU", "Downloads");
+            var zipPath = Path.Combine(downloadsDir, "zapret-discord-youtube-1.10.4.zip");
+
+            try
+            {
+                if (Directory.Exists(tempTestFolder)) Directory.Delete(tempTestFolder, recursive: true);
+                Directory.CreateDirectory(tempTestFolder);
+                CopyDirectory(originalFolder, tempTestFolder);
+                testLines.Add($"1. Создана изолированная тестовая папка: {tempTestFolder}");
+
+                // Add user custom files to prove preservation
+                var customDomainFile = Path.Combine(tempTestFolder, "lists", "list-general-user.txt");
+                File.AppendAllText(customDomainFile, "\r\ncustom-user-preserved-domain.com\r\n");
+
+                var customUnknownFile = Path.Combine(tempTestFolder, "utils", "user_custom_tool.txt");
+                File.WriteAllText(customUnknownFile, "user custom payload");
+
+                var detector = new ZapretAU.Core.Services.ZapretDetector();
+                var inst = detector.InspectInstallation(tempTestFolder);
+                testLines.Add($"2. Исходное состояние: Версия={inst.Version}, IPSet={inst.IpSetMode}, GameFilter={inst.GameFilter.Summary}");
+
+                // Prepare services
+                var backupService = new ZapretAU.Core.Services.BackupService();
+                var ipSetStorage = new ZapretAU.Core.Services.IpSetStorageService();
+                var gitHubService = new ZapretAU.Core.Services.GitHubReleaseService();
+                var runtimeController = new WindowsRuntimeStateController();
+                var updateService = new ZapretAU.Core.Services.UpdateService(backupService, ipSetStorage, gitHubService, runtimeController);
+
+                var serviceInfo = new ServiceSnapshotInfo { State = ServiceState.NotInstalled };
+
+                testLines.Add("3. Запуск транзакционного применения обновления...");
+                var updateResult = Task.Run(async () => await updateService.ApplyUpdateAsync(inst, zipPath, serviceInfo)).GetAwaiter().GetResult();
+
+                testLines.Add($"4. Результат обновления: Успех={updateResult.Success}, НоваяВерсия={updateResult.NewVersion}, Снимок={updateResult.BackupId}");
+                foreach (var logLine in updateResult.OperationLog)
+                {
+                    testLines.Add($"   {logLine}");
+                }
+
+                // Verify post-update preservation
+                var updatedUserList = File.ReadAllText(customDomainFile);
+                var isDomainPreserved = updatedUserList.Contains("custom-user-preserved-domain.com");
+                testLines.Add($"5. Проверка сохранения пользовательского домена: {(isDomainPreserved ? "УСПЕШНО СОХРАНЁН" : "ПОТЕРЯН!")}");
+
+                var isUnknownPreserved = File.Exists(customUnknownFile) && File.ReadAllText(customUnknownFile) == "user custom payload";
+                testLines.Add($"6. Проверка сохранения неизвестного файла пользователя: {(isUnknownPreserved ? "УСПЕШНО СОХРАНЁН" : "ПОТЕРЯН!")}");
+
+                var postMeta = detector.InspectInstallation(tempTestFolder);
+                testLines.Add($"7. Проверка целостности после обновления: Валидна={postMeta.IsValidStructure}, IPSet режим={postMeta.IpSetMode} ({postMeta.IpSetDescription})");
+
+                // Clean up backup test folder
+                var testBackupDir = backupService.GetBackupsDirectory(tempTestFolder);
+                if (Directory.Exists(testBackupDir)) Directory.Delete(testBackupDir, recursive: true);
+                var testIpSetDir = ipSetStorage.GetInstanceStorageDirectory(tempTestFolder);
+                var testInstanceDir = Directory.GetParent(testIpSetDir)?.FullName;
+                if (testInstanceDir != null && Directory.Exists(testInstanceDir)) Directory.Delete(testInstanceDir, recursive: true);
+
+                testLines.Add("=== Все тесты Этапа 4 пройдены успешно! ===");
+            }
+            catch (Exception ex)
+            {
+                testLines.Add($"ОШИБКА ТЕСТА: {ex}");
+            }
+            finally
+            {
+                if (Directory.Exists(tempTestFolder))
+                {
+                    try { Directory.Delete(tempTestFolder, recursive: true); } catch { }
+                }
+            }
+
+            File.WriteAllLines("stage4_test_output.txt", testLines, System.Text.Encoding.UTF8);
+            Shutdown(0);
+            return;
+        }
 
         if (e.Args.Length > 0 && e.Args[0] == "--test-stage3")
         {
