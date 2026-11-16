@@ -7,8 +7,8 @@
         xmlns:converters="clr-namespace:ZapretAU.App.Converters"
         mc:Ignorable="d"
         Title="Zapret-AU — Автообновление Flowseal Zapret" 
-        Height="680" Width="720"
-        MinHeight="560" MinWidth="640"
+        Height="780" Width="760"
+        MinHeight="640" MinWidth="680"
         WindowStartupLocation="CenterScreen"
         Background="#F8FAFC"
         FontFamily="Segoe UI, Segoe UI Variable, sans-serif">
@@ -65,10 +65,10 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Zapret-AU" FontSize="20" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
                     <Border Background="#E0E7FF" CornerRadius="4" Margin="10,0,0,0" Padding="6,2" VerticalAlignment="Center">
-                        <TextBlock Text="v0.1.0 (Этап 1)" FontSize="11" FontWeight="SemiBold" Foreground="#3730A3"/>
+                        <TextBlock Text="v0.2.0 (Этап 2)" FontSize="11" FontWeight="SemiBold" Foreground="#3730A3"/>
                     </Border>
                 </StackPanel>
-                <TextBlock Text="Минималистичный менеджер обновлений и конфигурации Flowseal Zapret" 
+                <TextBlock Text="Менеджер обновлений Flowseal Zapret с сохранением конфигурации" 
                            FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
             </StackPanel>
 
@@ -215,7 +215,151 @@
                     </StackPanel>
                 </Border>
 
-                <!-- CARD 3: ПРИМЕЧАНИЕ О ТЕКУЩЕМ ЭТАПЕ -->
+                <!-- CARD 3: РЕЗЕРВНЫЕ КОПИИ И СНИМКИ (ЭТАП 2) -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Снимки конфигурации и резервные копии" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
+                            <Button Grid.Column="1" Command="{Binding CreateBackupCommand}" 
+                                    Content="➕ Создать снимок" Height="30" Padding="12,0"
+                                    Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" 
+                                    FontWeight="SemiBold" Cursor="Hand"/>
+                        </Grid>
+
+                        <TextBlock Text="Сохранённые резервные копии вне папки Zapret (%ProgramData%\ZapretAU\Backups):" Style="{StaticResource LabelStyle}"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <ComboBox ItemsSource="{Binding Backups}"
+                                      SelectedItem="{Binding SelectedBackup}"
+                                      Height="32" VerticalContentAlignment="Center"
+                                      Padding="8,0" Background="#FFFFFF" BorderBrush="#CBD5E1">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding BackupId, StringFormat='{}Снимок: {0}'}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <Button Grid.Column="1" Command="{Binding RestoreBackupCommand}"
+                                    Content="Восстановить из снимка" Height="32" Padding="12,0" Margin="8,0,0,0"
+                                    Background="#DC2626" Foreground="#FFFFFF" BorderThickness="0" 
+                                    FontWeight="SemiBold" Cursor="Hand"/>
+                        </Grid>
+
+                        <!-- Selected Backup Details -->
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Файлов в снимке:" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding SelectedBackup.Files.Count, FallbackValue='0'}" Style="{StaticResource ValueStyle}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Контрольные суммы:" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding SelectedBackup.IsVerified, StringFormat='{}Проверены: {0}', FallbackValue='—'}" Foreground="#059669" Style="{StaticResource ValueStyle}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Режим службы в снимке:" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding SelectedBackup.ServiceConfig.State, FallbackValue='—'}" Style="{StaticResource ValueStyle}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Files list inside snapshot -->
+                                <TextBlock Text="Содержимое снимка (манифест):" Style="{StaticResource LabelStyle}" Margin="0,8,0,3"/>
+                                <ListBox ItemsSource="{Binding SelectedBackup.Files}" MaxHeight="100" Background="#FFFFFF" BorderBrush="#CBD5E1">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding RelativePath}" FontWeight="Medium" Foreground="#1E293B" Width="260"/>
+                                                <TextBlock Text="{Binding Sha256, StringFormat='{}SHA: {0}'}" FontSize="10" Foreground="#64748B" FontFamily="Consolas" Width="240" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding IsProtectedStandard, StringFormat='{}Защищен: {0}'}" FontSize="10" Foreground="#0284C7" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- CARD 4: IPSET СОСТОЯНИЕ СЛОЕВ (ЭТАП 2) -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="IPSet: разделение официальной базы и пользовательского слоя" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
+                            <Button Grid.Column="1" Command="{Binding MigrateIpSetCommand}"
+                                    Content="Инициализировать хранилище" Height="28" Padding="10,0"
+                                    Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" 
+                                    FontSize="11" FontWeight="SemiBold" Cursor="Hand"/>
+                        </Grid>
+
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="8"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Row="0" Grid.Column="0">
+                                    <TextBlock Text="Хранилище слоёв:" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding IpSetReport.IsInitialized, StringFormat='{}Готово: {0}'}" FontWeight="SemiBold" 
+                                               Foreground="{Binding IpSetReport.IsInitialized, Converter={StaticResource ExecutionModeToBrush}}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="0" Grid.Column="1">
+                                    <TextBlock Text="Официальная база:" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding IpSetReport.UpstreamCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="0" Grid.Column="2">
+                                    <TextBlock Text="Пользовательские добавления:" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding IpSetReport.UserAdditionsCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="0" Grid.Column="3">
+                                    <TextBlock Text="Пользовательские удаления:" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding IpSetReport.UserRemovalsCount, StringFormat='{}{0} (tombstones)'}" Style="{StaticResource ValueStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2">
+                                    <TextBlock Text="Неизвестное происхождение (сохранено при миграции):" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding IpSetReport.UnknownOriginCount, StringFormat='{}{0} записей'}" FontWeight="Medium" Foreground="#D97706"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2">
+                                    <TextBlock Text="Фактический итоговый список:" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding IpSetReport.EffectiveCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- CARD 5: ПРИМЕЧАНИЕ О ТЕКУЩЕМ ЭТАПЕ -->
                 <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -224,7 +368,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="ℹ️" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Top"/>
                         <TextBlock Grid.Column="1" FontSize="12" Foreground="#1E40AF" LineHeight="18" TextWrapping="Wrap"
-                                   Text="Этап 1: режим обнаружения и мониторинга. Zapret-AU безопасно определяет структуру папки, версию, режим IPSet, состояние службы и запущенные процессы. Никакие системные файлы, настройки или службы на этом этапе не модифицируются."/>
+                                   Text="Этап 2: снимок и восстановление конфигурации. Zapret-AU сохраняет пользовательские файлы (домены, исключения, UDP fake, Game Filter), организует изолированное хранилище IPSet (%ProgramData%\ZapretAU) и позволяет в любой момент восстановить прежнее состояние."/>
                     </Grid>
                 </Border>
 

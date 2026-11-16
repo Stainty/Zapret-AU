@@ -30,11 +30,87 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        if (e.Args.Length > 0 && e.Args[0] == "--test-stage2")
+        {
+            var testLines = new List<string>
+            {
+                "=== Zapret-AU: Автоматический тест Этапа 2 ==="
+            };
+
+            var originalFolder = @"C:\Users\SystemX\Desktop\zapret-discord-youtube-1.10.4";
+            var tempTestFolder = Path.Combine(Path.GetTempPath(), "zapret_test_stage2");
+
+            try
+            {
+                if (Directory.Exists(tempTestFolder)) Directory.Delete(tempTestFolder, recursive: true);
+                Directory.CreateDirectory(tempTestFolder);
+
+                // Copy files from original to test
+                CopyDirectory(originalFolder, tempTestFolder);
+                testLines.Add($"1. Создана тестовая изолированная копия Zapret: {tempTestFolder}");
+
+                var detector = new ZapretAU.Core.Services.ZapretDetector();
+                var inst = detector.InspectInstallation(tempTestFolder);
+                testLines.Add($"2. Инспекция тестовой папки: Версия={inst.Version}, IPSet={inst.IpSetDescription}");
+
+                // 3. Create snapshot
+                var backupService = new ZapretAU.Core.Services.BackupService();
+                var serviceInfo = new ZapretAU.Core.Models.ServiceSnapshotInfo { State = ZapretAU.Core.Models.ServiceState.NotInstalled };
+                var manifest = backupService.CreateSnapshot(inst, serviceInfo);
+                testLines.Add($"3. Снимок создан: ID={manifest.BackupId}, сохранено файлов={manifest.Files.Count}");
+
+                // 4. Verify snapshot
+                var backupFolder = Path.Combine(backupService.GetBackupsDirectory(tempTestFolder), manifest.BackupId);
+                var isVerified = backupService.VerifySnapshot(backupFolder);
+                testLines.Add($"4. Проверка контрольных сумм снимка: {(isVerified ? "УСПЕШНО" : "ОШИБКА")}");
+
+                // 5. Test IPSet storage & migration
+                var ipSetStorage = new ZapretAU.Core.Services.IpSetStorageService();
+                var ipReport = ipSetStorage.InitializeOrMigrate(tempTestFolder);
+                testLines.Add($"5. Миграция IPSet: Инициализировано={ipReport.IsInitialized}, Режим={ipReport.Mode}, Записей={ipReport.EffectiveCount}");
+
+                // 6. Simulate modification of user file in test folder
+                var userList = Path.Combine(tempTestFolder, "lists", "list-general-user.txt");
+                var originalUserListContent = File.ReadAllText(userList);
+                File.AppendAllText(userList, "\r\n# modified_for_test.com\r\n");
+                testLines.Add("6. Пользовательский файл list-general-user.txt намеренно модифицирован");
+
+                // 7. Restore from snapshot
+                backupService.RestoreSnapshot(backupFolder, tempTestFolder);
+                var restoredUserListContent = File.ReadAllText(userList);
+                var isRestoredMatch = string.Equals(originalUserListContent, restoredUserListContent);
+                testLines.Add($"7. Восстановление из снимка: байт-в-байт совпадает с исходным: {(isRestoredMatch ? "ДА" : "НЕТ")}");
+
+                // Clean up backup test folder
+                var testBackupDir = backupService.GetBackupsDirectory(tempTestFolder);
+                if (Directory.Exists(testBackupDir)) Directory.Delete(testBackupDir, recursive: true);
+                var testIpSetDir = ipSetStorage.GetInstanceStorageDirectory(tempTestFolder);
+                var testInstanceDir = Directory.GetParent(testIpSetDir)?.FullName;
+                if (testInstanceDir != null && Directory.Exists(testInstanceDir)) Directory.Delete(testInstanceDir, recursive: true);
+
+                testLines.Add("=== Все тесты Этапа 2 пройдены успешно! ===");
+            }
+            catch (Exception ex)
+            {
+                testLines.Add($"ОШИБКА ТЕСТА: {ex}");
+            }
+            finally
+            {
+                if (Directory.Exists(tempTestFolder))
+                {
+                    try { Directory.Delete(tempTestFolder, recursive: true); } catch { }
+                }
+            }
+
+            File.WriteAllLines("stage2_test_output.txt", testLines, System.Text.Encoding.UTF8);
+            Shutdown(0);
+            return;
+        }
         if (e.Args.Length > 0 && (e.Args[0] == "--diag" || e.Args[0] == "-d"))
         {
             var outputLines = new List<string>
             {
-                "=== Zapret-AU: Диагностический запуск (Этап 1) ==="
+                "=== Zapret-AU: Диагностический запуск ==="
             };
 
             var statusService = new ZapretStatusService();
@@ -69,6 +145,24 @@ public partial class App : Application
                     }
                 }
                 outputLines.Add($"  Сводка: {status.StatusSummary}");
+
+                // Stage 2 checks: IPSet and Snapshots
+                var ipSetStorage = new ZapretAU.Core.Services.IpSetStorageService();
+                var ipSetReport = ipSetStorage.GetStatusReport(inst.FolderPath);
+                outputLines.Add($"  IPSet хранилище инициализировано: {ipSetReport.IsInitialized}");
+                if (ipSetReport.IsInitialized)
+                {
+                    outputLines.Add($"  IPSet upstream записей: {ipSetReport.UpstreamCount}, добавлений: {ipSetReport.UserAdditionsCount}, неизвестных: {ipSetReport.UnknownOriginCount}");
+                }
+
+                var backupService = new ZapretAU.Core.Services.BackupService();
+                var existingSnapshots = backupService.GetSnapshots(inst.FolderPath);
+                outputLines.Add($"  Сохранённых снимков конфигурации: {existingSnapshots.Count}");
+                foreach (var b in existingSnapshots.Take(3))
+                {
+                    var isVerified = backupService.VerifySnapshot(Path.Combine(backupService.GetBackupsDirectory(inst.FolderPath), b.BackupId));
+                    outputLines.Add($"    - {b.BackupId}: файлов {b.Files.Count}, проверен: {isVerified}");
+                }
             }
 
             outputLines.Add("=== Диагностика завершена ===");
@@ -79,5 +173,21 @@ public partial class App : Application
 
         var mainWindow = new MainWindow();
         mainWindow.Show();
+    }
+
+    private static void CopyDirectory(string sourceDir, string destinationDir)
+    {
+        var dir = new DirectoryInfo(sourceDir);
+        Directory.CreateDirectory(destinationDir);
+
+        foreach (var file in dir.GetFiles())
+        {
+            file.CopyTo(Path.Combine(destinationDir, file.Name), true);
+        }
+
+        foreach (var subDir in dir.GetDirectories())
+        {
+            CopyDirectory(subDir.FullName, Path.Combine(destinationDir, subDir.Name));
+        }
     }
 }

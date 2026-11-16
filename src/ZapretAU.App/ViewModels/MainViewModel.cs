@@ -2,10 +2,12 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using ZapretAU.App.Common;
 using ZapretAU.Core.Models;
+using ZapretAU.Core.Services;
 using ZapretAU.Windows.Services;
 
 namespace ZapretAU.App.ViewModels;
@@ -13,8 +15,13 @@ namespace ZapretAU.App.ViewModels;
 public class MainViewModel : INotifyPropertyChanged
 {
     private readonly ZapretStatusService _statusService = new();
+    private readonly BackupService _backupService = new();
+    private readonly IpSetStorageService _ipSetStorageService = new();
+
     private ZapretInstallation? _selectedInstallation;
     private ZapretRuntimeStatus _runtimeStatus = new();
+    private IpSetStatusReport _ipSetReport = new();
+    private BackupManifest? _selectedBackup;
     private bool _isScanning;
     private string _statusMessage = "Готово";
     private string? _selectedStrategy;
@@ -22,6 +29,7 @@ public class MainViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public ObservableCollection<ZapretInstallation> FoundInstallations { get; } = new();
+    public ObservableCollection<BackupManifest> Backups { get; } = new();
 
     public ZapretInstallation? SelectedInstallation
     {
@@ -39,6 +47,18 @@ public class MainViewModel : INotifyPropertyChanged
     {
         get => _runtimeStatus;
         private set => SetField(ref _runtimeStatus, value);
+    }
+
+    public IpSetStatusReport IpSetReport
+    {
+        get => _ipSetReport;
+        private set => SetField(ref _ipSetReport, value);
+    }
+
+    public BackupManifest? SelectedBackup
+    {
+        get => _selectedBackup;
+        set => SetField(ref _selectedBackup, value);
     }
 
     public string? SelectedStrategy
@@ -68,12 +88,18 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand ScanCommand { get; }
     public ICommand RefreshStatusCommand { get; }
     public ICommand BrowseFolderCommand { get; }
+    public ICommand CreateBackupCommand { get; }
+    public ICommand RestoreBackupCommand { get; }
+    public ICommand MigrateIpSetCommand { get; }
 
     public MainViewModel()
     {
         ScanCommand = new AsyncRelayCommand(ScanAsync);
         RefreshStatusCommand = new RelayCommand(RefreshStatus);
         BrowseFolderCommand = new RelayCommand(BrowseFolder);
+        CreateBackupCommand = new RelayCommand(CreateBackup);
+        RestoreBackupCommand = new RelayCommand(RestoreBackup, () => SelectedBackup != null);
+        MigrateIpSetCommand = new RelayCommand(MigrateIpSet);
     }
 
     public async Task InitializeAsync()
@@ -129,10 +155,12 @@ public class MainViewModel : INotifyPropertyChanged
             {
                 StatusSummary = "Папка установки не выбрана"
             };
+            IpSetReport = new IpSetStatusReport();
+            Backups.Clear();
             return;
         }
 
-        // Re-inspect folder metadata (version, strategies, ipset mode)
+        // Re-inspect folder metadata
         var updatedMeta = _statusService.Detector.InspectInstallation(_selectedInstallation.FolderPath);
         _selectedInstallation.Version = updatedMeta.Version;
         _selectedInstallation.IpSetMode = updatedMeta.IpSetMode;
@@ -149,8 +177,127 @@ public class MainViewModel : INotifyPropertyChanged
 
         // Get runtime status
         RuntimeStatus = _statusService.GetRuntimeStatus(_selectedInstallation.FolderPath);
+
+        // Get IPSet report
+        IpSetReport = _ipSetStorageService.GetStatusReport(_selectedInstallation.FolderPath);
+
+        // Load existing backups
+        LoadBackups();
+
         StatusMessage = $"Статус обновлен в {DateTime.Now:HH:mm:ss}";
         OnPropertyChanged(nameof(SelectedInstallation));
+    }
+
+    private void LoadBackups()
+    {
+        if (_selectedInstallation == null)
+        {
+            Backups.Clear();
+            return;
+        }
+
+        var list = _backupService.GetSnapshots(_selectedInstallation.FolderPath);
+        Backups.Clear();
+        foreach (var b in list)
+        {
+            Backups.Add(b);
+        }
+
+        if (SelectedBackup == null || !Backups.Contains(SelectedBackup))
+        {
+            SelectedBackup = Backups.FirstOrDefault();
+        }
+    }
+
+    private void CreateBackup()
+    {
+        if (_selectedInstallation == null) return;
+
+        try
+        {
+            var serviceInfo = new ServiceSnapshotInfo
+            {
+                WasInstalled = _runtimeStatus.ServiceState != ServiceState.NotInstalled,
+                ServiceName = _runtimeStatus.ServiceName,
+                State = _runtimeStatus.ServiceState,
+                ImagePath = _runtimeStatus.ServiceImagePath,
+                StrategyName = _runtimeStatus.ServiceStrategyName
+            };
+
+            var manifest = _backupService.CreateSnapshot(_selectedInstallation, serviceInfo);
+            LoadBackups();
+            SelectedBackup = Backups.FirstOrDefault(b => b.BackupId == manifest.BackupId);
+
+            StatusMessage = $"Снимок {manifest.BackupId} успешно создан и верифицирован ({manifest.Files.Count} файлов)";
+            MessageBox.Show(
+                $"Снимок успешно создан!\n\n" +
+                $"• ID: {manifest.BackupId}\n" +
+                $"• Сохранено файлов: {manifest.Files.Count}\n" +
+                $"• Контрольные суммы SHA-256: проверены\n" +
+                $"• Путь: {_backupService.GetBackupsDirectory(_selectedInstallation.FolderPath)}",
+                "Снимок создан",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка создания снимка: {ex.Message}";
+            MessageBox.Show($"Не удалось создать снимок: {ex.Message}", "Ошибка",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void RestoreBackup()
+    {
+        if (_selectedInstallation == null || _selectedBackup == null) return;
+
+        var confirm = MessageBox.Show(
+            $"Вы действительно хотите восстановить конфигурацию из снимка {_selectedBackup.BackupId}?\n\n" +
+            $"Целевая папка: {_selectedInstallation.FolderPath}\n" +
+            $"Дата снимка: {_selectedBackup.CreatedAt.ToLocalTime():dd.MM.yyyy HH:mm:ss}\n" +
+            $"Файлов в снимке: {_selectedBackup.Files.Count}\n\n" +
+            $"Все защищённые и пользовательские файлы будут возвращены к состоянию снимка.",
+            "Подтверждение восстановления",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        try
+        {
+            var backupBase = _backupService.GetBackupsDirectory(_selectedInstallation.FolderPath);
+            var backupFolder = Path.Combine(backupBase, _selectedBackup.BackupId);
+
+            _backupService.RestoreSnapshot(backupFolder, _selectedInstallation.FolderPath);
+            RefreshStatus();
+
+            StatusMessage = $"Конфигурация успешно восстановлена из {_selectedBackup.BackupId}";
+            MessageBox.Show("Конфигурация и пользовательские файлы успешно восстановлены и проверены!",
+                "Восстановление завершено", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка восстановления: {ex.Message}";
+            MessageBox.Show($"Ошибка при восстановлении снимка: {ex.Message}", "Ошибка",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void MigrateIpSet()
+    {
+        if (_selectedInstallation == null) return;
+
+        try
+        {
+            IpSetReport = _ipSetStorageService.InitializeOrMigrate(_selectedInstallation.FolderPath);
+            RefreshStatus();
+            StatusMessage = "Служебное хранилище IPSet инициализировано";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка миграции IPSet: {ex.Message}";
+            MessageBox.Show($"Ошибка инициализации IPSet: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void OnInstallationChanged()
@@ -166,6 +313,8 @@ public class MainViewModel : INotifyPropertyChanged
             _selectedStrategy = null;
             OnPropertyChanged(nameof(SelectedStrategy));
             RuntimeStatus = new ZapretRuntimeStatus();
+            IpSetReport = new IpSetStatusReport();
+            Backups.Clear();
         }
     }
 
@@ -186,18 +335,17 @@ public class MainViewModel : INotifyPropertyChanged
 
                 if (!inspected.IsValidStructure)
                 {
-                    System.Windows.MessageBox.Show(
+                    MessageBox.Show(
                         $"Выбранная папка не похожа на Flowseal Zapret:\n" +
                         $"• bin\\winws.exe: {(inspected.HasWinws ? "найден" : "ОТСУТСТВУЕТ")}\n" +
                         $"• service.bat: {(inspected.HasServiceBat ? "найден" : "ОТСУТСТВУЕТ")}\n" +
                         $"• lists\\: {(inspected.HasListsFolder ? "найдена" : "ОТСУТСТВУЕТ")}",
                         "Некорректная структура",
-                        System.Windows.MessageBoxButton.OK,
-                        System.Windows.MessageBoxImage.Warning);
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
                     return;
                 }
 
-                // Check if already in list
                 var existing = FoundInstallations.FirstOrDefault(i =>
                     string.Equals(i.FolderPath, inspected.FolderPath, StringComparison.OrdinalIgnoreCase));
 
@@ -214,8 +362,8 @@ public class MainViewModel : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"Ошибка выбора папки: {ex.Message}", "Ошибка",
-                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            MessageBox.Show($"Ошибка выбора папки: {ex.Message}", "Ошибка",
+                MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
