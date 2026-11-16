@@ -1,0 +1,123 @@
+using System.Diagnostics;
+using System.Management;
+using System.Runtime.Versioning;
+
+namespace ZapretAU.Windows.Services;
+
+public class WinwsProcessInfo
+{
+    public int ProcessId { get; set; }
+    public string ExecutablePath { get; set; } = string.Empty;
+    public string? CommandLine { get; set; }
+    public bool BelongsToTargetInstallation { get; set; }
+}
+
+[SupportedOSPlatform("windows")]
+public class ProcessDetector
+{
+    public List<WinwsProcessInfo> FindWinwsProcesses(string? targetInstallationPath = null)
+    {
+        var results = new List<WinwsProcessInfo>();
+        string? targetBinPath = null;
+        if (!string.IsNullOrWhiteSpace(targetInstallationPath))
+        {
+            try
+            {
+                targetBinPath = Path.GetFullPath(Path.Combine(targetInstallationPath, "bin", "winws.exe"));
+            }
+            catch
+            {
+                // Ignored
+            }
+        }
+
+        // Use WMI first because it reliably retrieves both CommandLine and ExecutablePath even without admin elevation
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(
+                "SELECT ProcessId, ExecutablePath, CommandLine FROM Win32_Process WHERE Name = 'winws.exe'");
+            using var collection = searcher.Get();
+
+            foreach (var item in collection)
+            {
+                var pid = Convert.ToInt32(item["ProcessId"]);
+                var exePath = item["ExecutablePath"]?.ToString() ?? string.Empty;
+                var cmdLine = item["CommandLine"]?.ToString();
+
+                var info = new WinwsProcessInfo
+                {
+                    ProcessId = pid,
+                    ExecutablePath = exePath,
+                    CommandLine = cmdLine
+                };
+
+                if (!string.IsNullOrEmpty(targetBinPath) && !string.IsNullOrEmpty(exePath))
+                {
+                    try
+                    {
+                        var fullExe = Path.GetFullPath(exePath);
+                        info.BelongsToTargetInstallation = string.Equals(fullExe, targetBinPath, StringComparison.OrdinalIgnoreCase);
+                    }
+                    catch
+                    {
+                        // Ignore path resolution issues
+                    }
+                }
+
+                results.Add(info);
+            }
+
+            return results;
+        }
+        catch
+        {
+            // Fallback to standard Process API if WMI fails
+        }
+
+        try
+        {
+            var processes = Process.GetProcessesByName("winws");
+            foreach (var p in processes)
+            {
+                using (p)
+                {
+                    string exePath = string.Empty;
+                    try
+                    {
+                        exePath = p.MainModule?.FileName ?? string.Empty;
+                    }
+                    catch
+                    {
+                        // Access denied or 32/64 bit mismatch
+                    }
+
+                    var info = new WinwsProcessInfo
+                    {
+                        ProcessId = p.Id,
+                        ExecutablePath = exePath
+                    };
+
+                    if (!string.IsNullOrEmpty(targetBinPath) && !string.IsNullOrEmpty(exePath))
+                    {
+                        try
+                        {
+                            var fullExe = Path.GetFullPath(exePath);
+                            info.BelongsToTargetInstallation = string.Equals(fullExe, targetBinPath, StringComparison.OrdinalIgnoreCase);
+                        }
+                        catch
+                        {
+                        }
+                    }
+
+                    results.Add(info);
+                }
+            }
+        }
+        catch
+        {
+            // Ignore process list errors
+        }
+
+        return results;
+    }
+}
