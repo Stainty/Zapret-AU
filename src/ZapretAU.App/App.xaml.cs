@@ -6,8 +6,10 @@ using ZapretAU.Windows.Services;
 
 namespace ZapretAU.App;
 
-public partial class App : Application
+public partial class App : System.Windows.Application
 {
+    public static bool StartMinimized { get; private set; }
+
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool AttachConsole(int dwProcessId);
     private const int AttachParentProcess = -1;
@@ -15,6 +17,11 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        if (e.Args.Any(a => string.Equals(a, "--minimized", StringComparison.OrdinalIgnoreCase) || string.Equals(a, "-minimized", StringComparison.OrdinalIgnoreCase)))
+        {
+            StartMinimized = true;
+        }
 
         DispatcherUnhandledException += (s, args) =>
         {
@@ -30,6 +37,134 @@ public partial class App : Application
             MessageBox.Show($"Произошла ошибка: {args.Exception.Message}", "Ошибка Zapret-AU", MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
         };
+
+        if (e.Args.Length > 0 && e.Args[0] == "--test-stage6")
+        {
+            var testLines = new List<string>
+            {
+                "=== Zapret-AU: Автоматический тест Этапа 6 (Автоматизация, трей, синхронизация IPSet и настройки) ==="
+            };
+
+            try
+            {
+                // 1. Test SettingsService
+                testLines.Add("1. Тестирование SettingsService (сохранение и загрузка конфигурации):");
+                var settingsService = new ZapretAU.Core.Services.SettingsService();
+                var originalSettings = settingsService.LoadSettings();
+
+                var testSettings = new ZapretAU.Core.Models.AppSettings
+                {
+                    UpdatePolicy = ZapretAU.Core.Models.UpdatePolicy.Automatic,
+                    IpSetSyncPolicy = ZapretAU.Core.Models.IpSetSyncPolicy.Automatic,
+                    IpSetSyncIntervalHours = 12,
+                    StartWithWindows = true,
+                    StartMinimized = true,
+                    CloseToTray = true,
+                    LastSelectedStrategy = "general (ALT).bat"
+                };
+
+                settingsService.SaveSettings(testSettings);
+                var reloadedSettings = settingsService.LoadSettings();
+
+                var settingsMatch = reloadedSettings.UpdatePolicy == testSettings.UpdatePolicy &&
+                                    reloadedSettings.IpSetSyncPolicy == testSettings.IpSetSyncPolicy &&
+                                    reloadedSettings.IpSetSyncIntervalHours == testSettings.IpSetSyncIntervalHours &&
+                                    reloadedSettings.StartWithWindows == testSettings.StartWithWindows &&
+                                    reloadedSettings.StartMinimized == testSettings.StartMinimized &&
+                                    reloadedSettings.CloseToTray == testSettings.CloseToTray &&
+                                    reloadedSettings.LastSelectedStrategy == testSettings.LastSelectedStrategy;
+
+                testLines.Add($"   Сохранение и повторное чтение настроек: {(settingsMatch ? "УСПЕШНО (100% совпадение)" : "ОШИБКА")}");
+
+                // Restore original settings
+                settingsService.SaveSettings(originalSettings);
+
+                // Test History Logging
+                settingsService.AddHistoryEntry("Тест", "Проверочная запись аудита Stage 6");
+                var history = settingsService.LoadHistory();
+                var hasTestEntry = history.Any(h => h.Category == "Тест" && h.Message == "Проверочная запись аудита Stage 6");
+                testLines.Add($"   Запись в журнал операций (history.json): {(hasTestEntry ? "УСПЕШНО" : "ОШИБКА")}");
+
+                // 2. Test WindowsAutoStartService (Registry HKCU Run)
+                testLines.Add("2. Тестирование WindowsAutoStartService (реестр HKCU Run):");
+                var autoStartService = new ZapretAU.Windows.Services.WindowsAutoStartService();
+                var initialAutoStart = autoStartService.IsAutoStartEnabled();
+                testLines.Add($"   Исходное состояние автозапуска: {initialAutoStart}");
+
+                var setEnableResult = autoStartService.SetAutoStart(true);
+                var isEnabledAfterSet = autoStartService.IsAutoStartEnabled();
+                testLines.Add($"   Включение автозапуска: {setEnableResult}, значение в реестре: {isEnabledAfterSet}");
+
+                var setDisableResult = autoStartService.SetAutoStart(false);
+                var isEnabledAfterClear = autoStartService.IsAutoStartEnabled();
+                testLines.Add($"   Отключение автозапуска: {setDisableResult}, значение в реестре: {isEnabledAfterClear}");
+
+                var autoStartTestSuccess = isEnabledAfterSet && !isEnabledAfterClear;
+                testLines.Add($"   Тест переключения автозапуска: {(autoStartTestSuccess ? "УСПЕШНО" : "ОШИБКА")}");
+
+                // Restore initial state
+                if (initialAutoStart) autoStartService.SetAutoStart(true);
+
+                // 3. Test IpSetSyncService with isolated temp installation
+                testLines.Add("3. Тестирование IpSetSyncService (онлайн-загрузка upstream и 3-way слияние):");
+                var tempBase = Path.Combine(Path.GetTempPath(), "ZapretAU_Stage6_Test_" + Guid.NewGuid().ToString("N"));
+                var tempLists = Path.Combine(tempBase, "lists");
+                Directory.CreateDirectory(tempLists);
+
+                // Create mock installation in mode None
+                File.WriteAllText(Path.Combine(tempLists, "ipset-all.txt"), "203.0.113.113/32");
+                var initialBackupLines = new List<string>
+                {
+                    "198.51.100.77", // custom user IP
+                    "198.51.100.88"  // custom user IP
+                };
+                File.WriteAllLines(Path.Combine(tempLists, "ipset-all.txt.backup"), initialBackupLines);
+
+                var storageService = new ZapretAU.Core.Services.IpSetStorageService();
+                var runtimeMock = new ZapretAU.Windows.Services.WindowsRuntimeStateController();
+                var syncService = new ZapretAU.Core.Services.IpSetSyncService(storageService, runtimeMock);
+
+                testLines.Add("   Запуск синхронизации с официальным репозиторием Flowseal...");
+                var syncTask = Task.Run(async () => await syncService.SynchronizeAsync(tempBase, restartRuntimeIfActive: false));
+                syncTask.Wait(TimeSpan.FromSeconds(30));
+                var syncResult = syncTask.Result;
+
+                testLines.Add($"   Результат: Success={syncResult.Success}, Сообщение={syncResult.Message}");
+                testLines.Add($"   UpstreamCount={syncResult.UpstreamCount}, AddedFromUpstream={syncResult.AddedFromUpstream}");
+                testLines.Add($"   UserAdditionsCount={syncResult.UserAdditionsCount}, TotalEffectiveCount={syncResult.TotalEffectiveCount}");
+
+                // Verify files on disk
+                var modeMarkerPreserved = File.ReadAllText(Path.Combine(tempLists, "ipset-all.txt")).Trim() == "203.0.113.113/32";
+                testLines.Add($"   Маркер режима None (203.0.113.113/32) сохранен в ipset-all.txt: {modeMarkerPreserved}");
+
+                var backupResultLines = File.ReadAllLines(Path.Combine(tempLists, "ipset-all.txt.backup"));
+                var userIpPreserved = backupResultLines.Contains("198.51.100.77") && backupResultLines.Contains("198.51.100.88");
+                testLines.Add($"   Пользовательские IP (198.51.100.77/.88) сохранены в итоговой базе: {userIpPreserved}");
+
+                var storageDir = storageService.GetInstanceStorageDirectory(tempBase);
+                var metaExists = File.Exists(Path.Combine(storageDir, "metadata.json"));
+                var upstreamLastExists = File.Exists(Path.Combine(storageDir, "upstream-last-success.txt"));
+                var additionsExists = File.Exists(Path.Combine(storageDir, "user-additions.txt"));
+
+                testLines.Add($"   Файлы служебного хранилища созданы (metadata, upstream-last, additions): {metaExists && upstreamLastExists && additionsExists}");
+
+                // Cleanup temp dir
+                try { Directory.Delete(tempBase, true); } catch { }
+
+                var allStage6Success = settingsMatch && hasTestEntry && autoStartTestSuccess && syncResult.Success && modeMarkerPreserved && userIpPreserved;
+                testLines.Add(allStage6Success 
+                    ? "=== Все тесты Этапа 6 пройдены успешно! ===" 
+                    : "=== Тест Этапа 6 завершился с предупреждениями ===");
+            }
+            catch (Exception ex)
+            {
+                testLines.Add($"ОШИБКА ТЕСТА: {ex}");
+            }
+
+            File.WriteAllLines("stage6_test_output.txt", testLines, System.Text.Encoding.UTF8);
+            Shutdown(0);
+            return;
+        }
 
         if (e.Args.Length > 0 && e.Args[0] == "--test-stage5")
         {

@@ -1,0 +1,50 @@
+namespace ZapretAU.Core.Models;
+
+public enum UpdatePolicy
+{
+    Manual,
+    AskBeforeInstall,
+    Automatic
+}
+
+public enum IpSetSyncPolicy
+{
+    Automatic,
+    AskBeforeApply,
+    Manual
+}
+
+public class AppSettings
+{
+    public UpdatePolicy UpdatePolicy { get; set; } = UpdatePolicy.AskBeforeInstall;
+    public IpSetSyncPolicy IpSetSyncPolicy { get; set; } = IpSetSyncPolicy.Automatic;
+    public int IpSetSyncIntervalHours { get; set; } = 24;
+    public bool StartWithWindows { get; set; }
+    public bool StartMinimized { get; set; }
+    public bool CloseToTray { get; set; } = true;
+    public string? LastSelectedStrategy { get; set; }
+    public string? LastInstallationPath { get; set; }
+    public DateTime? LastUpdateCheck { get; set; }
+    public DateTime? LastIpSetSync { get; set; }
+}
+
+public class IpSetSyncResult
+{
+    public bool Success { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public int UpstreamCount { get; set; }
+    public int AddedFromUpstream { get; set; }
+    public int RemovedFromUpstream { get; set; }
+    public int UserAdditionsCount { get; set; }
+    public int UserRemovalsCount { get; set; }
+    public int TotalEffectiveCount { get; set; }
+    public bool RestartedRuntime { get; set; }
+}
+
+public class OperationLogEntry
+{
+    public DateTime Timestamp { get; set; } = DateTime.Now;
+    public string Category { get; set; } = "Общее";
+    public string Message { get; set; } = string.Empty;
+    public bool IsError { get; set; }
+}

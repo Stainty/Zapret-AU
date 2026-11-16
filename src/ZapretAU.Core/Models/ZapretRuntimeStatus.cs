@@ -4,6 +4,7 @@ public class ZapretRuntimeStatus
 {
     public ZapretExecutionMode ExecutionMode { get; set; } = ZapretExecutionMode.NotRunning;
     public string ExecutionModeDescription { get; set; } = "Не запущен";
+    public bool IsActive => ExecutionMode == ZapretExecutionMode.BatRunning || ExecutionMode == ZapretExecutionMode.ServiceRunning;
 
     // Service info
     public ServiceState ServiceState { get; set; } = ServiceState.NotInstalled;

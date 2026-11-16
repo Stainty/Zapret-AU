@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using ZapretAU.App.Common;
+using ZapretAU.App.Services;
 using ZapretAU.Core.Models;
 using ZapretAU.Core.Services;
 using ZapretAU.Core.Utils;
@@ -23,6 +24,14 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly UpdateService _updateService;
     private readonly WindowsServiceManager _serviceManager = new();
     private readonly BatLauncherService _batLauncher = new();
+    private readonly SettingsService _settingsService = new();
+    private readonly WindowsAutoStartService _autoStartService = new();
+    private readonly IpSetSyncService _ipSetSyncService;
+
+    private TrayIconManager? _trayManager;
+    private AppSettings _settings;
+    private System.Threading.Timer? _periodicTimer;
+    private bool _isSyncingIpSet;
 
     private ZapretInstallation? _selectedInstallation;
     private ZapretRuntimeStatus _runtimeStatus = new();
@@ -51,6 +60,117 @@ public class MainViewModel : INotifyPropertyChanged
 
     public ObservableCollection<ZapretInstallation> FoundInstallations { get; } = new();
     public ObservableCollection<BackupManifest> Backups { get; } = new();
+    public ObservableCollection<OperationLogEntry> OperationHistory { get; } = new();
+
+    public AppSettings Settings => _settings;
+
+    public bool IsSyncingIpSet
+    {
+        get => _isSyncingIpSet;
+        set => SetField(ref _isSyncingIpSet, value);
+    }
+
+    public bool StartWithWindows
+    {
+        get => _settings.StartWithWindows;
+        set
+        {
+            if (_settings.StartWithWindows != value)
+            {
+                _settings.StartWithWindows = value;
+                _autoStartService.SetAutoStart(value);
+                _settingsService.SaveSettings(_settings);
+                OnPropertyChanged();
+                AddHistory("Настройки", value ? "Включен автозапуск при старте Windows" : "Отключен автозапуск при старте Windows");
+            }
+        }
+    }
+
+    public bool StartMinimized
+    {
+        get => _settings.StartMinimized;
+        set
+        {
+            if (_settings.StartMinimized != value)
+            {
+                _settings.StartMinimized = value;
+                _settingsService.SaveSettings(_settings);
+                OnPropertyChanged();
+                AddHistory("Настройки", value ? "Включен запуск в свернутом виде" : "Отключен запуск в свернутом виде");
+            }
+        }
+    }
+
+    public bool CloseToTray
+    {
+        get => _settings.CloseToTray;
+        set
+        {
+            if (_settings.CloseToTray != value)
+            {
+                _settings.CloseToTray = value;
+                _settingsService.SaveSettings(_settings);
+                OnPropertyChanged();
+                AddHistory("Настройки", value ? "Включено сворачивание в трей при закрытии" : "Отключено сворачивание в трей при закрытии");
+            }
+        }
+    }
+
+    public int UpdatePolicyIndex
+    {
+        get => _settings.UpdatePolicy switch
+        {
+            UpdatePolicy.AskBeforeInstall => 0,
+            UpdatePolicy.Automatic => 1,
+            UpdatePolicy.Manual => 2,
+            _ => 0
+        };
+        set
+        {
+            var newPolicy = value switch
+            {
+                0 => UpdatePolicy.AskBeforeInstall,
+                1 => UpdatePolicy.Automatic,
+                2 => UpdatePolicy.Manual,
+                _ => UpdatePolicy.AskBeforeInstall
+            };
+            if (_settings.UpdatePolicy != newPolicy)
+            {
+                _settings.UpdatePolicy = newPolicy;
+                _settingsService.SaveSettings(_settings);
+                OnPropertyChanged();
+                AddHistory("Настройки", $"Политика обновлений изменена: {newPolicy}");
+            }
+        }
+    }
+
+    public bool IsAutoIpSetSync
+    {
+        get => _settings.IpSetSyncPolicy == IpSetSyncPolicy.Automatic;
+        set
+        {
+            var newPolicy = value ? IpSetSyncPolicy.Automatic : IpSetSyncPolicy.Manual;
+            if (_settings.IpSetSyncPolicy != newPolicy)
+            {
+                _settings.IpSetSyncPolicy = newPolicy;
+                _settingsService.SaveSettings(_settings);
+                OnPropertyChanged();
+                AddHistory("Настройки", $"Периодическая синхронизация IPSet: {(value ? "Включена" : "Выключена")}");
+            }
+        }
+    }
+
+    public string LastIpSetSyncText
+    {
+        get
+        {
+            if (_settings.LastIpSetSync.HasValue)
+            {
+                return _settings.LastIpSetSync.Value.ToString("dd.MM.yyyy HH:mm");
+            }
+            return "Не выполнялась";
+        }
+    }
 
     public ZapretInstallation? SelectedInstallation
     {
@@ -182,6 +302,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand CheckUpdatesCommand { get; }
     public ICommand DownloadReleaseCommand { get; }
     public ICommand ApplyUpdateCommand { get; }
+    public ICommand SyncIpSetCommand { get; }
 
     // Stage 5: Execution Mode & Service Management Commands
     public ICommand LaunchBatCommand { get; }
@@ -194,6 +315,8 @@ public class MainViewModel : INotifyPropertyChanged
 
     public MainViewModel()
     {
+        _settings = _settingsService.LoadSettings();
+        _ipSetSyncService = new IpSetSyncService(_ipSetStorageService, _runtimeController);
         _updateService = new UpdateService(_backupService, _ipSetStorageService, _gitHubService, _runtimeController);
 
         ScanCommand = new AsyncRelayCommand(ScanAsync);
@@ -202,9 +325,10 @@ public class MainViewModel : INotifyPropertyChanged
         CreateBackupCommand = new RelayCommand(CreateBackup);
         RestoreBackupCommand = new RelayCommand(RestoreBackup, () => SelectedBackup != null);
         MigrateIpSetCommand = new RelayCommand(MigrateIpSet);
-        CheckUpdatesCommand = new AsyncRelayCommand(CheckUpdatesAsync);
+        CheckUpdatesCommand = new AsyncRelayCommand(() => CheckUpdatesAsync(false));
         DownloadReleaseCommand = new AsyncRelayCommand(DownloadReleaseAsync);
         ApplyUpdateCommand = new AsyncRelayCommand(ApplyUpdateAsync);
+        SyncIpSetCommand = new AsyncRelayCommand(SyncIpSetAsync);
 
         // Stage 5 commands
         LaunchBatCommand = new RelayCommand(LaunchBat);
@@ -216,10 +340,205 @@ public class MainViewModel : INotifyPropertyChanged
         ReinstallServiceCommand = new RelayCommand(ReinstallService);
     }
 
+    public void SetTrayManager(TrayIconManager trayManager)
+    {
+        _trayManager = trayManager;
+        UpdateTrayTooltip();
+    }
+
+    public void UpdateTrayTooltip()
+    {
+        if (_trayManager == null) return;
+        var ver = _selectedInstallation?.Version ?? "не найдена";
+        var modeDesc = _runtimeStatus.ExecutionModeDescription;
+        var tip = $"Zapret-AU (v{ver})\nРежим: {modeDesc}";
+        _trayManager.UpdateTooltip(tip);
+    }
+
+    public void ToggleZapret()
+    {
+        if (_runtimeStatus.IsActive)
+        {
+            if (_runtimeStatus.ServiceState == ServiceState.Running)
+            {
+                StopService();
+            }
+            else
+            {
+                StopBat();
+            }
+        }
+        else
+        {
+            if (_runtimeStatus.ServiceState == ServiceState.Stopped)
+            {
+                StartService();
+            }
+            else
+            {
+                LaunchBat();
+            }
+        }
+    }
+
+    public void AddHistory(string category, string message, bool isError = false)
+    {
+        _settingsService.AddHistoryEntry(category, message, isError);
+        Application.Current?.Dispatcher?.Invoke(() =>
+        {
+            OperationHistory.Insert(0, new OperationLogEntry
+            {
+                Timestamp = DateTime.Now,
+                Category = category,
+                Message = message,
+                IsError = isError
+            });
+            if (OperationHistory.Count > 50)
+            {
+                OperationHistory.RemoveAt(OperationHistory.Count - 1);
+            }
+        });
+    }
+
     public async Task InitializeAsync()
     {
+        // Load operation history
+        var history = _settingsService.LoadHistory();
+        OperationHistory.Clear();
+        foreach (var item in history.Take(50))
+        {
+            OperationHistory.Add(item);
+        }
+
+        // Align autostart registry state
+        var isAutoStart = _autoStartService.IsAutoStartEnabled();
+        if (_settings.StartWithWindows != isAutoStart)
+        {
+            _settings.StartWithWindows = isAutoStart;
+            _settingsService.SaveSettings(_settings);
+            OnPropertyChanged(nameof(StartWithWindows));
+        }
+
         await ScanAsync();
-        _ = CheckUpdatesAsync();
+        _ = CheckUpdatesAsync(false);
+
+        // Start periodic automation timer (runs every 30 minutes)
+        _periodicTimer = new System.Threading.Timer(OnBackgroundTimerTick, null, TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(30));
+    }
+
+    private async void OnBackgroundTimerTick(object? state)
+    {
+        if (_selectedInstallation == null) return;
+
+        try
+        {
+            var now = DateTime.Now;
+
+            // 1. Periodic Update Check
+            if (!_settings.LastUpdateCheck.HasValue || (now - _settings.LastUpdateCheck.Value).TotalHours >= 6)
+            {
+                await CheckUpdatesAsync(isBackground: true);
+            }
+
+            // 2. Periodic IPSet Sync
+            if (_settings.IpSetSyncPolicy == IpSetSyncPolicy.Automatic)
+            {
+                if (!_settings.LastIpSetSync.HasValue || (now - _settings.LastIpSetSync.Value).TotalHours >= _settings.IpSetSyncIntervalHours)
+                {
+                    await SyncIpSetAsync(isBackground: true);
+                }
+            }
+        }
+        catch
+        {
+        }
+    }
+
+    public async Task SyncIpSetAsync()
+    {
+        await SyncIpSetAsync(false);
+    }
+
+    public async Task SyncIpSetAsync(bool isBackground)
+    {
+        if (_selectedInstallation == null) return;
+
+        IsSyncingIpSet = true;
+        StatusMessage = "Синхронизация базы IPSet с Flowseal upstream...";
+        AddHistory("IPSet", "Запуск синхронизации IPSet...");
+
+        try
+        {
+            var wasService = _runtimeStatus.ServiceState == ServiceState.Running;
+            var wasBat = _runtimeStatus.ExecutionMode == ZapretExecutionMode.BatRunning;
+            var activeStrat = _selectedStrategy;
+
+            // If active, stop before modifying list files to avoid locks
+            if (wasService)
+            {
+                _serviceManager.StopService();
+            }
+            else if (wasBat)
+            {
+                _batLauncher.StopBatProcesses(_selectedInstallation.FolderPath);
+            }
+
+            var res = await _ipSetSyncService.SynchronizeAsync(
+                _selectedInstallation.FolderPath,
+                restartRuntimeIfActive: false);
+
+            // Resume runtime if it was active
+            if (wasService)
+            {
+                _serviceManager.StartService();
+            }
+            else if (wasBat && !string.IsNullOrEmpty(activeStrat))
+            {
+                _batLauncher.LaunchBatStrategy(_selectedInstallation.FolderPath, activeStrat);
+            }
+
+            RefreshStatus();
+
+            if (res.Success)
+            {
+                StatusMessage = res.Message;
+                AddHistory("IPSet", res.Message);
+                _settings.LastIpSetSync = DateTime.Now;
+                _settingsService.SaveSettings(_settings);
+                OnPropertyChanged(nameof(LastIpSetSyncText));
+
+                _trayManager?.ShowNotification("Zapret-AU: IPSet синхронизирован", res.Message);
+
+                if (!isBackground)
+                {
+                    MessageBox.Show(res.Message, "Синхронизация IPSet", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            else
+            {
+                StatusMessage = $"Ошибка IPSet: {res.Message}";
+                AddHistory("IPSet", res.Message, isError: true);
+                _trayManager?.ShowNotification("Zapret-AU: Ошибка IPSet", res.Message, isError: true);
+
+                if (!isBackground)
+                {
+                    MessageBox.Show(res.Message, "Ошибка синхронизации", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка IPSet: {ex.Message}";
+            AddHistory("IPSet", ex.Message, isError: true);
+            if (!isBackground)
+            {
+                MessageBox.Show($"Исключение при синхронизации IPSet: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        finally
+        {
+            IsSyncingIpSet = false;
+        }
     }
 
     public async Task ScanAsync()
@@ -300,6 +619,7 @@ public class MainViewModel : INotifyPropertyChanged
         }
 
         StatusMessage = $"Статус обновлен в {DateTime.Now:HH:mm:ss}";
+        UpdateTrayTooltip();
         OnPropertyChanged(nameof(SelectedInstallation));
     }
 
@@ -466,7 +786,7 @@ public class MainViewModel : INotifyPropertyChanged
 
     // --- RELEASES & UPDATES ---
 
-    public async Task CheckUpdatesAsync()
+    public async Task CheckUpdatesAsync(bool isBackground = false)
     {
         IsCheckingUpdates = true;
         StatusMessage = "Проверка обновлений на GitHub...";
@@ -480,10 +800,26 @@ public class MainViewModel : INotifyPropertyChanged
             }
 
             LatestRelease = release;
+            _settings.LastUpdateCheck = DateTime.Now;
+            _settingsService.SaveSettings(_settings);
 
             if (release.IsUpdateAvailable)
             {
                 StatusMessage = $"Доступна новая версия: v{release.NormalizedVersion} (установлена v{_selectedInstallation?.Version})";
+                AddHistory("Обновление", $"Доступна новая версия Flowseal Zapret v{release.NormalizedVersion}");
+                _trayManager?.ShowNotification(
+                    "Доступно обновление Flowseal Zapret", 
+                    $"Вышла новая версия v{release.NormalizedVersion} (у вас v{_selectedInstallation?.Version}). Кликните для открытия.");
+
+                if (_settings.UpdatePolicy == UpdatePolicy.Automatic && !string.IsNullOrEmpty(release.ZipAssetUrl))
+                {
+                    AddHistory("Обновление", "Автоматическая установка обновления по расписанию...");
+                    await DownloadReleaseAsync();
+                    if (DownloadedArchiveResult?.IsValid == true)
+                    {
+                        await ApplyUpdateAsync();
+                    }
+                }
             }
             else
             {
