@@ -8,6 +8,7 @@ using Microsoft.Win32;
 using ZapretAU.App.Common;
 using ZapretAU.Core.Models;
 using ZapretAU.Core.Services;
+using ZapretAU.Core.Utils;
 using ZapretAU.Windows.Services;
 
 namespace ZapretAU.App.ViewModels;
@@ -17,12 +18,22 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly ZapretStatusService _statusService = new();
     private readonly BackupService _backupService = new();
     private readonly IpSetStorageService _ipSetStorageService = new();
+    private readonly GitHubReleaseService _gitHubService = new();
 
     private ZapretInstallation? _selectedInstallation;
     private ZapretRuntimeStatus _runtimeStatus = new();
     private IpSetStatusReport _ipSetReport = new();
     private BackupManifest? _selectedBackup;
+    private GitHubReleaseInfo? _latestRelease;
+
     private bool _isScanning;
+    private bool _isCheckingUpdates;
+    private bool _isDownloading;
+    private double _downloadProgress;
+    private string _downloadProgressText = string.Empty;
+    private ArchiveVerificationResult? _downloadedArchiveResult;
+    private string? _downloadedArchivePath;
+
     private string _statusMessage = "Готово";
     private string? _selectedStrategy;
 
@@ -61,6 +72,48 @@ public class MainViewModel : INotifyPropertyChanged
         set => SetField(ref _selectedBackup, value);
     }
 
+    public GitHubReleaseInfo? LatestRelease
+    {
+        get => _latestRelease;
+        private set => SetField(ref _latestRelease, value);
+    }
+
+    public bool IsCheckingUpdates
+    {
+        get => _isCheckingUpdates;
+        private set => SetField(ref _isCheckingUpdates, value);
+    }
+
+    public bool IsDownloading
+    {
+        get => _isDownloading;
+        private set => SetField(ref _isDownloading, value);
+    }
+
+    public double DownloadProgress
+    {
+        get => _downloadProgress;
+        private set => SetField(ref _downloadProgress, value);
+    }
+
+    public string DownloadProgressText
+    {
+        get => _downloadProgressText;
+        private set => SetField(ref _downloadProgressText, value);
+    }
+
+    public ArchiveVerificationResult? DownloadedArchiveResult
+    {
+        get => _downloadedArchiveResult;
+        private set => SetField(ref _downloadedArchiveResult, value);
+    }
+
+    public string? DownloadedArchivePath
+    {
+        get => _downloadedArchivePath;
+        private set => SetField(ref _downloadedArchivePath, value);
+    }
+
     public string? SelectedStrategy
     {
         get => _selectedStrategy;
@@ -91,6 +144,8 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand CreateBackupCommand { get; }
     public ICommand RestoreBackupCommand { get; }
     public ICommand MigrateIpSetCommand { get; }
+    public ICommand CheckUpdatesCommand { get; }
+    public ICommand DownloadReleaseCommand { get; }
 
     public MainViewModel()
     {
@@ -100,11 +155,15 @@ public class MainViewModel : INotifyPropertyChanged
         CreateBackupCommand = new RelayCommand(CreateBackup);
         RestoreBackupCommand = new RelayCommand(RestoreBackup, () => SelectedBackup != null);
         MigrateIpSetCommand = new RelayCommand(MigrateIpSet);
+        CheckUpdatesCommand = new AsyncRelayCommand(CheckUpdatesAsync);
+        DownloadReleaseCommand = new AsyncRelayCommand(DownloadReleaseAsync);
     }
 
     public async Task InitializeAsync()
     {
         await ScanAsync();
+        // Check updates automatically in background
+        _ = CheckUpdatesAsync();
     }
 
     public async Task ScanAsync()
@@ -160,7 +219,6 @@ public class MainViewModel : INotifyPropertyChanged
             return;
         }
 
-        // Re-inspect folder metadata
         var updatedMeta = _statusService.Detector.InspectInstallation(_selectedInstallation.FolderPath);
         _selectedInstallation.Version = updatedMeta.Version;
         _selectedInstallation.IpSetMode = updatedMeta.IpSetMode;
@@ -175,17 +233,120 @@ public class MainViewModel : INotifyPropertyChanged
             SelectedStrategy = _selectedInstallation.AvailableStrategies.FirstOrDefault();
         }
 
-        // Get runtime status
         RuntimeStatus = _statusService.GetRuntimeStatus(_selectedInstallation.FolderPath);
-
-        // Get IPSet report
         IpSetReport = _ipSetStorageService.GetStatusReport(_selectedInstallation.FolderPath);
-
-        // Load existing backups
         LoadBackups();
+
+        if (LatestRelease != null)
+        {
+            LatestRelease.IsUpdateAvailable = VersionComparer.IsNewer(LatestRelease.NormalizedVersion, _selectedInstallation.Version);
+            OnPropertyChanged(nameof(LatestRelease));
+        }
 
         StatusMessage = $"Статус обновлен в {DateTime.Now:HH:mm:ss}";
         OnPropertyChanged(nameof(SelectedInstallation));
+    }
+
+    public async Task CheckUpdatesAsync()
+    {
+        IsCheckingUpdates = true;
+        StatusMessage = "Проверка обновлений на GitHub...";
+
+        try
+        {
+            var release = await _gitHubService.GetLatestReleaseAsync();
+            if (_selectedInstallation != null)
+            {
+                release.IsUpdateAvailable = VersionComparer.IsNewer(release.NormalizedVersion, _selectedInstallation.Version);
+            }
+
+            LatestRelease = release;
+
+            if (release.IsUpdateAvailable)
+            {
+                StatusMessage = $"Доступна новая версия: v{release.NormalizedVersion} (установлена v{_selectedInstallation?.Version})";
+            }
+            else
+            {
+                StatusMessage = $"У вас установлена актуальная версия: v{_selectedInstallation?.Version}";
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка проверки обновлений: {ex.Message}";
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
+    }
+
+    public async Task DownloadReleaseAsync()
+    {
+        if (LatestRelease == null || string.IsNullOrEmpty(LatestRelease.ZipAssetUrl))
+        {
+            MessageBox.Show("Релизный архив (.zip) не найден в текущем релизе на GitHub.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        IsDownloading = true;
+        DownloadProgress = 0;
+        DownloadProgressText = "Подготовка к загрузке...";
+        StatusMessage = $"Загрузка архива {LatestRelease.ZipAssetName}...";
+
+        var downloadsDir = Path.Combine(Path.GetTempPath(), "ZapretAU", "Downloads");
+        Directory.CreateDirectory(downloadsDir);
+        var targetZipPath = Path.Combine(downloadsDir, LatestRelease.ZipAssetName ?? "release.zip");
+
+        try
+        {
+            var progress = new Progress<double>(p =>
+            {
+                DownloadProgress = p * 100.0;
+                DownloadProgressText = $"{DownloadProgress:F0}%";
+            });
+
+            await _gitHubService.DownloadReleaseArchiveAsync(LatestRelease.ZipAssetUrl, targetZipPath, progress);
+
+            StatusMessage = "Архив загружен. Выполняется проверка структуры и контрольных сумм...";
+            DownloadProgressText = "Проверка архива...";
+
+            var verifyResult = _gitHubService.VerifyReleaseArchive(targetZipPath, LatestRelease.ExpectedSha256);
+            DownloadedArchiveResult = verifyResult;
+            DownloadedArchivePath = targetZipPath;
+
+            if (verifyResult.IsValid)
+            {
+                StatusMessage = $"Архив v{LatestRelease.NormalizedVersion} успешно проверен! (SHA-256: {verifyResult.Sha256.Substring(0, 12)}...)";
+                MessageBox.Show(
+                    $"Архив успешно загружен и проверен!\n\n" +
+                    $"• Файл: {Path.GetFileName(targetZipPath)}\n" +
+                    $"• Размер: {new FileInfo(targetZipPath).Length / 1024} КБ\n" +
+                    $"• SHA-256: {verifyResult.Sha256}\n" +
+                    $"• Защита Zip Slip: пройдена\n" +
+                    $"• Файлов в архиве: {verifyResult.EntryCount}\n" +
+                    $"• Обязательные компоненты (winws, service.bat, lists): найдены",
+                    "Архив проверен",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            else
+            {
+                StatusMessage = $"Ошибка проверки архива: {verifyResult.ErrorMessage}";
+                MessageBox.Show($"Архив не прошел проверку:\n{verifyResult.ErrorMessage}", "Ошибка архива",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка загрузки архива: {ex.Message}";
+            MessageBox.Show($"Не удалось загрузить архив: {ex.Message}", "Ошибка",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsDownloading = false;
+        }
     }
 
     private void LoadBackups()

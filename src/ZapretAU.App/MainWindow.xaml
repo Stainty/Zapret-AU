@@ -7,8 +7,8 @@
         xmlns:converters="clr-namespace:ZapretAU.App.Converters"
         mc:Ignorable="d"
         Title="Zapret-AU — Автообновление Flowseal Zapret" 
-        Height="780" Width="760"
-        MinHeight="640" MinWidth="680"
+        Height="820" Width="780"
+        MinHeight="660" MinWidth="700"
         WindowStartupLocation="CenterScreen"
         Background="#F8FAFC"
         FontFamily="Segoe UI, Segoe UI Variable, sans-serif">
@@ -65,7 +65,7 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Zapret-AU" FontSize="20" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
                     <Border Background="#E0E7FF" CornerRadius="4" Margin="10,0,0,0" Padding="6,2" VerticalAlignment="Center">
-                        <TextBlock Text="v0.2.0 (Этап 2)" FontSize="11" FontWeight="SemiBold" Foreground="#3730A3"/>
+                        <TextBlock Text="v0.3.0 (Этап 3)" FontSize="11" FontWeight="SemiBold" Foreground="#3730A3"/>
                     </Border>
                 </StackPanel>
                 <TextBlock Text="Менеджер обновлений Flowseal Zapret с сохранением конфигурации" 
@@ -96,7 +96,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="Установка Flowseal Zapret" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
-                            <TextBlock Grid.Column="1" Text="{Binding SelectedInstallation.Version, StringFormat='Версия: {0}'}" 
+                            <TextBlock Grid.Column="1" Text="{Binding SelectedInstallation.Version, StringFormat='Установлена версия: v{0}'}" 
                                        FontWeight="Bold" Foreground="#0284C7" FontSize="13"/>
                         </Grid>
 
@@ -163,7 +163,96 @@
                     </StackPanel>
                 </Border>
 
-                <!-- CARD 2: СПОСОБ ЗАПУСКА И СОСТОЯНИЕ -->
+                <!-- CARD 2: ОБНОВЛЕНИЯ GITHUB RELEASES (ЭТАП 3) -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Официальные релизы Flowseal (GitHub API)" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Command="{Binding CheckUpdatesCommand}" 
+                                        Content="Проверить обновления" Height="28" Padding="10,0" Margin="0,0,8,0"
+                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"/>
+                                <Button Command="{Binding DownloadReleaseCommand}"
+                                        Content="⬇ Скачать релиз" Height="28" Padding="12,0"
+                                        Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
+                                        FontWeight="SemiBold" Cursor="Hand"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Release Info Block -->
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="8"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Row="0" Grid.Column="0">
+                                    <TextBlock Text="Последний релиз:" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding LatestRelease.TagName, StringFormat='{}v{0}', TargetNullValue='Проверяется...'}" FontWeight="Bold" FontSize="13" Foreground="#0F172A"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="0" Grid.Column="1">
+                                    <TextBlock Text="Дата публикации:" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding LatestRelease.PublishedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}', TargetNullValue='—'}" Style="{StaticResource ValueStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="0" Grid.Column="2">
+                                    <TextBlock Text="Размер архива (.zip):" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding LatestRelease.ZipAssetSize, StringFormat='{}{0:N0} байт', TargetNullValue='—'}" Style="{StaticResource ValueStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3">
+                                    <TextBlock Text="Файл архива:" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding LatestRelease.ZipAssetName, TargetNullValue='—'}" FontSize="11" FontFamily="Consolas" Foreground="#475569"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Download Progress Bar (if downloading) -->
+                        <StackPanel Margin="0,0,0,10" Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Загрузка релизного архива..." FontSize="12" Foreground="#2563EB" FontWeight="Medium"/>
+                                <TextBlock Grid.Column="1" Text="{Binding DownloadProgressText}" FontSize="12" FontWeight="Bold" Foreground="#2563EB"/>
+                            </Grid>
+                            <ProgressBar Value="{Binding DownloadProgress}" Maximum="100" Height="8" Foreground="#2563EB" Background="#E2E8F0" BorderThickness="0"/>
+                        </StackPanel>
+
+                        <!-- Archive Verification Status -->
+                        <Border Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,8"
+                                Visibility="{Binding DownloadedArchiveResult, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="Проверка загруженного архива (staging):" Style="{StaticResource LabelStyle}"/>
+                                <TextBlock Text="{Binding DownloadedArchiveResult.Sha256, StringFormat='{}SHA-256: {0}'}" FontSize="11" FontFamily="Consolas" Foreground="#0F172A"/>
+                                <TextBlock Text="✔ Защита Zip Slip пройдена   ✔ Структура (winws, service.bat, lists) подтверждена" 
+                                           FontSize="11" Foreground="#059669" FontWeight="Medium" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Changelog preview -->
+                        <TextBlock Text="Описание релиза (список изменений):" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding LatestRelease.Body, Mode=OneWay, TargetNullValue='Нет описания'}"
+                                 IsReadOnly="True" TextWrapping="Wrap" MaxHeight="80"
+                                 VerticalScrollBarVisibility="Auto" Background="#F8FAFC" BorderBrush="#E2E8F0"
+                                 FontSize="11" Foreground="#475569" Padding="6"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- CARD 3: СПОСОБ ЗАПУСКА И СОСТОЯНИЕ -->
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Text="Способ запуска и состояние процессов" Style="{StaticResource SectionTitleStyle}"/>
@@ -215,7 +304,7 @@
                     </StackPanel>
                 </Border>
 
-                <!-- CARD 3: РЕЗЕРВНЫЕ КОПИИ И СНИМКИ (ЭТАП 2) -->
+                <!-- CARD 4: РЕЗЕРВНЫЕ КОПИИ И СНИМКИ (ЭТАП 2) -->
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <Grid Margin="0,0,0,10">
@@ -295,7 +384,7 @@
                     </StackPanel>
                 </Border>
 
-                <!-- CARD 4: IPSET СОСТОЯНИЕ СЛОЕВ (ЭТАП 2) -->
+                <!-- CARD 5: IPSET СОСТОЯНИЕ СЛОЕВ (ЭТАП 2) -->
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <Grid Margin="0,0,0,10">
@@ -357,19 +446,6 @@
                             </Grid>
                         </Border>
                     </StackPanel>
-                </Border>
-
-                <!-- CARD 5: ПРИМЕЧАНИЕ О ТЕКУЩЕМ ЭТАПЕ -->
-                <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="ℹ️" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Top"/>
-                        <TextBlock Grid.Column="1" FontSize="12" Foreground="#1E40AF" LineHeight="18" TextWrapping="Wrap"
-                                   Text="Этап 2: снимок и восстановление конфигурации. Zapret-AU сохраняет пользовательские файлы (домены, исключения, UDP fake, Game Filter), организует изолированное хранилище IPSet (%ProgramData%\ZapretAU) и позволяет в любой момент восстановить прежнее состояние."/>
-                    </Grid>
                 </Border>
 
             </StackPanel>

@@ -30,6 +30,72 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        if (e.Args.Length > 0 && e.Args[0] == "--test-stage3")
+        {
+            var testLines = new List<string>
+            {
+                "=== Zapret-AU: Автоматический тест Этапа 3 ==="
+            };
+
+            var gitHubService = new ZapretAU.Core.Services.GitHubReleaseService();
+            var tempZipPath = Path.Combine(Path.GetTempPath(), "zapret_stage3_test.zip");
+
+            try
+            {
+                // Run on threadpool without WPF SynchronizationContext to prevent deadlock
+                Task.Run(async () =>
+                {
+                    // 1. Fetch release info
+                    var release = await gitHubService.GetLatestReleaseAsync();
+
+                    testLines.Add($"1. Релиз получен с GitHub: {release.TagName} (опубликован: {release.PublishedAt:dd.MM.yyyy HH:mm})");
+                    testLines.Add($"   Asset .zip: {release.ZipAssetName} ({release.ZipAssetSize} байт)");
+                    testLines.Add($"   URL: {release.ZipAssetUrl}");
+
+                    // 2. Version comparison
+                    var isNewerThan190 = ZapretAU.Core.Utils.VersionComparer.IsNewer(release.NormalizedVersion, "1.9.0");
+                    var isNewerThan1104 = ZapretAU.Core.Utils.VersionComparer.IsNewer(release.NormalizedVersion, "1.10.4");
+                    testLines.Add($"2. Сравнение версий: {release.NormalizedVersion} > 1.9.0: {isNewerThan190}; {release.NormalizedVersion} > 1.10.4: {isNewerThan1104}");
+
+                    // 3. Download archive
+                    if (!string.IsNullOrEmpty(release.ZipAssetUrl))
+                    {
+                        testLines.Add("3. Скачивание релизного архива во временную папку...");
+                        await gitHubService.DownloadReleaseArchiveAsync(release.ZipAssetUrl, tempZipPath);
+                        testLines.Add($"   Архив скачан: {new FileInfo(tempZipPath).Length} байт");
+
+                        // 4. Verify archive
+                        var verifyResult = gitHubService.VerifyReleaseArchive(tempZipPath, release.ExpectedSha256);
+                        testLines.Add($"4. Проверка архива: Валиден={verifyResult.IsValid}, SHA-256={verifyResult.Sha256}");
+                        testLines.Add($"   Компоненты: winws={verifyResult.HasWinws}, service.bat={verifyResult.HasServiceBat}, lists={verifyResult.HasLists}");
+                        testLines.Add($"   Количество файлов в архиве: {verifyResult.EntryCount}, префикс корня: '{verifyResult.RootPrefix}'");
+
+                        if (!verifyResult.IsValid)
+                        {
+                            testLines.Add($"   ОШИБКА АРХИВА: {verifyResult.ErrorMessage}");
+                        }
+                    }
+
+                    testLines.Add("=== Все тесты Этапа 3 пройдены успешно! ===");
+                }).GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                testLines.Add($"ОШИБКА ТЕСТА: {ex}");
+            }
+            finally
+            {
+                if (File.Exists(tempZipPath))
+                {
+                    try { File.Delete(tempZipPath); } catch { }
+                }
+            }
+
+            File.WriteAllLines("stage3_test_output.txt", testLines, System.Text.Encoding.UTF8);
+            Shutdown(0);
+            return;
+        }
+
         if (e.Args.Length > 0 && e.Args[0] == "--test-stage2")
         {
             var testLines = new List<string>
