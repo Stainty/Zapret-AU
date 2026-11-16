@@ -229,7 +229,7 @@
                                 <TextBlock Text="Загрузка релизного архива..." FontSize="12" Foreground="#2563EB" FontWeight="Medium"/>
                                 <TextBlock Grid.Column="1" Text="{Binding DownloadProgressText}" FontSize="12" FontWeight="Bold" Foreground="#2563EB"/>
                             </Grid>
-                            <ProgressBar Value="{Binding DownloadProgress}" Maximum="100" Height="8" Foreground="#2563EB" Background="#E2E8F0" BorderThickness="0"/>
+                            <ProgressBar Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="100" Height="8" Foreground="#2563EB" Background="#E2E8F0" BorderThickness="0"/>
                         </StackPanel>
 
                         <!-- Archive Verification Status -->

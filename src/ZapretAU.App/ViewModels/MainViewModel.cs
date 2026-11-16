@@ -57,13 +57,13 @@ public class MainViewModel : INotifyPropertyChanged
     public ZapretRuntimeStatus RuntimeStatus
     {
         get => _runtimeStatus;
-        private set => SetField(ref _runtimeStatus, value);
+        set => SetField(ref _runtimeStatus, value);
     }
 
     public IpSetStatusReport IpSetReport
     {
         get => _ipSetReport;
-        private set => SetField(ref _ipSetReport, value);
+        set => SetField(ref _ipSetReport, value);
     }
 
     public BackupManifest? SelectedBackup
@@ -75,43 +75,43 @@ public class MainViewModel : INotifyPropertyChanged
     public GitHubReleaseInfo? LatestRelease
     {
         get => _latestRelease;
-        private set => SetField(ref _latestRelease, value);
+        set => SetField(ref _latestRelease, value);
     }
 
     public bool IsCheckingUpdates
     {
         get => _isCheckingUpdates;
-        private set => SetField(ref _isCheckingUpdates, value);
+        set => SetField(ref _isCheckingUpdates, value);
     }
 
     public bool IsDownloading
     {
         get => _isDownloading;
-        private set => SetField(ref _isDownloading, value);
+        set => SetField(ref _isDownloading, value);
     }
 
     public double DownloadProgress
     {
         get => _downloadProgress;
-        private set => SetField(ref _downloadProgress, value);
+        set => SetField(ref _downloadProgress, value);
     }
 
     public string DownloadProgressText
     {
         get => _downloadProgressText;
-        private set => SetField(ref _downloadProgressText, value);
+        set => SetField(ref _downloadProgressText, value);
     }
 
     public ArchiveVerificationResult? DownloadedArchiveResult
     {
         get => _downloadedArchiveResult;
-        private set => SetField(ref _downloadedArchiveResult, value);
+        set => SetField(ref _downloadedArchiveResult, value);
     }
 
     public string? DownloadedArchivePath
     {
         get => _downloadedArchivePath;
-        private set => SetField(ref _downloadedArchivePath, value);
+        set => SetField(ref _downloadedArchivePath, value);
     }
 
     public string? SelectedStrategy
@@ -129,13 +129,13 @@ public class MainViewModel : INotifyPropertyChanged
     public bool IsScanning
     {
         get => _isScanning;
-        private set => SetField(ref _isScanning, value);
+        set => SetField(ref _isScanning, value);
     }
 
     public string StatusMessage
     {
         get => _statusMessage;
-        private set => SetField(ref _statusMessage, value);
+        set => SetField(ref _statusMessage, value);
     }
 
     public ICommand ScanCommand { get; }
