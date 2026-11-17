@@ -118,9 +118,21 @@
                                       Height="32" VerticalContentAlignment="Center"
                                       Padding="8,0" Background="#F8FAFC" BorderBrush="#CBD5E1"/>
 
-                            <Button Grid.Column="1" Command="{Binding BrowseFolderCommand}"
-                                    Content="Обзор..." Width="80" Height="32" Margin="8,0,0,0"
-                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
+                                <Button Command="{Binding BrowseFolderCommand}"
+                                        Content="Обзор..." Height="32" Padding="12,0" Margin="0,0,6,0"
+                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"
+                                        ToolTip="Выбрать папку вручную через Проводник Windows"/>
+                                <Button Command="{Binding RefreshStatusCommand}" 
+                                        Content="🔄 Обновить статус" Height="32" Padding="10,0" Margin="0,0,6,0"
+                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"
+                                        ToolTip="Проверить статус процессов winws.exe, службы zapret и списков в выбранной папке"/>
+                                <Button Command="{Binding ScanCommand}" 
+                                        Content="🔍 Сканировать заново" Height="32" Padding="10,0"
+                                        Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
+                                        FontWeight="SemiBold" Cursor="Hand"
+                                        ToolTip="Запустить поиск всех копий Flowseal Zapret на компьютере"/>
+                            </StackPanel>
                         </Grid>
 
                         <!-- Installation Details Grid -->
@@ -584,28 +596,10 @@
         </ScrollViewer>
 
         <!-- FOOTER BAR -->
-        <Border Grid.Row="2" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,12,0,0">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Status line -->
-                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" 
-                           FontSize="12" Foreground="#64748B" VerticalAlignment="Center"/>
-
-                <!-- Refresh / Scan buttons -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button Command="{Binding RefreshStatusCommand}" 
-                            Content="Обновить статус" Height="32" Padding="12,0" Margin="0,0,8,0"
-                            Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"/>
-                    <Button Command="{Binding ScanCommand}" 
-                            Content="Сканировать заново" Height="32" Padding="12,0"
-                            Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
-                            FontWeight="SemiBold" Cursor="Hand"/>
-                </StackPanel>
-            </Grid>
+        <Border Grid.Row="2" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+            <!-- Status line -->
+            <TextBlock Text="{Binding StatusMessage}" 
+                       FontSize="12" Foreground="#64748B" VerticalAlignment="Center"/>
         </Border>
     </Grid>
 </Window>
