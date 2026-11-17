@@ -202,7 +202,7 @@ public class MainViewModel : INotifyPropertyChanged
                 if (value)
                 {
                     WindowWidth = 820;
-                    WindowHeight = 840;
+                    WindowHeight = 880;
                 }
                 else
                 {
