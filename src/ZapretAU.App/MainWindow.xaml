@@ -9,7 +9,7 @@
         Title="Zapret-AU" 
         Height="{Binding WindowHeight, Mode=TwoWay}" 
         Width="{Binding WindowWidth, Mode=TwoWay}"
-        MinHeight="380" MinWidth="340"
+        MinHeight="400" MinWidth="400"
         WindowStartupLocation="CenterScreen"
         Icon="Assets/app.ico"
         Background="#F8FAFC"
@@ -198,7 +198,7 @@
                                 </StackPanel>
 
                                 <ComboBox Grid.Column="1" SelectedIndex="{Binding UpdatePolicyIndex}" 
-                                          Height="23" Width="150" FontSize="9.5" VerticalContentAlignment="Center">
+                                          Height="23" Width="160" FontSize="9.5" VerticalContentAlignment="Center">
                                     <ComboBoxItem Content="Спрашивать перед"/>
                                     <ComboBoxItem Content="Полностью авто"/>
                                     <ComboBoxItem Content="Вручную"/>

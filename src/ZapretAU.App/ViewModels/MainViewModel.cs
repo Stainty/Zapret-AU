@@ -177,14 +177,14 @@ public class MainViewModel : INotifyPropertyChanged
         _ => "#64748B"
     };
 
-    private double _windowWidth = 380;
+    private double _windowWidth = 445;
     public double WindowWidth
     {
         get => _windowWidth;
         set => SetField(ref _windowWidth, value);
     }
 
-    private double _windowHeight = 460;
+    private double _windowHeight = 440;
     public double WindowHeight
     {
         get => _windowHeight;
@@ -206,8 +206,8 @@ public class MainViewModel : INotifyPropertyChanged
                 }
                 else
                 {
-                    WindowWidth = 380;
-                    WindowHeight = 460;
+                    WindowWidth = 445;
+                    WindowHeight = 440;
                 }
                 OnPropertyChanged(nameof(ToggleModeButtonText));
             }
