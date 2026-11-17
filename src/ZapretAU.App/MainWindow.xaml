@@ -6,10 +6,10 @@
         xmlns:viewModels="clr-namespace:ZapretAU.App.ViewModels"
         xmlns:converters="clr-namespace:ZapretAU.App.Converters"
         mc:Ignorable="d"
-        Title="Zapret-AU — Автообновление Flowseal Zapret" 
+        Title="Zapret-AU" 
         Height="{Binding WindowHeight, Mode=TwoWay}" 
         Width="{Binding WindowWidth, Mode=TwoWay}"
-        MinHeight="580" MinWidth="480"
+        MinHeight="380" MinWidth="340"
         WindowStartupLocation="CenterScreen"
         Icon="Assets/app.ico"
         Background="#F8FAFC"
@@ -25,32 +25,32 @@
             <Setter Property="Background" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#E2E8F0"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="14"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
 
         <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
         </Style>
 
         <Style x:Key="LabelStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontSize" Value="10"/>
             <Setter Property="Foreground" Value="#64748B"/>
-            <Setter Property="Margin" Value="0,0,0,3"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
         </Style>
 
         <Style x:Key="ValueStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Foreground" Value="#1E293B"/>
         </Style>
     </Window.Resources>
 
-    <Grid Margin="18,14,18,14">
+    <Grid Margin="10,8,10,6">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/> <!-- Header -->
             <RowDefinition Height="*"/>    <!-- Content Area (Scrollable) -->
@@ -58,40 +58,36 @@
         </Grid.RowDefinitions>
 
         <!-- HEADER -->
-        <Grid Grid.Row="0" Margin="0,0,0,12">
+        <Grid Grid.Row="0" Margin="0,0,0,6">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border CornerRadius="6" Background="#0F1115" Width="28" Height="28" Margin="0,0,8,0">
-                        <Image Source="Assets/icon.png" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </Border>
-                    <TextBlock Text="Zapret-AU" FontSize="18" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
-                    <Border Background="#E0E7FF" CornerRadius="4" Margin="8,0,0,0" Padding="5,1" VerticalAlignment="Center">
-                        <TextBlock Text="v1.0.0" FontSize="10" FontWeight="SemiBold" Foreground="#3730A3"/>
-                    </Border>
-                </StackPanel>
-                <TextBlock Text="Менеджер автоматических обновлений Flowseal Zapret" 
-                           FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border CornerRadius="4" Background="#0F1115" Width="22" Height="22" Margin="0,0,5,0">
+                    <Image Source="Assets/icon.png" Width="18" Height="18" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+                <TextBlock Text="Zapret-AU" FontSize="14" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
+                <Border Background="#E0E7FF" CornerRadius="3" Margin="5,0,0,0" Padding="3,1" VerticalAlignment="Center">
+                    <TextBlock Text="v1.0.0" FontSize="9" FontWeight="SemiBold" Foreground="#3730A3"/>
+                </Border>
             </StackPanel>
 
-            <!-- Header Right: Status badge & Advanced toggle button -->
+            <!-- Header Right: Status badge & Toggle button -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Border Background="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBadgeBg}}" 
                         BorderBrush="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBrush}}"
-                        BorderThickness="1" CornerRadius="14" Padding="10,4" Margin="0,0,8,0" VerticalAlignment="Center">
+                        BorderThickness="1" CornerRadius="10" Padding="6,2" Margin="0,0,5,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding RuntimeStatus.ExecutionModeDescription}" 
                                Foreground="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBrush}}"
-                               FontSize="11" FontWeight="SemiBold"/>
+                               FontSize="9.5" FontWeight="SemiBold"/>
                 </Border>
 
                 <Button Command="{Binding ToggleAdvancedModeCommand}"
                         Content="{Binding ToggleModeButtonText}"
-                        Height="28" Padding="10,0" Background="#FFFFFF" BorderBrush="#CBD5E1"
-                        Cursor="Hand" FontWeight="SemiBold" FontSize="11"/>
+                        Height="22" Padding="6,0" Background="#FFFFFF" BorderBrush="#CBD5E1"
+                        Cursor="Hand" FontWeight="Medium" FontSize="10"/>
             </StackPanel>
         </Grid>
 
@@ -108,26 +104,25 @@
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <!-- Version banner -->
-                            <Grid Margin="0,0,0,10">
+                            <Grid Margin="0,0,0,5">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Установленная версия Zapret:" Style="{StaticResource LabelStyle}"/>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Версия Zapret: " FontSize="10.5" Foreground="#64748B" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding SelectedInstallation.Version, StringFormat='{}v{0}', FallbackValue='Не найдена'}" 
-                                               FontSize="18" FontWeight="Bold" Foreground="#0284C7"/>
+                                               FontSize="13" FontWeight="Bold" Foreground="#0284C7" VerticalAlignment="Center"/>
                                 </StackPanel>
-                                <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="6" Padding="10,6" VerticalAlignment="Center">
+                                <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="3" Padding="5,1.5" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Режим IPSet: " FontSize="11" Foreground="#64748B"/>
-                                        <TextBlock Text="{Binding SelectedInstallation.IpSetMode}" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A"/>
+                                        <TextBlock Text="IPSet: " FontSize="9.5" Foreground="#64748B"/>
+                                        <TextBlock Text="{Binding SelectedInstallation.IpSetMode}" FontSize="9.5" FontWeight="SemiBold" Foreground="#0F172A"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>
 
                             <!-- Folder Selection -->
-                            <TextBlock Text="Папка установки:" Style="{StaticResource LabelStyle}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -137,22 +132,18 @@
                                 <ComboBox ItemsSource="{Binding FoundInstallations}"
                                           SelectedItem="{Binding SelectedInstallation}"
                                           DisplayMemberPath="FolderPath"
-                                          Height="30" VerticalContentAlignment="Center"
-                                          Padding="6,0" Background="#F8FAFC" BorderBrush="#CBD5E1" FontSize="11"/>
+                                          Height="25" VerticalContentAlignment="Center"
+                                          Padding="5,0" Background="#F8FAFC" BorderBrush="#CBD5E1" FontSize="10"/>
 
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0">
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="4,0,0,0">
                                     <Button Command="{Binding BrowseFolderCommand}"
-                                            Content="Обзор..." Height="30" Padding="10,0" Margin="0,0,4,0"
-                                            Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"
+                                            Content="Обзор..." Height="25" Padding="7,0" Margin="0,0,3,0"
+                                            Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10"
                                             ToolTip="Указать папку Zapret вручную через Проводник"/>
                                     <Button Command="{Binding RefreshStatusCommand}" 
-                                            Content="🔄" Height="30" Width="30" Margin="0,0,4,0"
-                                            Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"
+                                            Content="🔄" Height="25" Width="25"
+                                            Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10"
                                             ToolTip="Обновить статус процессов и списков"/>
-                                    <Button Command="{Binding ScanCommand}" 
-                                            Content="🔍" Height="30" Width="30"
-                                            Background="#F8FAFC" BorderBrush="#CBD5E1" Cursor="Hand"
-                                            ToolTip="Поиск папок Zapret на дисках компьютера"/>
                                 </StackPanel>
                             </Grid>
                         </StackPanel>
@@ -161,17 +152,9 @@
                     <!-- COMPACT CARD 2: ВЫБОР BAT-СТРАТЕГИИ И ЗАПУСК -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="BAT-стратегия запуска" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
-                                <TextBlock Grid.Column="1" Text="{Binding SelectedStrategy, StringFormat='{}Выбрана: {0}'}" 
-                                           FontSize="11" Foreground="#64748B"/>
-                            </Grid>
+                            <TextBlock Text="BAT-стратегия запуска:" Style="{StaticResource LabelStyle}"/>
 
-                            <Grid Margin="0,0,0,10">
+                            <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -180,19 +163,19 @@
 
                                 <ComboBox ItemsSource="{Binding SelectedInstallation.AvailableStrategies}"
                                           SelectedItem="{Binding SelectedStrategy}"
-                                          Height="32" VerticalContentAlignment="Center"
-                                          Padding="8,0" Background="#F8FAFC" BorderBrush="#CBD5E1" FontSize="12"/>
+                                          Height="26" VerticalContentAlignment="Center"
+                                          Padding="5,0" Background="#F8FAFC" BorderBrush="#CBD5E1" FontSize="10.5"/>
 
                                 <Button Grid.Column="1" Command="{Binding LaunchBatCommand}"
-                                        Content="▶ Запустить BAT" Height="32" Padding="12,0" Margin="8,0,0,0"
+                                        Content="▶ Старт" Height="26" Padding="8,0" Margin="4,0,0,0"
                                         Background="#059669" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontWeight="SemiBold" FontSize="11" Cursor="Hand"
-                                        ToolTip="Запустить выбранную стратегию winws.exe в фоновом окне"/>
+                                        FontWeight="SemiBold" FontSize="10" Cursor="Hand"
+                                        ToolTip="Запустить выбранную стратегию winws.exe"/>
 
                                 <Button Grid.Column="2" Command="{Binding StopBatCommand}"
-                                        Content="⏹ Остановить" Height="32" Padding="10,0" Margin="6,0,0,0"
+                                        Content="⏹ Стоп" Height="26" Padding="7,0" Margin="3,0,0,0"
                                         Background="#FFFFFF" BorderBrush="#CBD5E1" 
-                                        FontWeight="Medium" FontSize="11" Cursor="Hand"
+                                        FontWeight="Medium" FontSize="10" Cursor="Hand"
                                         ToolTip="Остановить запущенные процессы winws.exe"/>
                             </Grid>
                         </StackPanel>
@@ -202,48 +185,48 @@
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <!-- Auto-update status row -->
-                            <Grid Margin="0,0,0,10">
+                            <Grid Margin="0,0,0,5">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Автоматическое обновление:" Style="{StaticResource LabelStyle}"/>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="Автообновление:" Style="{StaticResource LabelStyle}" Margin="0"/>
                                     <TextBlock Text="{Binding AutoUpdateStatusText}" 
                                                Foreground="{Binding AutoUpdateStatusColor}" 
-                                               FontWeight="SemiBold" FontSize="12"/>
+                                               FontWeight="SemiBold" FontSize="10"/>
                                 </StackPanel>
 
                                 <ComboBox Grid.Column="1" SelectedIndex="{Binding UpdatePolicyIndex}" 
-                                          Height="26" Width="200" FontSize="11" VerticalContentAlignment="Center">
-                                    <ComboBoxItem Content="Спрашивать перед установкой"/>
-                                    <ComboBoxItem Content="Полностью автоматически в фоне"/>
-                                    <ComboBoxItem Content="Только вручную"/>
+                                          Height="23" Width="150" FontSize="9.5" VerticalContentAlignment="Center">
+                                    <ComboBoxItem Content="Спрашивать перед"/>
+                                    <ComboBoxItem Content="Полностью авто"/>
+                                    <ComboBoxItem Content="Вручную"/>
                                 </ComboBox>
                             </Grid>
 
                             <!-- Single Update Action Button -->
                             <Button Command="{Binding CheckAndInstallUpdateCommand}"
-                                    Height="40" Background="#2563EB" Foreground="#FFFFFF" 
+                                    Height="30" Background="#2563EB" Foreground="#FFFFFF" 
                                     BorderThickness="0" Cursor="Hand" Margin="0,2,0,0">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="⚡" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="⚡" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Проверить наличие обновления и установить" 
-                                               FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                                               FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
 
-                            <!-- Progress indicators (shown during checks / downloads / updates) -->
-                            <StackPanel Margin="0,8,0,0" Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
-                                <ProgressBar Height="6" Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="100" 
+                            <!-- Progress indicators -->
+                            <StackPanel Margin="0,4,0,0" Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
+                                <ProgressBar Height="3" Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="100" 
                                              Foreground="#2563EB" Background="#E2E8F0" BorderThickness="0"/>
-                                <TextBlock Text="{Binding DownloadProgressText}" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding DownloadProgressText}" FontSize="9" Foreground="#64748B" HorizontalAlignment="Right" Margin="0,1,0,0"/>
                             </StackPanel>
 
-                            <StackPanel Margin="0,8,0,0" Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVis}}">
-                                <ProgressBar Height="6" Value="{Binding UpdateProgress, Mode=OneWay}" Maximum="100" 
+                            <StackPanel Margin="0,4,0,0" Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVis}}">
+                                <ProgressBar Height="3" Value="{Binding UpdateProgress, Mode=OneWay}" Maximum="100" 
                                              Foreground="#059669" Background="#E2E8F0" BorderThickness="0"/>
-                                <TextBlock Text="{Binding UpdateProgressText}" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding UpdateProgressText}" FontSize="9" Foreground="#64748B" HorizontalAlignment="Right" Margin="0,1,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -251,49 +234,26 @@
                     <!-- COMPACT CARD 4: ВСЕ ЧЕКБОКСЫ И СИСТЕМНЫЕ НАСТРОЙКИ -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <TextBlock Text="Автоматизация и системная интеграция" Style="{StaticResource SectionTitleStyle}"/>
-
                             <CheckBox Content="Запускать Zapret-AU вместе с Windows" 
                                       IsChecked="{Binding StartWithWindows}" 
-                                      Margin="0,0,0,8" FontWeight="Medium" FontSize="11"/>
+                                      Margin="0,0,0,4" FontWeight="Medium" FontSize="10"/>
 
                             <CheckBox Content="Автоматически запускать сохранённую BAT-стратегию" 
                                       IsChecked="{Binding AutoResumeBat}" 
-                                      Margin="0,0,0,8" FontSize="11"/>
+                                      Margin="0,0,0,4" FontSize="10"/>
 
-                            <CheckBox Content="Автоматически синхронизировать базу IPSet раз в сутки" 
+                            <CheckBox Content="Автоматически синхронизировать IPSet раз в сутки" 
                                       IsChecked="{Binding IsAutoIpSetSync}" 
-                                      Margin="0,0,0,8" FontSize="11"/>
+                                      Margin="0,0,0,4" FontSize="10"/>
 
                             <CheckBox Content="Запускать в свёрнутом виде в системный трей" 
                                       IsChecked="{Binding StartMinimized}" 
-                                      Margin="0,0,0,8" FontSize="11"/>
+                                      Margin="0,0,0,4" FontSize="10"/>
 
                             <CheckBox Content="Сворачивать в трей вместо закрытия (крестик)" 
                                       IsChecked="{Binding CloseToTray}" 
-                                      Margin="0,0,0,4" FontSize="11"/>
+                                      Margin="0,0,0,1" FontSize="10"/>
                         </StackPanel>
-                    </Border>
-
-                    <!-- COMPACT CARD 5: КНОПКА ПЕРЕХОДА В РАСШИРЕННОЕ ОКНО -->
-                    <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Background="#F8FAFC" Padding="12,10" Margin="0,0,0,8">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="Нужны служба Windows, резервные копии или слои IPSet?" 
-                                           FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
-                                <TextBlock Text="Доступно управление службой zapret, манифесты снимков SHA-256 и журнал аудита." 
-                                           FontSize="10" Foreground="#64748B"/>
-                            </StackPanel>
-
-                            <Button Grid.Column="1" Command="{Binding ToggleAdvancedModeCommand}"
-                                    Content="Расширенное окно ⚙️" Height="30" Padding="12,0"
-                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" 
-                                    FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center"/>
-                        </Grid>
                     </Border>
 
                 </StackPanel>
@@ -304,37 +264,37 @@
                 <StackPanel Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
 
                     <!-- Top Banner to return to compact mode -->
-                    <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                    <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="Режим расширенного управления (служба Windows, снимки и слои IPSet)" 
-                                       FontSize="12" FontWeight="SemiBold" Foreground="#1E40AF" VerticalAlignment="Center"/>
+                                       FontSize="11" FontWeight="SemiBold" Foreground="#1E40AF" VerticalAlignment="Center"/>
                             <Button Grid.Column="1" Command="{Binding ToggleAdvancedModeCommand}"
-                                    Content="⬅️ Компактный вид" Height="26" Padding="10,0"
+                                    Content="⬅️ Компактный вид" Height="24" Padding="8,0"
                                     Background="#FFFFFF" BorderBrush="#93C5FD" Foreground="#1E40AF"
-                                    FontWeight="SemiBold" FontSize="11" Cursor="Hand"/>
+                                    FontWeight="SemiBold" FontSize="10.5" Cursor="Hand"/>
                         </Grid>
                     </Border>
 
                     <!-- CARD 1: УСТАНОВКА ZAPRET -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <Grid Margin="0,0,0,10">
+                            <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Установка Flowseal Zapret" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
                                 <TextBlock Grid.Column="1" Text="{Binding SelectedInstallation.Version, StringFormat='Установлена версия: v{0}'}" 
-                                           FontWeight="Bold" Foreground="#0284C7" FontSize="13"/>
+                                           FontWeight="Bold" Foreground="#0284C7" FontSize="12"/>
                             </Grid>
 
                             <!-- Path selection -->
                             <TextBlock Text="Папка установки:" Style="{StaticResource LabelStyle}"/>
-                            <Grid Margin="0,0,0,12">
+                            <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -343,34 +303,31 @@
                                 <ComboBox ItemsSource="{Binding FoundInstallations}"
                                           SelectedItem="{Binding SelectedInstallation}"
                                           DisplayMemberPath="FolderPath"
-                                          Height="32" VerticalContentAlignment="Center"
-                                          Padding="8,0" Background="#F8FAFC" BorderBrush="#CBD5E1"/>
+                                          Height="28" VerticalContentAlignment="Center"
+                                          Padding="6,0" Background="#F8FAFC" BorderBrush="#CBD5E1" FontSize="11"/>
 
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0">
                                     <Button Command="{Binding BrowseFolderCommand}"
-                                            Content="Обзор..." Height="32" Padding="12,0" Margin="0,0,6,0"
-                                            Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"
-                                            ToolTip="Выбрать папку вручную через Проводник Windows"/>
+                                            Content="Обзор..." Height="28" Padding="10,0" Margin="0,0,4,0"
+                                            Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5"/>
                                     <Button Command="{Binding RefreshStatusCommand}" 
-                                            Content="🔄 Обновить статус" Height="32" Padding="10,0" Margin="0,0,6,0"
-                                            Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand"
-                                            ToolTip="Проверить статус процессов winws.exe, службы zapret и списков в выбранной папке"/>
+                                            Content="🔄 Обновить статус" Height="28" Padding="8,0" Margin="0,0,4,0"
+                                            Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5"/>
                                     <Button Command="{Binding ScanCommand}" 
-                                            Content="🔍 Сканировать заново" Height="32" Padding="10,0"
+                                            Content="🔍 Сканировать" Height="28" Padding="8,0"
                                             Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
-                                            FontWeight="SemiBold" Cursor="Hand"
-                                            ToolTip="Запустить поиск всех копий Flowseal Zapret на компьютере"/>
+                                            FontWeight="SemiBold" Cursor="Hand" FontSize="10.5"/>
                                 </StackPanel>
                             </Grid>
 
                             <!-- Installation Details Grid -->
-                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10">
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10,8">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="8"/>
+                                        <RowDefinition Height="6"/>
                                         <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="8"/>
+                                        <RowDefinition Height="6"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
                                     <Grid.ColumnDefinitions>
@@ -400,7 +357,7 @@
                                     <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2">
                                         <TextBlock Text="Компоненты установки:" Style="{StaticResource LabelStyle}"/>
                                         <TextBlock Text="✔ bin\winws.exe   ✔ service.bat   ✔ lists\   ✔ utils\" 
-                                                   FontSize="12" Foreground="#059669" FontWeight="Medium"/>
+                                                   FontSize="11" Foreground="#059669" FontWeight="Medium"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -410,71 +367,71 @@
                     <!-- CARD 2: СПОСОБ ЗАПУСКА И УПРАВЛЕНИЕ -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <Grid Margin="0,0,0,12">
+                            <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Режим исполнения и управление Zapret" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
-                                <TextBlock Grid.Column="1" Text="{Binding SelectedStrategy, StringFormat='{}Активная стратегия: {0}'}" 
-                                           FontSize="12" Foreground="#64748B"/>
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedStrategy, StringFormat='{}Активная: {0}'}" 
+                                           FontSize="11" Foreground="#64748B"/>
                             </Grid>
 
                             <!-- Strategy selector -->
                             <TextBlock Text="Выберите BAT-стратегию запуска:" Style="{StaticResource LabelStyle}"/>
                             <ComboBox ItemsSource="{Binding SelectedInstallation.AvailableStrategies}"
                                       SelectedItem="{Binding SelectedStrategy}"
-                                      Height="32" VerticalContentAlignment="Center"
-                                      Padding="8,0" Background="#F8FAFC" BorderBrush="#CBD5E1" Margin="0,0,0,12"/>
+                                      Height="28" VerticalContentAlignment="Center"
+                                      Padding="6,0" Background="#F8FAFC" BorderBrush="#CBD5E1" Margin="0,0,0,10" FontSize="11"/>
 
                             <!-- Two Execution Blocks (BAT Mode vs Service Mode) -->
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="10"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
                                 <!-- LEFT: BAT Launch Mode -->
-                                <Border Grid.Column="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
+                                <Border Grid.Column="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10">
                                     <StackPanel>
-                                        <TextBlock Text="Режим BAT-стратегии" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Режим BAT-стратегии" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,3" FontSize="11.5"/>
                                         <TextBlock Text="Запуск стратегии напрямую через winws.exe в отдельном окне/процессе." 
-                                                   FontSize="11" Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                                   FontSize="10" Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
                                         <StackPanel Orientation="Horizontal">
                                             <Button Command="{Binding LaunchBatCommand}"
-                                                    Content="Запустить BAT" Height="30" Padding="14,0" Margin="0,0,6,0"
+                                                    Content="Запустить BAT" Height="28" Padding="10,0" Margin="0,0,4,0"
                                                     Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" 
-                                                    FontWeight="SemiBold" FontSize="11" Cursor="Hand"/>
+                                                    FontWeight="SemiBold" FontSize="10.5" Cursor="Hand"/>
                                             <Button Command="{Binding StopBatCommand}"
-                                                    Content="Остановить" Height="30" Padding="10,0"
-                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="11" Cursor="Hand"/>
+                                                    Content="Остановить" Height="28" Padding="8,0"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="10.5" Cursor="Hand"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- RIGHT: Windows Service Mode -->
-                                <Border Grid.Column="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
+                                <Border Grid.Column="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10">
                                     <StackPanel>
-                                        <TextBlock Text="Служба Windows (zapret)" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,4"/>
-                                        <TextBlock Text="{Binding RuntimeStatus.ServiceState, StringFormat='{}Текущее состояние службы: {0}'}" 
-                                                   FontSize="11" Foreground="#64748B" Margin="0,0,0,10"/>
+                                        <TextBlock Text="Служба Windows (zapret)" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,3" FontSize="11.5"/>
+                                        <TextBlock Text="{Binding RuntimeStatus.ServiceState, StringFormat='{}Состояние: {0}'}" 
+                                                   FontSize="10" Foreground="#64748B" Margin="0,0,0,8"/>
 
                                         <WrapPanel>
                                             <Button Command="{Binding InstallServiceCommand}"
-                                                    Content="Установить" Height="28" Padding="10,0" Margin="0,0,4,4"
+                                                    Content="Установить" Height="26" Padding="8,0" Margin="0,0,3,3"
                                                     Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" 
-                                                    FontSize="11" FontWeight="SemiBold" Cursor="Hand"/>
+                                                    FontSize="10" FontWeight="SemiBold" Cursor="Hand"/>
                                             <Button Command="{Binding StartServiceCommand}"
-                                                    Content="Старт" Height="28" Padding="10,0" Margin="0,0,4,4"
-                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="11" Cursor="Hand"/>
+                                                    Content="Старт" Height="26" Padding="8,0" Margin="0,0,3,3"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="10" Cursor="Hand"/>
                                             <Button Command="{Binding StopServiceCommand}"
-                                                    Content="Стоп" Height="28" Padding="10,0" Margin="0,0,4,4"
-                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="11" Cursor="Hand"/>
+                                                    Content="Стоп" Height="26" Padding="8,0" Margin="0,0,3,3"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="10" Cursor="Hand"/>
                                             <Button Command="{Binding UninstallServiceCommand}"
-                                                    Content="Удалить" Height="28" Padding="10,0" Margin="0,0,4,4"
-                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Foreground="#EF4444" FontSize="11" Cursor="Hand"/>
+                                                    Content="Удалить" Height="26" Padding="8,0" Margin="0,0,3,3"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Foreground="#EF4444" FontSize="10" Cursor="Hand"/>
                                         </WrapPanel>
                                     </StackPanel>
                                 </Border>
@@ -485,18 +442,18 @@
                     <!-- CARD 3: ОБНОВЛЕНИЕ FLOWSEAL ZAPRET -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <Grid Margin="0,0,0,10">
+                            <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Обновление Flowseal Zapret с GitHub" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
                                 <Button Grid.Column="1" Command="{Binding CheckUpdatesCommand}"
-                                        Content="Проверить релиз" Height="28" Padding="10,0"
-                                        Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="11" Cursor="Hand"/>
+                                        Content="Проверить релиз" Height="26" Padding="8,0"
+                                        Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="10.5" Cursor="Hand"/>
                             </Grid>
 
-                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,8">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -504,33 +461,33 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="{Binding LatestRelease.TagName, StringFormat='{}Последний доступный релиз: {0}', FallbackValue='Релиз не проверен'}" 
-                                                   FontWeight="SemiBold" Foreground="#1E293B" FontSize="13"/>
+                                                   FontWeight="SemiBold" Foreground="#1E293B" FontSize="12"/>
                                         <TextBlock Text="{Binding LatestRelease.PublishedAt, StringFormat='{}Опубликован: {0:dd.MM.yyyy HH:mm}', FallbackValue='—'}" 
-                                                   Style="{StaticResource LabelStyle}" Margin="0,2,0,0"/>
+                                                   Style="{StaticResource LabelStyle}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Button Command="{Binding DownloadReleaseCommand}"
-                                                Content="1. Скачать архив" Height="28" Padding="10,0" Margin="0,0,6,0"
+                                                Content="1. Скачать" Height="26" Padding="8,0" Margin="0,0,4,0"
                                                 Background="#0284C7" Foreground="#FFFFFF" BorderThickness="0" 
-                                                FontSize="11" FontWeight="SemiBold" Cursor="Hand"/>
+                                                FontSize="10.5" FontWeight="SemiBold" Cursor="Hand"/>
                                         <Button Command="{Binding ApplyUpdateCommand}"
-                                                Content="2. Установить обновление" Height="28" Padding="10,0"
+                                                Content="2. Установить" Height="26" Padding="8,0"
                                                 Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" 
-                                                FontSize="11" FontWeight="SemiBold" Cursor="Hand"/>
+                                                FontSize="10.5" FontWeight="SemiBold" Cursor="Hand"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <ProgressBar Height="4" Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="100" 
-                                         Foreground="#0284C7" Background="#E2E8F0" BorderThickness="0" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding DownloadProgressText}" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right"/>
+                            <ProgressBar Height="3" Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="100" 
+                                         Foreground="#0284C7" Background="#E2E8F0" BorderThickness="0" Margin="0,0,0,3"/>
+                            <TextBlock Text="{Binding DownloadProgressText}" FontSize="9.5" Foreground="#64748B" HorizontalAlignment="Right"/>
                         </StackPanel>
                     </Border>
 
                     <!-- CARD 4: РЕЗЕРВНЫЕ КОПИИ И СНИМКИ (SHA-256) -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <Grid Margin="0,0,0,10">
+                            <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -538,22 +495,22 @@
                                 <TextBlock Text="Резервные копии и целостность конфигурации" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                                     <Button Command="{Binding CreateBackupCommand}"
-                                            Content="Создать снимок" Height="28" Padding="10,0" Margin="0,0,6,0"
-                                            Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="11" Cursor="Hand"/>
+                                            Content="Создать снимок" Height="26" Padding="8,0" Margin="0,0,4,0"
+                                            Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="10.5" Cursor="Hand"/>
                                     <Button Command="{Binding RestoreBackupCommand}"
-                                            Content="Восстановить снимок" Height="28" Padding="10,0"
+                                            Content="Восстановить" Height="26" Padding="8,0"
                                             Background="#D97706" Foreground="#FFFFFF" BorderThickness="0" 
-                                            FontSize="11" FontWeight="SemiBold" Cursor="Hand"/>
+                                            FontSize="10.5" FontWeight="SemiBold" Cursor="Hand"/>
                                 </StackPanel>
                             </Grid>
 
                             <ComboBox ItemsSource="{Binding Backups}"
                                       SelectedItem="{Binding SelectedBackup}"
                                       DisplayMemberPath="BackupId"
-                                      Height="30" VerticalContentAlignment="Center"
-                                      Padding="8,0" Background="#F8FAFC" BorderBrush="#CBD5E1" Margin="0,0,0,8"/>
+                                      Height="28" VerticalContentAlignment="Center"
+                                      Padding="6,0" Background="#F8FAFC" BorderBrush="#CBD5E1" Margin="0,0,0,6" FontSize="11"/>
 
-                            <TextBlock Text="{Binding SelectedBackup.CreatedAt, StringFormat='{}Дата создания снимка: {0:dd.MM.yyyy HH:mm:ss}', FallbackValue='Снимков пока нет'}" 
+                            <TextBlock Text="{Binding SelectedBackup.CreatedAt, StringFormat='{}Дата создания: {0:dd.MM.yyyy HH:mm:ss}', FallbackValue='Снимков пока нет'}" 
                                        Style="{StaticResource LabelStyle}"/>
                         </StackPanel>
                     </Border>
@@ -561,19 +518,19 @@
                     <!-- CARD 5: IPSET СОСТОЯНИЕ СЛОЕВ -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <Grid Margin="0,0,0,10">
+                            <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="IPSet: 3-уровневое хранилище (Upstream + User + Tombstones)" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
+                                <TextBlock Text="IPSet: 3-уровневое хранилище" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
                                 <Button Grid.Column="1" Command="{Binding MigrateIpSetCommand}"
-                                        Content="Инициализировать" Height="28" Padding="10,0"
+                                        Content="Инициализировать" Height="26" Padding="8,0"
                                         Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontSize="11" FontWeight="SemiBold" Cursor="Hand"/>
+                                        FontSize="10.5" FontWeight="SemiBold" Cursor="Hand"/>
                             </Grid>
 
-                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10">
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="8">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -583,20 +540,20 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Upstream база:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.UpstreamCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}"/>
+                                        <TextBlock Text="Upstream:" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding IpSetReport.UpstreamCount, StringFormat='{}{0}'}" Style="{StaticResource ValueStyle}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Ваши добавления:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.UserAdditionsCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}"/>
+                                        <TextBlock Text="Добавления:" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding IpSetReport.UserAdditionsCount, StringFormat='{}{0}'}" Style="{StaticResource ValueStyle}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="Исключения:" Style="{StaticResource LabelStyle}"/>
                                         <TextBlock Text="{Binding IpSetReport.UserRemovalsCount, StringFormat='{}{0}'}" Style="{StaticResource ValueStyle}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="3">
-                                        <TextBlock Text="Итоговый список:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.EffectiveCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}" Foreground="#0284C7"/>
+                                        <TextBlock Text="Итоговый:" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding IpSetReport.EffectiveCount, StringFormat='{}{0}'}" Style="{StaticResource ValueStyle}" Foreground="#0284C7"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -607,15 +564,15 @@
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <TextBlock Text="Журнал операций (последние действия):" Style="{StaticResource SectionTitleStyle}"/>
-                            <ListBox ItemsSource="{Binding OperationHistory}" MaxHeight="120" Background="#F8FAFC" BorderBrush="#E2E8F0">
+                            <ListBox ItemsSource="{Binding OperationHistory}" MaxHeight="100" Background="#F8FAFC" BorderBrush="#E2E8F0">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" Margin="0,2">
-                                            <TextBlock Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Foreground="#64748B" FontSize="11" Width="55"/>
-                                            <Border Background="#E2E8F0" CornerRadius="3" Padding="4,1" Margin="0,0,8,0">
-                                                <TextBlock Text="{Binding Category}" FontSize="10" FontWeight="SemiBold" Foreground="#334155"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,1">
+                                            <TextBlock Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Foreground="#64748B" FontSize="10" Width="50"/>
+                                            <Border Background="#E2E8F0" CornerRadius="2" Padding="3,1" Margin="0,0,6,0">
+                                                <TextBlock Text="{Binding Category}" FontSize="9.5" FontWeight="SemiBold" Foreground="#334155"/>
                                             </Border>
-                                            <TextBlock Text="{Binding Message}" FontSize="11" Foreground="#1E293B" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Message}" FontSize="10" Foreground="#1E293B" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
@@ -629,8 +586,8 @@
         </ScrollViewer>
 
         <!-- FOOTER BAR -->
-        <Border Grid.Row="2" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,8,0,0">
-            <TextBlock Text="{Binding StatusMessage}" FontSize="11" Foreground="#64748B" VerticalAlignment="Center"/>
+        <Border Grid.Row="2" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,6,0,0">
+            <TextBlock Text="{Binding StatusMessage}" FontSize="10.5" Foreground="#64748B" VerticalAlignment="Center"/>
         </Border>
     </Grid>
 </Window>

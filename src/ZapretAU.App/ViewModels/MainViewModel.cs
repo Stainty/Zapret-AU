@@ -177,6 +177,20 @@ public class MainViewModel : INotifyPropertyChanged
         _ => "#64748B"
     };
 
+    private double _windowWidth = 380;
+    public double WindowWidth
+    {
+        get => _windowWidth;
+        set => SetField(ref _windowWidth, value);
+    }
+
+    private double _windowHeight = 460;
+    public double WindowHeight
+    {
+        get => _windowHeight;
+        set => SetField(ref _windowHeight, value);
+    }
+
     private bool _isAdvancedMode;
     public bool IsAdvancedMode
     {
@@ -185,16 +199,22 @@ public class MainViewModel : INotifyPropertyChanged
         {
             if (SetField(ref _isAdvancedMode, value))
             {
-                OnPropertyChanged(nameof(WindowWidth));
-                OnPropertyChanged(nameof(WindowHeight));
+                if (value)
+                {
+                    WindowWidth = 820;
+                    WindowHeight = 840;
+                }
+                else
+                {
+                    WindowWidth = 380;
+                    WindowHeight = 460;
+                }
                 OnPropertyChanged(nameof(ToggleModeButtonText));
             }
         }
     }
 
-    public double WindowWidth => _isAdvancedMode ? 840 : 540;
-    public double WindowHeight => _isAdvancedMode ? 880 : 660;
-    public string ToggleModeButtonText => _isAdvancedMode ? "⬅️ Компактный вид" : "⚙️ Расширенное окно...";
+    public string ToggleModeButtonText => _isAdvancedMode ? "⬅️ Компактный вид" : "⚙️ Расширенное окно";
 
     public bool IsAutoIpSetSync
     {
