@@ -546,6 +546,9 @@
                                         <CheckBox Content="Запускать Zapret-AU вместе с Windows" 
                                                   IsChecked="{Binding StartWithWindows}" 
                                                   Margin="0,0,0,10" FontWeight="Medium"/>
+                                        <CheckBox Content="Автоматически запускать сохранённую BAT-стратегию" 
+                                                  IsChecked="{Binding AutoResumeBat}" 
+                                                  Margin="0,0,0,10"/>
                                         <CheckBox Content="Запускать в свёрнутом виде в системный трей" 
                                                   IsChecked="{Binding StartMinimized}" 
                                                   Margin="0,0,0,10"/>

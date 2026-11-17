@@ -116,6 +116,21 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool AutoResumeBat
+    {
+        get => _settings.AutoResumeBat;
+        set
+        {
+            if (_settings.AutoResumeBat != value)
+            {
+                _settings.AutoResumeBat = value;
+                _settingsService.SaveSettings(_settings);
+                OnPropertyChanged();
+                AddHistory("Настройки", value ? "Включен автозапуск сохраненной BAT-стратегии" : "Отключен автозапуск сохраненной BAT-стратегии");
+            }
+        }
+    }
+
     public int UpdatePolicyIndex
     {
         get => _settings.UpdatePolicy switch
@@ -273,9 +288,17 @@ public class MainViewModel : INotifyPropertyChanged
         get => _selectedStrategy;
         set
         {
-            if (SetField(ref _selectedStrategy, value) && _selectedInstallation != null)
+            if (SetField(ref _selectedStrategy, value))
             {
-                _selectedInstallation.SelectedStrategy = value;
+                if (_selectedInstallation != null)
+                {
+                    _selectedInstallation.SelectedStrategy = value;
+                }
+                if (!string.IsNullOrEmpty(value))
+                {
+                    _settings.LastSelectedStrategy = value;
+                    _settingsService.SaveSettings(_settings);
+                }
             }
         }
     }
@@ -420,6 +443,29 @@ public class MainViewModel : INotifyPropertyChanged
         }
 
         await ScanAsync();
+
+        // Auto-resume last active BAT strategy if requested and Zapret is not currently active
+        if (_settings.AutoResumeBat && 
+            _settings.LastExecutionMode == "BAT" && 
+            !string.IsNullOrEmpty(_settings.LastSelectedStrategy) &&
+            _selectedInstallation != null &&
+            !_runtimeStatus.IsActive)
+        {
+            var stratToLaunch = _settings.LastSelectedStrategy;
+            if (_selectedInstallation.AvailableStrategies.Contains(stratToLaunch))
+            {
+                StatusMessage = $"Автоматический запуск сохраненной стратегии: {stratToLaunch}...";
+                var launched = _batLauncher.LaunchBatStrategy(_selectedInstallation.FolderPath, stratToLaunch);
+                if (launched)
+                {
+                    Thread.Sleep(1000);
+                    RefreshStatus();
+                    AddHistory("Запуск", $"Автоматически запущена последняя стратегия: {stratToLaunch}");
+                    _trayManager?.ShowNotification("Zapret-AU", $"Запущена стратегия {stratToLaunch}");
+                }
+            }
+        }
+
         _ = CheckUpdatesAsync(false);
 
         // Start periodic automation timer (runs every 30 minutes)
@@ -558,7 +604,12 @@ public class MainViewModel : INotifyPropertyChanged
 
             if (FoundInstallations.Count > 0)
             {
-                SelectedInstallation = FoundInstallations[0];
+                var preferred = FoundInstallations.FirstOrDefault(i =>
+                    !string.IsNullOrEmpty(_settings.LastInstallationPath) &&
+                    string.Equals(i.FolderPath, _settings.LastInstallationPath, StringComparison.OrdinalIgnoreCase))
+                    ?? FoundInstallations[0];
+
+                SelectedInstallation = preferred;
                 StatusMessage = $"Найдено установок: {FoundInstallations.Count}";
             }
             else
@@ -605,7 +656,14 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (string.IsNullOrEmpty(_selectedStrategy) || !_selectedInstallation.AvailableStrategies.Contains(_selectedStrategy))
         {
-            SelectedStrategy = _selectedInstallation.AvailableStrategies.FirstOrDefault();
+            if (!string.IsNullOrEmpty(_settings.LastSelectedStrategy) && _selectedInstallation.AvailableStrategies.Contains(_settings.LastSelectedStrategy))
+            {
+                SelectedStrategy = _settings.LastSelectedStrategy;
+            }
+            else
+            {
+                SelectedStrategy = _selectedInstallation.AvailableStrategies.FirstOrDefault();
+            }
         }
 
         RuntimeStatus = _statusService.GetRuntimeStatus(_selectedInstallation.FolderPath);
@@ -666,6 +724,14 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (success)
         {
+            _settings.LastSelectedStrategy = _selectedStrategy;
+            _settings.LastExecutionMode = "BAT";
+            if (_selectedInstallation != null)
+            {
+                _settings.LastInstallationPath = _selectedInstallation.FolderPath;
+            }
+            _settingsService.SaveSettings(_settings);
+
             Thread.Sleep(1000);
             RefreshStatus();
             StatusMessage = $"Стратегия {_selectedStrategy} запущена в фоновом окне";
@@ -687,6 +753,8 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (stopped)
         {
+            _settings.LastExecutionMode = "Stopped";
+            _settingsService.SaveSettings(_settings);
             StatusMessage = "Процессы winws.exe успешно остановлены";
         }
         else
@@ -723,6 +791,14 @@ public class MainViewModel : INotifyPropertyChanged
         var result = _serviceManager.InstallService(_selectedInstallation.FolderPath, _selectedStrategy, startNow: true);
         RefreshStatus();
 
+        if (result.Success)
+        {
+            _settings.LastSelectedStrategy = _selectedStrategy;
+            _settings.LastExecutionMode = "Service";
+            _settings.LastInstallationPath = _selectedInstallation.FolderPath;
+            _settingsService.SaveSettings(_settings);
+        }
+
         StatusMessage = result.Message;
         MessageBox.Show(result.Message, result.Success ? "Служба установлена" : "Ошибка",
             MessageBoxButton.OK, result.Success ? MessageBoxImage.Information : MessageBoxImage.Error);
@@ -747,6 +823,16 @@ public class MainViewModel : INotifyPropertyChanged
         var started = _serviceManager.StartService();
         RefreshStatus();
 
+        if (started)
+        {
+            _settings.LastExecutionMode = "Service";
+            if (_selectedInstallation != null)
+            {
+                _settings.LastInstallationPath = _selectedInstallation.FolderPath;
+            }
+            _settingsService.SaveSettings(_settings);
+        }
+
         StatusMessage = started ? "Служба zapret успешно запущена" : "Не удалось запустить службу zapret";
     }
 
@@ -755,6 +841,12 @@ public class MainViewModel : INotifyPropertyChanged
         StatusMessage = "Остановка службы zapret...";
         var stopped = _serviceManager.StopService();
         RefreshStatus();
+
+        if (stopped)
+        {
+            _settings.LastExecutionMode = "Stopped";
+            _settingsService.SaveSettings(_settings);
+        }
 
         StatusMessage = stopped ? "Служба zapret остановлена" : "Не удалось остановить службу zapret";
     }
@@ -773,6 +865,12 @@ public class MainViewModel : INotifyPropertyChanged
         StatusMessage = "Удаление службы zapret...";
         var result = _serviceManager.UninstallService();
         RefreshStatus();
+
+        if (result.Success)
+        {
+            _settings.LastExecutionMode = "Stopped";
+            _settingsService.SaveSettings(_settings);
+        }
 
         StatusMessage = result.Message;
         MessageBox.Show(result.Message, result.Success ? "Служба удалена" : "Ошибка",
@@ -1126,7 +1224,21 @@ public class MainViewModel : INotifyPropertyChanged
     {
         if (_selectedInstallation != null)
         {
-            _selectedStrategy = _selectedInstallation.SelectedStrategy ?? _selectedInstallation.AvailableStrategies.FirstOrDefault();
+            _settings.LastInstallationPath = _selectedInstallation.FolderPath;
+            _settingsService.SaveSettings(_settings);
+
+            string? targetStrat = null;
+            if (!string.IsNullOrEmpty(_settings.LastSelectedStrategy) && _selectedInstallation.AvailableStrategies.Contains(_settings.LastSelectedStrategy))
+            {
+                targetStrat = _settings.LastSelectedStrategy;
+            }
+            else
+            {
+                targetStrat = _selectedInstallation.SelectedStrategy ?? _selectedInstallation.AvailableStrategies.FirstOrDefault();
+            }
+
+            _selectedStrategy = targetStrat;
+            _selectedInstallation.SelectedStrategy = targetStrat;
             OnPropertyChanged(nameof(SelectedStrategy));
             RefreshStatus();
         }

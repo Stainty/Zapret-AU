@@ -60,6 +60,8 @@ public partial class App : System.Windows.Application
                     StartWithWindows = true,
                     StartMinimized = true,
                     CloseToTray = true,
+                    AutoResumeBat = true,
+                    LastExecutionMode = "BAT",
                     LastSelectedStrategy = "general (ALT).bat"
                 };
 
@@ -72,6 +74,8 @@ public partial class App : System.Windows.Application
                                     reloadedSettings.StartWithWindows == testSettings.StartWithWindows &&
                                     reloadedSettings.StartMinimized == testSettings.StartMinimized &&
                                     reloadedSettings.CloseToTray == testSettings.CloseToTray &&
+                                    reloadedSettings.AutoResumeBat == testSettings.AutoResumeBat &&
+                                    reloadedSettings.LastExecutionMode == testSettings.LastExecutionMode &&
                                     reloadedSettings.LastSelectedStrategy == testSettings.LastSelectedStrategy;
 
                 testLines.Add($"   Сохранение и повторное чтение настроек: {(settingsMatch ? "УСПЕШНО (100% совпадение)" : "ОШИБКА")}");
