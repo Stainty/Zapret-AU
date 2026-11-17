@@ -154,10 +154,47 @@ public class MainViewModel : INotifyPropertyChanged
                 _settings.UpdatePolicy = newPolicy;
                 _settingsService.SaveSettings(_settings);
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(AutoUpdateStatusText));
+                OnPropertyChanged(nameof(AutoUpdateStatusColor));
                 AddHistory("Настройки", $"Политика обновлений изменена: {newPolicy}");
             }
         }
     }
+
+    public string AutoUpdateStatusText => _settings.UpdatePolicy switch
+    {
+        UpdatePolicy.Automatic => "Включено (полностью в фоне)",
+        UpdatePolicy.AskBeforeInstall => "Спрашивать перед установкой",
+        UpdatePolicy.Manual => "Выключено (только вручную)",
+        _ => "Выключено"
+    };
+
+    public string AutoUpdateStatusColor => _settings.UpdatePolicy switch
+    {
+        UpdatePolicy.Automatic => "#059669",
+        UpdatePolicy.AskBeforeInstall => "#0284C7",
+        UpdatePolicy.Manual => "#64748B",
+        _ => "#64748B"
+    };
+
+    private bool _isAdvancedMode;
+    public bool IsAdvancedMode
+    {
+        get => _isAdvancedMode;
+        set
+        {
+            if (SetField(ref _isAdvancedMode, value))
+            {
+                OnPropertyChanged(nameof(WindowWidth));
+                OnPropertyChanged(nameof(WindowHeight));
+                OnPropertyChanged(nameof(ToggleModeButtonText));
+            }
+        }
+    }
+
+    public double WindowWidth => _isAdvancedMode ? 840 : 540;
+    public double WindowHeight => _isAdvancedMode ? 880 : 660;
+    public string ToggleModeButtonText => _isAdvancedMode ? "⬅️ Компактный вид" : "⚙️ Расширенное окно...";
 
     public bool IsAutoIpSetSync
     {
@@ -326,6 +363,8 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand DownloadReleaseCommand { get; }
     public ICommand ApplyUpdateCommand { get; }
     public ICommand SyncIpSetCommand { get; }
+    public ICommand CheckAndInstallUpdateCommand { get; }
+    public ICommand ToggleAdvancedModeCommand { get; }
 
     // Stage 5: Execution Mode & Service Management Commands
     public ICommand LaunchBatCommand { get; }
@@ -352,6 +391,8 @@ public class MainViewModel : INotifyPropertyChanged
         DownloadReleaseCommand = new AsyncRelayCommand(DownloadReleaseAsync);
         ApplyUpdateCommand = new AsyncRelayCommand(ApplyUpdateAsync);
         SyncIpSetCommand = new AsyncRelayCommand(SyncIpSetAsync);
+        CheckAndInstallUpdateCommand = new AsyncRelayCommand(CheckAndInstallUpdateAsync);
+        ToggleAdvancedModeCommand = new RelayCommand(() => IsAdvancedMode = !IsAdvancedMode);
 
         // Stage 5 commands
         LaunchBatCommand = new RelayCommand(LaunchBat);
@@ -931,6 +972,53 @@ public class MainViewModel : INotifyPropertyChanged
         finally
         {
             IsCheckingUpdates = false;
+        }
+    }
+
+    public async Task CheckAndInstallUpdateAsync()
+    {
+        StatusMessage = "Проверка наличия обновлений на GitHub...";
+        await CheckUpdatesAsync(false);
+
+        if (LatestRelease == null)
+        {
+            MessageBox.Show(
+                "Не удалось связаться с сервером обновлений GitHub. Проверьте интернет-соединение.",
+                "Проверка обновлений",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        if (!LatestRelease.IsUpdateAvailable)
+        {
+            var curVer = _selectedInstallation?.Version ?? "не определена";
+            MessageBox.Show(
+                $"У вас уже установлена актуальная версия Flowseal Zapret: v{curVer}.\nОбновление не требуется.",
+                "Обновления не требуются",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            $"Доступна новая версия: v{LatestRelease.NormalizedVersion} (у вас установлена v{_selectedInstallation?.Version}).\n\n" +
+            $"• Ваши личные домены и файлы (list-*-user.txt, ipset, ACTIVE_*.bin) будут 100% сохранены.\n" +
+            $"• Перед обновлением будет автоматически создан снимок для отката.\n\n" +
+            $"Начать загрузку и установку сейчас?",
+            "Доступно обновление Zapret",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        // 1. Download
+        await DownloadReleaseAsync();
+
+        // 2. If download succeeded, apply update
+        if (DownloadedArchiveResult?.IsValid == true)
+        {
+            await ApplyUpdateAsync();
         }
     }
 

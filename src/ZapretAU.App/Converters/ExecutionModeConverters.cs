@@ -62,3 +62,17 @@ public class ExecutionModeToBadgeBackgroundConverter : IValueConverter
         throw new NotImplementedException();
     }
 }
+
+public class InverseBooleanToVisibilityConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var boolVal = value is bool b && b;
+        return boolVal ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        return value is System.Windows.Visibility v && v == System.Windows.Visibility.Collapsed;
+    }
+}
