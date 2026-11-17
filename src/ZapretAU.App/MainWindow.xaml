@@ -511,6 +511,257 @@
                     </StackPanel>
                 </Border>
 
+                <!-- CARD: РАЗДЕЛ УПРАВЛЕНИЯ (НАСТРОЙКИ SERVICE.BAT И СИСТЕМНАЯ ДИАГНОСТИКА) -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <!-- Title bar -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="🛠️ Раздел управления Flowseal Zapret (service.bat)" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
+                                <Border Background="#F1F5F9" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Тонкая настройка &amp; Диагностика" FontSize="11" Foreground="#475569" FontWeight="Medium"/>
+                                </Border>
+                            </StackPanel>
+                            <Button Grid.Column="1" Command="{Binding RunTestsCommand}" 
+                                    Content="🧪 Тест конфигурации (PowerShell)" 
+                                    Height="26" Padding="10,0" Background="#FFFFFF" BorderBrush="#CBD5E1" 
+                                    Cursor="Hand" FontWeight="SemiBold" FontSize="11"
+                                    ToolTip="Запустить utils\test zapret.ps1 для тестирования обхода блокировок"/>
+                        </Grid>
+
+                        <!-- Two-column settings grid -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- COLUMN 1: GAME FILTER & IPSET MODES -->
+                            <StackPanel Grid.Column="0">
+                                <!-- 1. GAME FILTER -->
+                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="🎮 Игровой фильтр портов" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                            <Border Grid.Column="1" Background="#E0F2FE" CornerRadius="3" Padding="5,1.5" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding GameFilterStatusDescription}" FontSize="10" FontWeight="SemiBold" Foreground="#0369A1"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <TextBlock Text="Режим фильтрации:" Style="{StaticResource LabelStyle}"/>
+                                        <ComboBox SelectedValue="{Binding GameFilterMode, Mode=TwoWay}" SelectedValuePath="Tag"
+                                                  Height="26" Margin="0,0,0,8" VerticalContentAlignment="Center" Background="#FFFFFF" BorderBrush="#CBD5E1">
+                                            <ComboBoxItem Content="Отключен (disabled)" Tag="disabled"/>
+                                            <ComboBoxItem Content="Все протоколы (TCP и UDP)" Tag="all"/>
+                                            <ComboBoxItem Content="Только TCP" Tag="tcp"/>
+                                            <ComboBoxItem Content="Только UDP" Tag="udp"/>
+                                        </ComboBox>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="TCP порты:" Style="{StaticResource LabelStyle}"/>
+                                                <TextBox Text="{Binding GameFilterTcpRange, UpdateSourceTrigger=PropertyChanged}" 
+                                                         Height="25" VerticalContentAlignment="Center" Padding="4,0" Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="11"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="UDP порты:" Style="{StaticResource LabelStyle}"/>
+                                                <TextBox Text="{Binding GameFilterUdpRange, UpdateSourceTrigger=PropertyChanged}" 
+                                                         Height="25" VerticalContentAlignment="Center" Padding="4,0" Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="11"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Button Command="{Binding SaveGameFilterCommand}" Content="💾 Сохранить фильтр в game_filter.enabled"
+                                                Height="26" Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontWeight="Medium" FontSize="11"
+                                                ToolTip="Сохраняет режим и диапазоны портов в utils\game_filter.enabled"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 2. IPSET FILTER & HOSTS & UPDATES FLAG -->
+                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
+                                    <StackPanel>
+                                        <TextBlock Text="🌐 Режимы IPSet и файл Hosts" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" Margin="0,0,0,8"/>
+
+                                        <TextBlock Text="Быстрое переключение режима IPSet:" Style="{StaticResource LabelStyle}"/>
+                                        <UniformGrid Columns="3" Margin="0,0,0,10">
+                                            <Button Command="{Binding SetIpSetLoadedCommand}" Content="🌐 Loaded" Height="25" Margin="0,0,3,0"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5" FontWeight="Medium"
+                                                    ToolTip="Восстановить полный список IPSet (из бэкапа или загрузить)"/>
+                                            <Button Command="{Binding SetIpSetNoneCommand}" Content="⛔ None" Height="25" Margin="2,0,2,0"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5" FontWeight="Medium"
+                                                    ToolTip="Установить заглушку 203.0.113.113/32 (отключить фильтрацию)"/>
+                                            <Button Command="{Binding SetIpSetAnyCommand}" Content="⚡ Any" Height="25" Margin="3,0,0,0"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5" FontWeight="Medium"
+                                                    ToolTip="Очистить список (пропускать все IP-адреса)"/>
+                                        </UniformGrid>
+
+                                        <CheckBox Content="Встроенная автопроверка Flowseal (check_updates.enabled)"
+                                                  IsChecked="{Binding IsFlowsealAutoUpdateEnabled}"
+                                                  Margin="0,0,0,10" FontSize="11" FontWeight="Medium"
+                                                  ToolTip="Создает или удаляет флаг utils\check_updates.enabled"/>
+
+                                        <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Margin="0,2,0,8"/>
+
+                                        <TextBlock Text="Файл hosts Windows:" Style="{StaticResource LabelStyle}"/>
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button Command="{Binding CheckHostsCommand}" Content="🔍 Проверить hosts" Height="25" Margin="0,0,4,0"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5" FontWeight="Medium"/>
+                                            <Button Grid.Column="1" Command="{Binding OpenHostsFileCommand}" Content="📝 Открыть в Блокноте" Height="25"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding HostsStatusText}" Foreground="{Binding HostsStatusColor}" FontSize="10.5" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- COLUMN 2: ACTIVE UDP FAKES & QUICK FIXES -->
+                            <StackPanel Grid.Column="2">
+                                <!-- 3. ACTIVE UDP FAKES -->
+                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="🎭 Подмена активных фейков UDP" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1" Command="{Binding RefreshFakesCommand}" Content="🔄" Width="24" Height="24"
+                                                    Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11" ToolTip="Обновить список фейков"/>
+                                        </Grid>
+
+                                        <!-- Discord UDP -->
+                                        <TextBlock Text="Discord UDP (ACTIVE_DISCORD_UDP.bin):" Style="{StaticResource LabelStyle}"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                            <TextBlock Text="Текущий: " FontSize="10.5" Foreground="#64748B"/>
+                                            <TextBlock Text="{Binding CurrentDiscordFakeName}" FontSize="10.5" FontWeight="SemiBold" Foreground="#2563EB"/>
+                                        </StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedDiscordFake}"
+                                                      Height="25" VerticalContentAlignment="Center" Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="10.5"/>
+                                            <Button Grid.Column="1" Command="{Binding ApplyDiscordFakeCommand}" Content="Применить" Height="25" Margin="4,0,0,0"
+                                                    Padding="8,0" Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5" FontWeight="Medium"/>
+                                        </Grid>
+
+                                        <!-- Game UDP -->
+                                        <TextBlock Text="GameFilter UDP (ACTIVE_GAME_UDP.bin):" Style="{StaticResource LabelStyle}"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                            <TextBlock Text="Текущий: " FontSize="10.5" Foreground="#64748B"/>
+                                            <TextBlock Text="{Binding CurrentGameFakeName}" FontSize="10.5" FontWeight="SemiBold" Foreground="#059669"/>
+                                        </StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedGameFake}"
+                                                      Height="25" VerticalContentAlignment="Center" Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="10.5"/>
+                                            <Button Grid.Column="1" Command="{Binding ApplyGameFakeCommand}" Content="Применить" Height="25" Margin="4,0,0,0"
+                                                    Padding="8,0" Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5" FontWeight="Medium"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 4. QUICK FIXES & TOOLS -->
+                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
+                                    <StackPanel>
+                                        <TextBlock Text="🛠️ Быстрое устранение проблем (Tools)" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" Margin="0,0,0,8"/>
+
+                                        <Button Command="{Binding EnableTcpTimestampsCommand}" 
+                                                Content="⚡ Включить TCP Timestamps (netsh)" 
+                                                Height="26" Margin="0,0,0,6" Background="#FFFFFF" BorderBrush="#CBD5E1" 
+                                                Cursor="Hand" FontWeight="Medium" FontSize="10.5" HorizontalContentAlignment="Left" Padding="8,0"
+                                                ToolTip="Включает системные метки времени TCP, устраняя задержки и обрывы соединения"/>
+
+                                        <Button Command="{Binding ClearDiscordCacheCommand}" 
+                                                Content="🧹 Очистить кэш Discord (все версии)" 
+                                                Height="26" Margin="0,0,0,6" Background="#FFFFFF" BorderBrush="#CBD5E1" 
+                                                Cursor="Hand" FontWeight="Medium" FontSize="10.5" HorizontalContentAlignment="Left" Padding="8,0"
+                                                ToolTip="Закрывает Discord (Stable, PTB, Canary, Dev) и очищает каталоги Cache, Code Cache, GPUCache"/>
+
+                                        <Button Command="{Binding RemoveConflictingServicesCommand}" 
+                                                Content="🗑️ Удалить конфликтные службы (GoodbyeDPI, WinDivert)" 
+                                                Height="26" Background="#FFFFFF" BorderBrush="#CBD5E1" 
+                                                Cursor="Hand" FontWeight="Medium" FontSize="10.5" HorizontalContentAlignment="Left" Padding="8,0"
+                                                ToolTip="Принудительно останавливает и удаляет зависшие драйверы WinDivert, GoodbyeDPI, discordfix"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- FULL-WIDTH DIAGNOSTICS SECTION -->
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="🩺 Системная диагностика (12 проверок service.bat)" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                        <ProgressBar Width="80" Height="4" IsIndeterminate="True" Margin="10,0,0,0" 
+                                                     Visibility="{Binding IsDiagnosticsRunning, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1" Command="{Binding RunDiagnosticsCommand}" 
+                                            Content="🩺 Запустить полную диагностику" 
+                                            Height="26" Padding="12,0" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
+                                            Cursor="Hand" FontWeight="SemiBold" FontSize="10.5"
+                                            ToolTip="Проверяет BFE, TCP Timestamps, прокси, Adguard, Killer, Intel, DoH, драйверы WinDivert"/>
+                                </Grid>
+
+                                <!-- Results ListBox -->
+                                <ListBox ItemsSource="{Binding DiagnosticResults}" MaxHeight="180" Background="#FFFFFF" BorderBrush="#CBD5E1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="4,4">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="22"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Background="{Binding SeverityBadgeBackground}" CornerRadius="3" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,1,0,0">
+                                                        <TextBlock Text="{Binding SeverityIcon}" Foreground="{Binding SeverityColor}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="11" Foreground="#0F172A"/>
+                                                            <TextBlock Text="{Binding Message, StringFormat=' — {0}'}" FontSize="11" Foreground="{Binding SeverityColor}"/>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding Recommendation, StringFormat='💡 Рекомендация: {0}'}" 
+                                                                   Visibility="{Binding HasRecommendation, Converter={StaticResource BoolToVis}}"
+                                                                   FontSize="10" Foreground="#64748B" FontStyle="Italic" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
                 <!-- CARD 3: ОБНОВЛЕНИЯ И УСТАНОВКА -->
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>

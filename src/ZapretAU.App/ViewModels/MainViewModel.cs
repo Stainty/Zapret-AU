@@ -27,6 +27,7 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly SettingsService _settingsService = new();
     private readonly WindowsAutoStartService _autoStartService = new();
     private readonly IpSetSyncService _ipSetSyncService;
+    private readonly FlowsealControlService _flowsealControlService = new();
 
     private TrayIconManager? _trayManager;
     private AppSettings _settings;
@@ -372,6 +373,132 @@ public class MainViewModel : INotifyPropertyChanged
         set => SetField(ref _statusMessage, value);
     }
 
+    // Flowseal Control: Game Filter
+    private string _gameFilterMode = "disabled";
+    public string GameFilterMode
+    {
+        get => _gameFilterMode;
+        set
+        {
+            if (SetField(ref _gameFilterMode, value))
+            {
+                OnPropertyChanged(nameof(GameFilterStatusDescription));
+            }
+        }
+    }
+
+    private string _gameFilterTcpRange = "1024-65535";
+    public string GameFilterTcpRange
+    {
+        get => _gameFilterTcpRange;
+        set => SetField(ref _gameFilterTcpRange, value);
+    }
+
+    private string _gameFilterUdpRange = "1024-65535";
+    public string GameFilterUdpRange
+    {
+        get => _gameFilterUdpRange;
+        set => SetField(ref _gameFilterUdpRange, value);
+    }
+
+    public string GameFilterStatusDescription => _gameFilterMode.ToLowerInvariant() switch
+    {
+        "all" => "Включен (TCP и UDP)",
+        "tcp" => "Включен (Только TCP)",
+        "udp" => "Включен (Только UDP)",
+        _ => "Отключен"
+    };
+
+    // Flowseal Control: Active UDP Fakes
+    public ObservableCollection<FakeFileInfo> AvailableFakes { get; } = new();
+
+    private FakeFileInfo? _selectedDiscordFake;
+    public FakeFileInfo? SelectedDiscordFake
+    {
+        get => _selectedDiscordFake;
+        set => SetField(ref _selectedDiscordFake, value);
+    }
+
+    private string _currentDiscordFakeName = "(не найден)";
+    public string CurrentDiscordFakeName
+    {
+        get => _currentDiscordFakeName;
+        set => SetField(ref _currentDiscordFakeName, value);
+    }
+
+    private FakeFileInfo? _selectedGameFake;
+    public FakeFileInfo? SelectedGameFake
+    {
+        get => _selectedGameFake;
+        set => SetField(ref _selectedGameFake, value);
+    }
+
+    private string _currentGameFakeName = "(не найден)";
+    public string CurrentGameFakeName
+    {
+        get => _currentGameFakeName;
+        set => SetField(ref _currentGameFakeName, value);
+    }
+
+    // Flowseal Control: Check Updates Flag
+    private bool _isFlowsealAutoUpdateEnabled;
+    public bool IsFlowsealAutoUpdateEnabled
+    {
+        get => _isFlowsealAutoUpdateEnabled;
+        set
+        {
+            if (SetField(ref _isFlowsealAutoUpdateEnabled, value))
+            {
+                if (_selectedInstallation != null)
+                {
+                    _flowsealControlService.SetCheckUpdatesEnabled(_selectedInstallation.FolderPath, value);
+                    AddHistory("Настройки", $"Встроенная проверка Flowseal: {(value ? "Включена" : "Выключена")}");
+                }
+            }
+        }
+    }
+
+    // Flowseal Control: Hosts File Check
+    private string _hostsStatusText = "Нажмите «Проверить hosts» для сверки с Flowseal";
+    public string HostsStatusText
+    {
+        get => _hostsStatusText;
+        set => SetField(ref _hostsStatusText, value);
+    }
+
+    private string _hostsStatusColor = "#64748B";
+    public string HostsStatusColor
+    {
+        get => _hostsStatusColor;
+        set => SetField(ref _hostsStatusColor, value);
+    }
+
+    // Flowseal Control: Diagnostics & Tools
+    public ObservableCollection<DiagnosticItem> DiagnosticResults { get; } = new();
+
+    private bool _isDiagnosticsRunning;
+    public bool IsDiagnosticsRunning
+    {
+        get => _isDiagnosticsRunning;
+        set => SetField(ref _isDiagnosticsRunning, value);
+    }
+
+    // Flowseal Control Commands
+    public ICommand SaveGameFilterCommand { get; }
+    public ICommand ApplyDiscordFakeCommand { get; }
+    public ICommand ApplyGameFakeCommand { get; }
+    public ICommand RefreshFakesCommand { get; }
+    public ICommand SetIpSetLoadedCommand { get; }
+    public ICommand SetIpSetNoneCommand { get; }
+    public ICommand SetIpSetAnyCommand { get; }
+    public ICommand CheckHostsCommand { get; }
+    public ICommand OpenHostsFileCommand { get; }
+    public ICommand RunDiagnosticsCommand { get; }
+    public ICommand EnableTcpTimestampsCommand { get; }
+    public ICommand ClearDiscordCacheCommand { get; }
+    public ICommand RemoveConflictingServicesCommand { get; }
+    public ICommand RunTestsCommand { get; }
+
     // Commands
     public ICommand ScanCommand { get; }
     public ICommand RefreshStatusCommand { get; }
@@ -422,6 +549,22 @@ public class MainViewModel : INotifyPropertyChanged
         StopServiceCommand = new RelayCommand(StopService);
         UninstallServiceCommand = new RelayCommand(UninstallService);
         ReinstallServiceCommand = new RelayCommand(ReinstallService);
+
+        // Flowseal Control commands
+        SaveGameFilterCommand = new RelayCommand(SaveGameFilter);
+        ApplyDiscordFakeCommand = new RelayCommand(ApplyDiscordFake);
+        ApplyGameFakeCommand = new RelayCommand(ApplyGameFake);
+        RefreshFakesCommand = new RelayCommand(RefreshFakes);
+        SetIpSetLoadedCommand = new RelayCommand(() => SetIpSetFilterMode("loaded"));
+        SetIpSetNoneCommand = new RelayCommand(() => SetIpSetFilterMode("none"));
+        SetIpSetAnyCommand = new RelayCommand(() => SetIpSetFilterMode("any"));
+        CheckHostsCommand = new AsyncRelayCommand(CheckHostsAsync);
+        OpenHostsFileCommand = new RelayCommand(() => _flowsealControlService.OpenHostsFileInNotepad());
+        RunDiagnosticsCommand = new AsyncRelayCommand(RunDiagnosticsAsync);
+        EnableTcpTimestampsCommand = new RelayCommand(EnableTcpTimestamps);
+        ClearDiscordCacheCommand = new RelayCommand(ClearDiscordCache);
+        RemoveConflictingServicesCommand = new RelayCommand(RemoveConflictingServices);
+        RunTestsCommand = new RelayCommand(RunTests);
     }
 
     public void SetTrayManager(TrayIconManager trayManager)
@@ -730,6 +873,7 @@ public class MainViewModel : INotifyPropertyChanged
         RuntimeStatus = _statusService.GetRuntimeStatus(_selectedInstallation.FolderPath);
         IpSetReport = _ipSetStorageService.GetStatusReport(_selectedInstallation.FolderPath);
         LoadBackups();
+        LoadFlowsealControlSettings();
 
         if (LatestRelease != null)
         {
@@ -1420,5 +1564,186 @@ public class MainViewModel : INotifyPropertyChanged
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    // =========================================================================
+    // FLOWSEAL SERVICE.BAT CONTROL & DIAGNOSTICS IMPLEMENTATION
+    // =========================================================================
+
+    private void LoadFlowsealControlSettings()
+    {
+        if (_selectedInstallation == null || !Directory.Exists(_selectedInstallation.FolderPath))
+            return;
+
+        var path = _selectedInstallation.FolderPath;
+
+        // 1. Game filter
+        var gf = _flowsealControlService.GetGameFilterSettings(path);
+        _gameFilterMode = gf.Mode;
+        _gameFilterTcpRange = gf.TcpRange;
+        _gameFilterUdpRange = gf.UdpRange;
+        OnPropertyChanged(nameof(GameFilterMode));
+        OnPropertyChanged(nameof(GameFilterTcpRange));
+        OnPropertyChanged(nameof(GameFilterUdpRange));
+        OnPropertyChanged(nameof(GameFilterStatusDescription));
+
+        // 2. Fakes
+        RefreshFakes();
+
+        // 3. Flowseal update check
+        _isFlowsealAutoUpdateEnabled = _flowsealControlService.GetCheckUpdatesEnabled(path);
+        OnPropertyChanged(nameof(IsFlowsealAutoUpdateEnabled));
+    }
+
+    private void RefreshFakes()
+    {
+        if (_selectedInstallation == null || !Directory.Exists(_selectedInstallation.FolderPath))
+            return;
+
+        var fakes = _flowsealControlService.GetAvailableFakes(_selectedInstallation.FolderPath, out var curDisc, out var curGame);
+        AvailableFakes.Clear();
+        foreach (var f in fakes)
+        {
+            AvailableFakes.Add(f);
+        }
+        CurrentDiscordFakeName = curDisc;
+        CurrentGameFakeName = curGame;
+        SelectedDiscordFake = AvailableFakes.FirstOrDefault(f => f.BaseName == curDisc) ?? AvailableFakes.FirstOrDefault();
+        SelectedGameFake = AvailableFakes.FirstOrDefault(f => f.BaseName == curGame) ?? AvailableFakes.FirstOrDefault();
+    }
+
+    private void SaveGameFilter()
+    {
+        if (_selectedInstallation == null) return;
+        _flowsealControlService.SaveGameFilterSettings(_selectedInstallation.FolderPath, new GameFilterSettings
+        {
+            Mode = GameFilterMode,
+            TcpRange = GameFilterTcpRange,
+            UdpRange = GameFilterUdpRange
+        });
+        AddHistory("Игровой фильтр", $"Сохранен режим: {GameFilterStatusDescription}, TCP: {GameFilterTcpRange}, UDP: {GameFilterUdpRange}");
+        MessageBox.Show(
+            $"Настройки игрового фильтра успешно сохранены в utils\\game_filter.enabled!\n\n" +
+            $"• Режим: {GameFilterStatusDescription}\n" +
+            $"• TCP порты: {GameFilterTcpRange}\n" +
+            $"• UDP порты: {GameFilterUdpRange}\n\n" +
+            $"Перезапустите стратегию или службу для применения изменений.",
+            "Игровой фильтр", MessageBoxButton.OK, MessageBoxImage.Information);
+        RefreshStatus();
+    }
+
+    private void ApplyDiscordFake()
+    {
+        if (_selectedInstallation == null || SelectedDiscordFake == null) return;
+        var ok = _flowsealControlService.SetActiveFake(_selectedInstallation.FolderPath, isDiscord: true, SelectedDiscordFake.FileName);
+        if (ok)
+        {
+            CurrentDiscordFakeName = SelectedDiscordFake.BaseName;
+            AddHistory("Фейки UDP", $"Установлен активный фейк для Discord: {SelectedDiscordFake.BaseName}");
+            MessageBox.Show($"Фейк для Discord успешно заменен на {SelectedDiscordFake.BaseName}!", "Фейки UDP", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private void ApplyGameFake()
+    {
+        if (_selectedInstallation == null || SelectedGameFake == null) return;
+        var ok = _flowsealControlService.SetActiveFake(_selectedInstallation.FolderPath, isDiscord: false, SelectedGameFake.FileName);
+        if (ok)
+        {
+            CurrentGameFakeName = SelectedGameFake.BaseName;
+            AddHistory("Фейки UDP", $"Установлен активный фейк для Игр: {SelectedGameFake.BaseName}");
+            MessageBox.Show($"Фейк для GameFilter успешно заменен на {SelectedGameFake.BaseName}!", "Фейки UDP", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private void SetIpSetFilterMode(string mode)
+    {
+        if (_selectedInstallation == null) return;
+        var ok = _flowsealControlService.SetIpSetFilterMode(_selectedInstallation.FolderPath, mode);
+        if (!ok && mode == "loaded")
+        {
+            // If no backup to restore, trigger sync
+            _ = SyncIpSetAsync();
+            return;
+        }
+        RefreshStatus();
+        AddHistory("IPSet", $"Режим фильтрации переключен на: {mode.ToUpperInvariant()}");
+    }
+
+    private async Task CheckHostsAsync()
+    {
+        HostsStatusText = "Проверка hosts с репозиторием Flowseal...";
+        HostsStatusColor = "#0284C7";
+        var (isOk, msg) = await _flowsealControlService.CheckHostsFileAsync();
+        HostsStatusText = msg;
+        HostsStatusColor = isOk ? "#059669" : "#D97706";
+        AddHistory("Hosts", msg);
+    }
+
+    private async Task RunDiagnosticsAsync()
+    {
+        if (_selectedInstallation == null) return;
+        IsDiagnosticsRunning = true;
+        StatusMessage = "Выполняется полная системная диагностика...";
+        try
+        {
+            var items = await _flowsealControlService.RunDiagnosticsAsync(_selectedInstallation.FolderPath);
+            DiagnosticResults.Clear();
+            foreach (var item in items)
+            {
+                DiagnosticResults.Add(item);
+            }
+            var warnings = items.Count(i => i.Severity == DiagnosticSeverity.Warning);
+            var errors = items.Count(i => i.Severity == DiagnosticSeverity.Error);
+            StatusMessage = $"Диагностика: {items.Count - warnings - errors} ОК, {warnings} пред., {errors} ошибок";
+            AddHistory("Диагностика", $"Проверено {items.Count} параметров: {errors} ошибок, {warnings} предупреждений");
+        }
+        finally
+        {
+            IsDiagnosticsRunning = false;
+        }
+    }
+
+    private void EnableTcpTimestamps()
+    {
+        var ok = _flowsealControlService.EnableTcpTimestamps();
+        if (ok)
+        {
+            AddHistory("Система", "Включены TCP Timestamps (netsh)");
+            MessageBox.Show("TCP Timestamps успешно включены в Windows!", "TCP Timestamps", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        else
+        {
+            MessageBox.Show("Не удалось включить TCP Timestamps. Запустите приложение с правами администратора.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void ClearDiscordCache()
+    {
+        var (closed, cleared) = _flowsealControlService.ClearDiscordCache();
+        AddHistory("Discord", $"Очищен кэш Discord (закрыто процессов: {closed}, очищено папок: {cleared})");
+        MessageBox.Show($"Очистка кэша Discord завершена!\n\n• Закрыто процессов Discord: {closed}\n• Очищено каталогов кэша: {cleared}", "Очистка кэша Discord", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void RemoveConflictingServices()
+    {
+        var res = MessageBox.Show(
+            "Будет выполнена попытка принудительно остановить и удалить службы GoodbyeDPI, discordfix_zapret, WinDivert и WinDivert14.\n\nПродолжить?",
+            "Удаление конфликтных служб",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (res == MessageBoxResult.Yes)
+        {
+            var count = _flowsealControlService.RemoveConflictingServices();
+            AddHistory("Службы", $"Удалено конфликтных служб/драйверов: {count}");
+            MessageBox.Show($"Удалено служб/драйверов: {count}\nРекомендуется запустить диагностику заново.", "Готово", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private void RunTests()
+    {
+        if (_selectedInstallation == null) return;
+        _flowsealControlService.RunConfigurationTests(_selectedInstallation.FolderPath);
+        AddHistory("Тесты", "Запущен тест конфигурации (utils\\test zapret.ps1)");
     }
 }
