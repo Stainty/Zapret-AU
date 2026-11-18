@@ -196,9 +196,9 @@
                                 </StackPanel>
 
                                 <ComboBox Grid.Column="1" SelectedIndex="{Binding UpdatePolicyIndex}" 
-                                          Height="23" Width="160" FontSize="9.5" VerticalContentAlignment="Center">
-                                    <ComboBoxItem Content="Спрашивать перед"/>
-                                    <ComboBoxItem Content="Полностью авто"/>
+                                          Height="23" Width="130" FontSize="10" VerticalContentAlignment="Center">
+                                    <ComboBoxItem Content="Спрашивать"/>
+                                    <ComboBoxItem Content="Авто"/>
                                     <ComboBoxItem Content="Вручную"/>
                                 </ComboBox>
                             </Grid>
