@@ -32,7 +32,7 @@
 
         <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="#0F172A"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
         </Style>
@@ -45,7 +45,7 @@
 
         <Style x:Key="ValueStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Foreground" Value="#1E293B"/>
         </Style>
     </Window.Resources>
@@ -91,7 +91,7 @@
                 <Button Command="{Binding ToggleAdvancedModeCommand}"
                         Content="{Binding ToggleModeButtonText}"
                         Height="22" Padding="6,0" Background="#FFFFFF" BorderBrush="#CBD5E1"
-                        Cursor="Hand" FontWeight="Medium" FontSize="10"/>
+                        Cursor="Hand" FontSize="10"/>
             </StackPanel>
         </Grid>
 
@@ -110,12 +110,12 @@
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="Версия Zapret: " FontSize="10.5" Foreground="#64748B" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding SelectedInstallation.Version, StringFormat='{}v{0}', FallbackValue='Не найдена'}" 
-                                               FontSize="13" FontWeight="Bold" Foreground="#0284C7" VerticalAlignment="Center"/>
+                                               FontSize="13" Foreground="#0284C7" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="3" Padding="5,1.5" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="IPSet: " FontSize="9.5" Foreground="#64748B"/>
-                                        <TextBlock Text="{Binding SelectedInstallation.IpSetMode}" FontSize="9.5" FontWeight="SemiBold" Foreground="#0F172A"/>
+                                        <TextBlock Text="{Binding SelectedInstallation.IpSetMode}" FontSize="9.5" Foreground="#0F172A"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -166,14 +166,12 @@
 
                                 <Button Grid.Column="1" Command="{Binding LaunchBatCommand}"
                                         Content="▶ Старт" Height="26" Padding="8,0" Margin="4,0,0,0"
-                                        Background="#059669" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontWeight="SemiBold" FontSize="10" Cursor="Hand"
+                                        Background="#059669" Foreground="#FFFFFF" BorderThickness="0" FontSize="10" Cursor="Hand"
                                         ToolTip="Запустить выбранную стратегию winws.exe"/>
 
                                 <Button Grid.Column="2" Command="{Binding StopBatCommand}"
                                         Content="⏹ Стоп" Height="26" Padding="7,0" Margin="3,0,0,0"
-                                        Background="#FFFFFF" BorderBrush="#CBD5E1" 
-                                        FontWeight="Medium" FontSize="10" Cursor="Hand"
+                                        Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="10" Cursor="Hand"
                                         ToolTip="Остановить запущенные процессы winws.exe"/>
                             </Grid>
                         </StackPanel>
@@ -191,8 +189,7 @@
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                     <TextBlock Text="Автообновление:" Style="{StaticResource LabelStyle}" Margin="0"/>
                                     <TextBlock Text="{Binding AutoUpdateStatusText}" 
-                                               Foreground="{Binding AutoUpdateStatusColor}" 
-                                               FontWeight="SemiBold" FontSize="10"/>
+                                               Foreground="{Binding AutoUpdateStatusColor}" FontSize="10"/>
                                 </StackPanel>
 
                                 <ComboBox Grid.Column="1" SelectedIndex="{Binding UpdatePolicyIndex}" 
@@ -210,7 +207,7 @@
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <TextBlock Text="⚡" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Проверить наличие обновления и установить" 
-                                               FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                               FontSize="10.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
 
@@ -234,7 +231,7 @@
                         <StackPanel>
                             <CheckBox Content="Запускать Zapret-AU вместе с Windows" 
                                       IsChecked="{Binding StartWithWindows}" 
-                                      Margin="0,0,0,4" FontWeight="Medium" FontSize="10"/>
+                                      Margin="0,0,0,4" FontSize="10"/>
 
                             <CheckBox Content="Автоматически запускать сохранённую BAT-стратегию" 
                                       IsChecked="{Binding AutoResumeBat}" 
@@ -278,7 +275,7 @@
 
                 <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
                     <Setter Property="FontSize" Value="14"/>
-                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
                     <Setter Property="Foreground" Value="#0F172A"/>
                     <Setter Property="Margin" Value="0,0,0,8"/>
                 </Style>
@@ -291,7 +288,7 @@
 
                 <Style x:Key="ValueStyle" TargetType="TextBlock">
                     <Setter Property="FontSize" Value="13"/>
-                    <Setter Property="FontWeight" Value="Medium"/>
+                    <Setter Property="FontWeight" Value="Normal"/>
                     <Setter Property="Foreground" Value="#1E293B"/>
                 </Style>
             </Grid.Resources>
@@ -337,7 +334,7 @@
                             Content="⬅️ Компактный вид"
                             Height="30" Padding="12,0" Margin="10,0,0,0"
                             Background="#FFFFFF" BorderBrush="#CBD5E1"
-                            Cursor="Hand" FontWeight="Medium" FontSize="11"
+                            Cursor="Hand" FontSize="11"
                             ToolTip="Вернуться в компактное окно"/>
                 </StackPanel>
             </Grid>
@@ -355,8 +352,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Установка Flowseal Zapret" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
-                                <TextBlock Grid.Column="1" Text="{Binding SelectedInstallation.Version, StringFormat='Установлена версия: v{0}'}" 
-                                           FontWeight="Bold" Foreground="#0284C7" FontSize="13"/>
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedInstallation.Version, StringFormat='Установлена версия: v{0}'}" Foreground="#0284C7" FontSize="13"/>
                             </Grid>
 
                             <!-- Path selection -->
@@ -381,7 +377,7 @@
                                 <Button Command="{Binding ScanCommand}" 
                                         Content="🔍 Сканировать заново" Height="30" Padding="12,0"
                                         Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
-                                        Cursor="Hand" FontWeight="SemiBold" FontSize="11"
+                                        Cursor="Hand" FontSize="11"
                                         ToolTip="Автоматически найти все установленные версии Zapret на компьютере"/>
                             </StackPanel>
                         </StackPanel>
@@ -396,7 +392,7 @@
                             <Border Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
                                 <StackPanel>
                                     <TextBlock Text="Текущее состояние системы:" Style="{StaticResource LabelStyle}"/>
-                                    <TextBlock Text="{Binding RuntimeStatus.StatusSummary}" FontWeight="Medium" FontSize="13" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding RuntimeStatus.StatusSummary}" FontSize="13" Foreground="#0F172A" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 
@@ -419,11 +415,11 @@
                                         <!-- Service Actions on next line -->
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <Button Command="{Binding StartServiceCommand}" Content="▶ Запустить" Height="30" Padding="12,0" Margin="0,0,8,0"
-                                                    Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand" FontSize="11"/>
+                                                    Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
                                             <Button Command="{Binding StopServiceCommand}" Content="⏹ Остановить" Height="30" Padding="12,0" Margin="0,0,8,0"
                                                     Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"/>
                                             <Button Command="{Binding InstallServiceCommand}" Content="⚙ Установить" Height="30" Padding="12,0"
-                                                    Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand" FontSize="11"/>
+                                                    Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
                                         </StackPanel>
 
                                         <Button Command="{Binding UninstallServiceCommand}" Content="🗑️ Удалить службу из Windows" Height="28" Padding="10,0"
@@ -444,7 +440,7 @@
                                         <!-- BAT Actions on next line -->
                                         <StackPanel Orientation="Horizontal">
                                             <Button Command="{Binding LaunchBatCommand}" Content="▶ Запустить BAT" Height="30" Padding="14,0" Margin="0,0,8,0"
-                                                    Background="#059669" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand" FontSize="11"/>
+                                                    Background="#059669" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
                                             <Button Command="{Binding StopBatCommand}" Content="⏹ Остановить BAT" Height="30" Padding="12,0"
                                                     Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"/>
                                         </StackPanel>
@@ -476,7 +472,7 @@
                                 <Button Command="{Binding RunTestsCommand}" 
                                         Content="🧪 Запустить тест конфигурации (PowerShell)" 
                                         Height="30" Padding="14,0" Background="#FFFFFF" BorderBrush="#CBD5E1" 
-                                        Cursor="Hand" FontWeight="SemiBold" FontSize="11"
+                                        Cursor="Hand" FontSize="11"
                                         ToolTip="Запустить utils\test zapret.ps1 для тестирования обхода блокировок"/>
                             </StackPanel>
 
@@ -498,9 +494,9 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="🎮 Игровой фильтр портов" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                                <TextBlock Text="🎮 Игровой фильтр портов" FontWeight="Bold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
                                                 <Border Grid.Column="1" Background="#E0F2FE" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding GameFilterStatusDescription}" FontSize="10.5" FontWeight="SemiBold" Foreground="#0369A1"/>
+                                                    <TextBlock Text="{Binding GameFilterStatusDescription}" FontSize="10.5" Foreground="#0369A1"/>
                                                 </Border>
                                             </Grid>
 
@@ -533,7 +529,7 @@
 
                                             <!-- Button on next line -->
                                             <Button Command="{Binding SaveGameFilterCommand}" Content="💾 Сохранить фильтр в game_filter.enabled"
-                                                    Height="30" Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontWeight="Medium" FontSize="11"
+                                                    Height="30" Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"
                                                     ToolTip="Сохраняет режим и диапазоны портов в utils\game_filter.enabled"/>
                                         </StackPanel>
                                     </Border>
@@ -541,25 +537,25 @@
                                     <!-- 2. IPSET FILTER & HOSTS & UPDATES FLAG -->
                                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
                                         <StackPanel>
-                                            <TextBlock Text="🌐 Режимы IPSet и файл Hosts" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" Margin="0,0,0,8"/>
+                                            <TextBlock Text="🌐 Режимы IPSet и файл Hosts" FontWeight="Bold" FontSize="12" Foreground="#0F172A" Margin="0,0,0,8"/>
 
                                             <TextBlock Text="Быстрое переключение режима IPSet:" Style="{StaticResource LabelStyle}"/>
                                             <!-- Buttons on next line -->
                                             <UniformGrid Columns="3" Margin="0,0,0,10">
                                                 <Button Command="{Binding SetIpSetLoadedCommand}" Content="🌐 Loaded" Height="30" Margin="0,0,4,0"
-                                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11" FontWeight="Medium"
+                                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"
                                                         ToolTip="Восстановить полный список IPSet (из бэкапа или загрузить)"/>
                                                 <Button Command="{Binding SetIpSetNoneCommand}" Content="⛔ None" Height="30" Margin="2,0,2,0"
-                                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11" FontWeight="Medium"
+                                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"
                                                         ToolTip="Установить заглушку 203.0.113.113/32 (отключить фильтрацию)"/>
                                                 <Button Command="{Binding SetIpSetAnyCommand}" Content="⚡ Any" Height="30" Margin="4,0,0,0"
-                                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11" FontWeight="Medium"
+                                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"
                                                         ToolTip="Очистить список (пропускать все IP-адреса)"/>
                                             </UniformGrid>
 
                                             <CheckBox Content="Встроенная автопроверка Flowseal (check_updates.enabled)"
                                                       IsChecked="{Binding IsFlowsealAutoUpdateEnabled}"
-                                                      Margin="0,0,0,10" FontSize="11" FontWeight="Medium"
+                                                      Margin="0,0,0,10" FontSize="11"
                                                       ToolTip="Создает или удаляет флаг utils\check_updates.enabled"/>
 
                                             <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Margin="0,2,0,8"/>
@@ -568,7 +564,7 @@
                                             <!-- Buttons on next line -->
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                                 <Button Command="{Binding CheckHostsCommand}" Content="🔍 Проверить hosts" Height="30" Padding="12,0" Margin="0,0,8,0"
-                                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11" FontWeight="Medium"/>
+                                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"/>
                                                 <Button Command="{Binding OpenHostsFileCommand}" Content="📝 Открыть в Блокноте" Height="30" Padding="12,0"
                                                         Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"/>
                                             </StackPanel>
@@ -587,7 +583,7 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="🎭 Подмена активных фейков UDP" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                                <TextBlock Text="🎭 Подмена активных фейков UDP" FontWeight="Bold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
                                                 <Button Grid.Column="1" Command="{Binding RefreshFakesCommand}" Content="🔄 Обновить" Height="26" Padding="8,0"
                                                         Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="10.5" ToolTip="Обновить список фейков"/>
                                             </Grid>
@@ -596,7 +592,7 @@
                                             <TextBlock Text="Discord UDP (ACTIVE_DISCORD_UDP.bin):" Style="{StaticResource LabelStyle}"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                                 <TextBlock Text="Текущий: " FontSize="11" Foreground="#64748B"/>
-                                                <TextBlock Text="{Binding CurrentDiscordFakeName}" FontSize="11" FontWeight="SemiBold" Foreground="#2563EB"/>
+                                                <TextBlock Text="{Binding CurrentDiscordFakeName}" FontSize="11" Foreground="#2563EB"/>
                                             </StackPanel>
                                             <Grid Margin="0,0,0,10">
                                                 <Grid.ColumnDefinitions>
@@ -606,14 +602,14 @@
                                                 <ComboBox ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedDiscordFake}"
                                                           Height="30" VerticalContentAlignment="Center" Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="11"/>
                                                 <Button Grid.Column="1" Command="{Binding ApplyDiscordFakeCommand}" Content="Применить" Height="30" Margin="6,0,0,0"
-                                                        Padding="12,0" Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11" FontWeight="Medium"/>
+                                                        Padding="12,0" Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"/>
                                             </Grid>
 
                                             <!-- Game UDP -->
                                             <TextBlock Text="GameFilter UDP (ACTIVE_GAME_UDP.bin):" Style="{StaticResource LabelStyle}"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                                 <TextBlock Text="Текущий: " FontSize="11" Foreground="#64748B"/>
-                                                <TextBlock Text="{Binding CurrentGameFakeName}" FontSize="11" FontWeight="SemiBold" Foreground="#059669"/>
+                                                <TextBlock Text="{Binding CurrentGameFakeName}" FontSize="11" Foreground="#059669"/>
                                             </StackPanel>
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
@@ -623,7 +619,7 @@
                                                 <ComboBox ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedGameFake}"
                                                           Height="30" VerticalContentAlignment="Center" Background="#FFFFFF" BorderBrush="#CBD5E1" FontSize="11"/>
                                                 <Button Grid.Column="1" Command="{Binding ApplyGameFakeCommand}" Content="Применить" Height="30" Margin="6,0,0,0"
-                                                        Padding="12,0" Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11" FontWeight="Medium"/>
+                                                        Padding="12,0" Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"/>
                                             </Grid>
                                         </StackPanel>
                                     </Border>
@@ -631,24 +627,24 @@
                                     <!-- 4. QUICK FIXES & TOOLS -->
                                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
                                         <StackPanel>
-                                            <TextBlock Text="🛠️ Быстрое устранение проблем (Tools)" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" Margin="0,0,0,8"/>
+                                            <TextBlock Text="🛠️ Быстрое устранение проблем (Tools)" FontWeight="Bold" FontSize="12" Foreground="#0F172A" Margin="0,0,0,8"/>
 
                                             <Button Command="{Binding EnableTcpTimestampsCommand}" 
                                                     Content="⚡ Включить TCP Timestamps (netsh)" 
                                                     Height="30" Margin="0,0,0,6" Background="#FFFFFF" BorderBrush="#CBD5E1" 
-                                                    Cursor="Hand" FontWeight="Medium" FontSize="11" HorizontalContentAlignment="Left" Padding="10,0"
+                                                    Cursor="Hand" FontSize="11" HorizontalContentAlignment="Left" Padding="10,0"
                                                     ToolTip="Включает системные метки времени TCP, устраняя задержки и обрывы соединения"/>
 
                                             <Button Command="{Binding ClearDiscordCacheCommand}" 
                                                     Content="🧹 Очистить кэш Discord (все версии)" 
                                                     Height="30" Margin="0,0,0,6" Background="#FFFFFF" BorderBrush="#CBD5E1" 
-                                                    Cursor="Hand" FontWeight="Medium" FontSize="11" HorizontalContentAlignment="Left" Padding="10,0"
+                                                    Cursor="Hand" FontSize="11" HorizontalContentAlignment="Left" Padding="10,0"
                                                     ToolTip="Закрывает Discord (Stable, PTB, Canary, Dev) и очищает каталоги Cache, Code Cache, GPUCache"/>
 
                                             <Button Command="{Binding RemoveConflictingServicesCommand}" 
                                                     Content="🗑️ Удалить конфликтные службы (GoodbyeDPI, WinDivert)" 
                                                     Height="30" Background="#FFFFFF" BorderBrush="#CBD5E1" 
-                                                    Cursor="Hand" FontWeight="Medium" FontSize="11" HorizontalContentAlignment="Left" Padding="10,0"
+                                                    Cursor="Hand" FontSize="11" HorizontalContentAlignment="Left" Padding="10,0"
                                                     ToolTip="Принудительно останавливает и удаляет зависшие драйверы WinDivert, GoodbyeDPI, discordfix"/>
                                         </StackPanel>
                                     </Border>
@@ -659,7 +655,7 @@
                             <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
-                                        <TextBlock Text="🔍 Системная диагностика (12 проверок service.bat)" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                        <TextBlock Text="🔍 Системная диагностика (12 проверок service.bat)" FontWeight="Bold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
                                         <ProgressBar Width="80" Height="4" IsIndeterminate="True" Margin="10,0,0,0" 
                                                      Visibility="{Binding IsDiagnosticsRunning, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -669,7 +665,7 @@
                                         <Button Command="{Binding RunDiagnosticsCommand}" 
                                                 Content="🔍 Запустить полную диагностику" 
                                                 Height="30" Padding="16,0" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
-                                                Cursor="Hand" FontWeight="SemiBold" FontSize="11"
+                                                Cursor="Hand" FontSize="11"
                                                 ToolTip="Проверяет BFE, TCP Timestamps, прокси, Adguard, Killer, Intel, DoH, драйверы WinDivert"/>
                                     </StackPanel>
 
@@ -688,7 +684,7 @@
                                                         </Border>
                                                         <StackPanel Grid.Column="1" Margin="6,0,0,0">
                                                             <StackPanel Orientation="Horizontal">
-                                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="11" Foreground="#0F172A"/>
+                                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="11" Foreground="#0F172A"/>
                                                                 <TextBlock Text="{Binding Message, StringFormat=' — {0}'}" FontSize="11" Foreground="{Binding SeverityColor}"/>
                                                             </StackPanel>
                                                             <TextBlock Text="{Binding Recommendation, StringFormat='💡 Рекомендация: {0}'}" 
@@ -715,14 +711,13 @@
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button Command="{Binding CheckUpdatesCommand}" 
                                         Content="🔍 Проверить обновления" Height="30" Padding="12,0" Margin="0,0,8,0"
-                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11" FontWeight="Medium"/>
+                                        Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"/>
                                 <Button Command="{Binding DownloadReleaseCommand}"
                                         Content="⬇ Скачать релизный архив" Height="30" Padding="12,0" Margin="0,0,8,0"
                                         Background="#F1F5F9" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"/>
                                 <Button Command="{Binding ApplyUpdateCommand}"
                                         Content="⚡ Установить обновление" Height="30" Padding="14,0"
-                                        Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontWeight="SemiBold" Cursor="Hand" FontSize="11"/>
+                                        Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
                             </StackPanel>
 
                             <!-- Release Info Block -->
@@ -741,7 +736,7 @@
 
                                     <StackPanel Grid.Row="0" Grid.Column="0">
                                         <TextBlock Text="Доступный релиз:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding LatestRelease.TagName, StringFormat='{}v{0}', TargetNullValue='Проверяется...'}" FontWeight="Bold" FontSize="13" Foreground="#0F172A"/>
+                                        <TextBlock Text="{Binding LatestRelease.TagName, StringFormat='{}v{0}', TargetNullValue='Проверяется...'}" FontSize="13" Foreground="#0F172A"/>
                                     </StackPanel>
 
                                     <StackPanel Grid.Row="0" Grid.Column="1">
@@ -768,8 +763,8 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Загрузка релизного архива..." FontSize="12" Foreground="#2563EB" FontWeight="Medium"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding DownloadProgressText}" FontSize="12" FontWeight="Bold" Foreground="#2563EB"/>
+                                    <TextBlock Text="Загрузка релизного архива..." FontSize="12" Foreground="#2563EB"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding DownloadProgressText}" FontSize="12" Foreground="#2563EB"/>
                                 </Grid>
                                 <ProgressBar Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="100" Height="8" Foreground="#2563EB" Background="#E2E8F0" BorderThickness="0"/>
                             </StackPanel>
@@ -781,8 +776,8 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding UpdateProgressText}" FontSize="12" Foreground="#059669" FontWeight="Medium"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding UpdateProgress, StringFormat='{}{0:F0}%'}" FontSize="12" FontWeight="Bold" Foreground="#059669"/>
+                                    <TextBlock Text="{Binding UpdateProgressText}" FontSize="12" Foreground="#059669"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding UpdateProgress, StringFormat='{}{0:F0}%'}" FontSize="12" Foreground="#059669"/>
                                 </Grid>
                                 <ProgressBar Value="{Binding UpdateProgress, Mode=OneWay}" Maximum="100" Height="8" Foreground="#10B981" Background="#E2E8F0" BorderThickness="0"/>
                             </StackPanel>
@@ -794,7 +789,7 @@
                                     <TextBlock Text="Проверка загруженного архива (staging):" Style="{StaticResource LabelStyle}"/>
                                     <TextBlock Text="{Binding DownloadedArchiveResult.Sha256, StringFormat='{}SHA-256: {0}'}" FontSize="11" FontFamily="Consolas" Foreground="#0F172A"/>
                                     <TextBlock Text="✔ Защита Zip Slip пройдена   ✔ Структура (winws, service.bat, lists) подтверждена" 
-                                               FontSize="11" Foreground="#059669" FontWeight="Medium" Margin="0,4,0,0"/>
+                                               FontSize="11" Foreground="#059669" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Border>
 
@@ -817,8 +812,7 @@
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button Command="{Binding CreateBackupCommand}" 
                                         Content="➕ Создать снимок конфигурации" Height="30" Padding="14,0"
-                                        Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontWeight="SemiBold" Cursor="Hand" FontSize="11"
+                                        Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"
                                         ToolTip="Создать полный снимок конфигурации и списков с расчетом SHA-256"/>
                             </StackPanel>
 
@@ -840,8 +834,7 @@
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button Command="{Binding RestoreBackupCommand}"
                                         Content="↺ Восстановить из выбранного снимка" Height="30" Padding="14,0"
-                                        Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontWeight="SemiBold" Cursor="Hand" FontSize="11"
+                                        Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"
                                         ToolTip="Выполнить побайтовый откат к выбранному снимку"/>
                             </StackPanel>
 
@@ -874,7 +867,7 @@
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" Margin="0,1">
-                                                    <TextBlock Text="{Binding RelativePath}" FontWeight="Medium" Foreground="#1E293B" Width="260"/>
+                                                    <TextBlock Text="{Binding RelativePath}" Foreground="#1E293B" Width="260"/>
                                                     <TextBlock Text="{Binding Sha256, StringFormat='{}SHA: {0}'}" FontSize="10" Foreground="#64748B" FontFamily="Consolas" Width="240" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Text="{Binding IsProtectedStandard, StringFormat='{}Защищен: {0}'}" FontSize="10" Foreground="#0284C7" Margin="8,0,0,0"/>
                                                 </StackPanel>
@@ -897,7 +890,7 @@
                                 <Button Command="{Binding MigrateIpSetCommand}"
                                         Content="⚡ Инициализировать служебное хранилище IPSet" Height="30" Padding="14,0"
                                         Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontSize="11" FontWeight="SemiBold" Cursor="Hand"
+                                        FontSize="11" Cursor="Hand"
                                         ToolTip="Инициализировать или мигрировать структуру IPSet"/>
                             </StackPanel>
 
@@ -917,7 +910,7 @@
 
                                     <StackPanel Grid.Row="0" Grid.Column="0">
                                         <TextBlock Text="Хранилище слоёв:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.IsInitialized, StringFormat='{}Готово: {0}'}" FontWeight="SemiBold" 
+                                        <TextBlock Text="{Binding IpSetReport.IsInitialized, StringFormat='{}Готово: {0}'}" 
                                                    Foreground="{Binding IpSetReport.IsInitialized, Converter={StaticResource ExecutionModeToBrush}}"/>
                                     </StackPanel>
 
@@ -938,7 +931,7 @@
 
                                     <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2">
                                         <TextBlock Text="Неизвестное происхождение (сохранено при миграции):" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.UnknownOriginCount, StringFormat='{}{0} записей'}" FontWeight="Medium" Foreground="#D97706"/>
+                                        <TextBlock Text="{Binding IpSetReport.UnknownOriginCount, StringFormat='{}{0} записей'}" Foreground="#D97706"/>
                                     </StackPanel>
 
                                     <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2">
@@ -961,7 +954,7 @@
                                 <Button Command="{Binding SyncIpSetCommand}"
                                         Content="🌐 Синхронизировать IPSet сейчас" Height="30" Padding="14,0"
                                         Background="#0D9488" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontSize="11" FontWeight="SemiBold" Cursor="Hand"
+                                        FontSize="11" Cursor="Hand"
                                         ToolTip="Загрузить свежие списки из репозитория и объединить с пользовательскими файлами"/>
                             </StackPanel>
 
@@ -974,13 +967,13 @@
 
                                 <!-- Left: Расписание и автообновление -->
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Расписание и автообновление:" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Расписание и автообновление:" FontWeight="Bold" Foreground="#334155" Margin="0,0,0,8"/>
 
                                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10">
                                         <StackPanel>
                                             <CheckBox Content="Автоматически синхронизировать IPSet раз в сутки" 
                                                       IsChecked="{Binding IsAutoIpSetSync}" 
-                                                      Margin="0,0,0,8" FontWeight="Medium"/>
+                                                      Margin="0,0,0,8"/>
                                             <TextBlock Text="{Binding LastIpSetSyncText, StringFormat='Последняя синхронизация: {0}'}" 
                                                        FontSize="11" Foreground="#64748B" Margin="0,0,0,10"/>
 
@@ -996,13 +989,13 @@
 
                                 <!-- Right: Системные настройки Windows & Трей -->
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Системная интеграция и трей:" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Системная интеграция и трей:" FontWeight="Bold" Foreground="#334155" Margin="0,0,0,8"/>
 
                                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10">
                                         <StackPanel>
                                             <CheckBox Content="Запускать Zapret-AU вместе с Windows" 
                                                       IsChecked="{Binding StartWithWindows}" 
-                                                      Margin="0,0,0,8" FontWeight="Medium"/>
+                                                      Margin="0,0,0,8"/>
                                             <CheckBox Content="Автоматически запускать сохранённую BAT-стратегию" 
                                                       IsChecked="{Binding AutoResumeBat}" 
                                                       Margin="0,0,0,8"/>
@@ -1027,7 +1020,7 @@
                                         <StackPanel Orientation="Horizontal" Margin="0,2">
                                             <TextBlock Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Foreground="#64748B" FontSize="11" Width="55"/>
                                             <Border Background="#E2E8F0" CornerRadius="3" Padding="4,1" Margin="0,0,8,0">
-                                                <TextBlock Text="{Binding Category}" FontSize="10" FontWeight="SemiBold" Foreground="#334155"/>
+                                                <TextBlock Text="{Binding Category}" FontSize="10" Foreground="#334155"/>
                                             </Border>
                                             <TextBlock Text="{Binding Message}" FontSize="11" Foreground="#1E293B" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
