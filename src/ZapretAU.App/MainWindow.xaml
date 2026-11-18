@@ -13,7 +13,7 @@
         WindowStartupLocation="CenterScreen"
         Icon="Assets/app.ico"
         Background="#F8FAFC"
-        FontFamily="Segoe UI, Segoe UI Variable, sans-serif">
+        FontFamily="Segoe UI, Segoe UI Variable, Segoe UI Emoji, sans-serif">
 
     <Window.Resources>
         <converters:ExecutionModeToBrushConverter x:Key="ExecutionModeToBrush" />
@@ -718,13 +718,13 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="🩺 Системная диагностика (12 проверок service.bat)" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                        <TextBlock Text="🔍 Системная диагностика (12 проверок service.bat)" FontWeight="SemiBold" FontSize="12" Foreground="#0F172A" VerticalAlignment="Center"/>
                                         <ProgressBar Width="80" Height="4" IsIndeterminate="True" Margin="10,0,0,0" 
                                                      Visibility="{Binding IsDiagnosticsRunning, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center"/>
                                     </StackPanel>
 
                                     <Button Grid.Column="1" Command="{Binding RunDiagnosticsCommand}" 
-                                            Content="🩺 Запустить полную диагностику" 
+                                            Content="🔍 Запустить полную диагностику" 
                                             Height="26" Padding="12,0" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
                                             Cursor="Hand" FontWeight="SemiBold" FontSize="10.5"
                                             ToolTip="Проверяет BFE, TCP Timestamps, прокси, Adguard, Killer, Intel, DoH, драйверы WinDivert"/>
