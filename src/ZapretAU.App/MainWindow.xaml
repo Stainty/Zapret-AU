@@ -417,14 +417,14 @@
                                                    FontSize="11" Foreground="#64748B" Margin="0,2,0,10"/>
 
                                         <!-- Service Actions on next line -->
-                                        <WrapPanel Margin="0,0,0,8">
-                                            <Button Command="{Binding StartServiceCommand}" Content="▶ Запустить" Height="30" Padding="12,0" Margin="0,0,6,6"
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Button Command="{Binding StartServiceCommand}" Content="▶ Запустить" Height="30" Padding="12,0" Margin="0,0,8,0"
                                                     Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand" FontSize="11"/>
-                                            <Button Command="{Binding StopServiceCommand}" Content="⏹ Остановить" Height="30" Padding="12,0" Margin="0,0,6,6"
+                                            <Button Command="{Binding StopServiceCommand}" Content="⏹ Остановить" Height="30" Padding="12,0" Margin="0,0,8,0"
                                                     Background="#FFFFFF" BorderBrush="#CBD5E1" Cursor="Hand" FontSize="11"/>
-                                            <Button Command="{Binding InstallServiceCommand}" Content="⚙ Установить" Height="30" Padding="12,0" Margin="0,0,6,6"
+                                            <Button Command="{Binding InstallServiceCommand}" Content="⚙ Установить" Height="30" Padding="12,0"
                                                     Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand" FontSize="11"/>
-                                        </WrapPanel>
+                                        </StackPanel>
 
                                         <Button Command="{Binding UninstallServiceCommand}" Content="🗑️ Удалить службу из Windows" Height="28" Padding="10,0"
                                                 Background="#FFFFFF" BorderBrush="#FECACA" Foreground="#DC2626" FontSize="11" Cursor="Hand" HorizontalAlignment="Left"/>
@@ -968,11 +968,12 @@
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Left: Расписание и автообновление -->
-                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                <StackPanel Grid.Column="0">
                                     <TextBlock Text="Расписание и автообновление:" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,8"/>
 
                                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10">
@@ -994,23 +995,23 @@
                                 </StackPanel>
 
                                 <!-- Right: Системные настройки Windows & Трей -->
-                                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                <StackPanel Grid.Column="2">
                                     <TextBlock Text="Системная интеграция и трей:" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,8"/>
 
                                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10">
                                         <StackPanel>
                                             <CheckBox Content="Запускать Zapret-AU вместе с Windows" 
                                                       IsChecked="{Binding StartWithWindows}" 
-                                                      Margin="0,0,0,10" FontWeight="Medium"/>
+                                                      Margin="0,0,0,8" FontWeight="Medium"/>
                                             <CheckBox Content="Автоматически запускать сохранённую BAT-стратегию" 
                                                       IsChecked="{Binding AutoResumeBat}" 
-                                                      Margin="0,0,0,10"/>
+                                                      Margin="0,0,0,8"/>
                                             <CheckBox Content="Запускать в свёрнутом виде в системный трей" 
                                                       IsChecked="{Binding StartMinimized}" 
-                                                      Margin="0,0,0,10"/>
+                                                      Margin="0,0,0,8"/>
                                             <CheckBox Content="Сворачивать в трей вместо закрытия (крестик)" 
                                                       IsChecked="{Binding CloseToTray}" 
-                                                      Margin="0,0,0,6"/>
+                                                      Margin="0,0,0,8"/>
                                             <TextBlock Text="Приложение работает в трее Windows рядом с часами. Доступны быстрый запуск/остановка и синхронизация." 
                                                        FontSize="11" Foreground="#64748B" TextWrapping="Wrap"/>
                                         </StackPanel>
