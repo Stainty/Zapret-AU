@@ -68,6 +68,57 @@ public class WindowsServiceDetector
         return (state, imagePath, strategyName);
     }
 
+    public string GetServiceStartType()
+    {
+        try
+        {
+            using var sc = new ServiceController(ServiceName);
+            return sc.StartType switch
+            {
+                ServiceStartMode.Automatic => "auto",
+                ServiceStartMode.Manual => "demand",
+                ServiceStartMode.Disabled => "disabled",
+                _ => "auto"
+            };
+        }
+        catch
+        {
+            try
+            {
+                using var key = Registry.LocalMachine.OpenSubKey(ServiceRegistryKey);
+                if (key?.GetValue("Start") is int startDword)
+                {
+                    return startDword switch
+                    {
+                        2 => "auto",
+                        3 => "demand",
+                        4 => "disabled",
+                        _ => "auto"
+                    };
+                }
+            }
+            catch { }
+        }
+        return "auto";
+    }
+
+    public ServiceSnapshotInfo GetServiceSnapshot(string? targetInstallationPath = null)
+    {
+        var (state, imagePath, strategyName) = GetServiceDetails();
+        var startType = GetServiceStartType();
+        var belongs = targetInstallationPath == null || DoesServiceBelongToInstallation(imagePath, targetInstallationPath);
+
+        return new ServiceSnapshotInfo
+        {
+            WasInstalled = state != ServiceState.NotInstalled && belongs,
+            ServiceName = ServiceName,
+            State = belongs ? state : ServiceState.NotInstalled,
+            ImagePath = imagePath,
+            StrategyName = strategyName,
+            StartType = startType
+        };
+    }
+
     public static bool DoesServiceBelongToInstallation(string? imagePath, string installationFolderPath)
     {
         if (string.IsNullOrWhiteSpace(imagePath) || string.IsNullOrWhiteSpace(installationFolderPath))

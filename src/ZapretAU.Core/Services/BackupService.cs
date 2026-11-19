@@ -65,6 +65,16 @@ public class BackupService
 
     public BackupManifest CreateSnapshot(ZapretInstallation installation, ServiceSnapshotInfo serviceInfo)
     {
+        var runtimeSnapshot = new RuntimeSnapshotInfo
+        {
+            ServiceConfig = serviceInfo,
+            ActiveBatStrategy = installation.SelectedStrategy
+        };
+        return CreateSnapshot(installation, runtimeSnapshot);
+    }
+
+    public BackupManifest CreateSnapshot(ZapretInstallation installation, RuntimeSnapshotInfo runtimeSnapshot)
+    {
         if (!Directory.Exists(installation.FolderPath))
         {
             throw new DirectoryNotFoundException($"Папка установки не найдена: {installation.FolderPath}");
@@ -84,7 +94,8 @@ public class BackupService
             InstallationPath = installation.FolderPath,
             ZapretVersion = installation.Version,
             IpSetMode = installation.IpSetMode,
-            ServiceConfig = serviceInfo
+            ServiceConfig = runtimeSnapshot.ServiceConfig,
+            RuntimeConfig = runtimeSnapshot
         };
 
         var filesToBackup = CollectFilesForBackup(installation.FolderPath);
@@ -133,7 +144,7 @@ public class BackupService
 
         // Save service_config.json separately for clear audit
         var serviceConfigPath = Path.Combine(backupFolder, "service_config.json");
-        File.WriteAllText(serviceConfigPath, JsonSerializer.Serialize(serviceInfo, jsonOptions));
+        File.WriteAllText(serviceConfigPath, JsonSerializer.Serialize(runtimeSnapshot.ServiceConfig, jsonOptions));
 
         return manifest;
     }
@@ -249,7 +260,7 @@ public class BackupService
         return true;
     }
 
-    private static List<(string RelativePath, bool IsProtected, bool IsUnknown)> CollectFilesForBackup(string rootPath)
+    public static List<(string RelativePath, bool IsProtected, bool IsUnknown)> CollectFilesForBackup(string rootPath)
     {
         var result = new List<(string RelativePath, bool IsProtected, bool IsUnknown)>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

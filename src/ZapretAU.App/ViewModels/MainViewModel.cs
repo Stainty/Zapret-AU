@@ -23,6 +23,7 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly WindowsRuntimeStateController _runtimeController = new();
     private readonly UpdateService _updateService;
     private readonly WindowsServiceManager _serviceManager = new();
+    private readonly WindowsServiceDetector _serviceDetector = new();
     private readonly BatLauncherService _batLauncher = new();
     private readonly SettingsService _settingsService = new();
     private readonly WindowsAutoStartService _autoStartService = new();
@@ -378,6 +379,11 @@ public class MainViewModel : INotifyPropertyChanged
                 if (!string.IsNullOrEmpty(value))
                 {
                     _settings.LastSelectedStrategy = value;
+                    if (_selectedInstallation != null)
+                    {
+                        var cfg = _settingsService.GetOrCreateInstanceConfig(_settings, _selectedInstallation.FolderPath);
+                        cfg.PreferredStrategy = value;
+                    }
                     _settingsService.SaveSettings(_settings);
                 }
             }
@@ -886,7 +892,12 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (string.IsNullOrEmpty(_selectedStrategy) || !_selectedInstallation.AvailableStrategies.Contains(_selectedStrategy))
         {
-            if (!string.IsNullOrEmpty(_settings.LastSelectedStrategy) && _selectedInstallation.AvailableStrategies.Contains(_settings.LastSelectedStrategy))
+            var instanceCfg = _settingsService.GetOrCreateInstanceConfig(_settings, _selectedInstallation.FolderPath);
+            if (!string.IsNullOrEmpty(instanceCfg.PreferredStrategy) && _selectedInstallation.AvailableStrategies.Contains(instanceCfg.PreferredStrategy))
+            {
+                SelectedStrategy = instanceCfg.PreferredStrategy;
+            }
+            else if (!string.IsNullOrEmpty(_settings.LastSelectedStrategy) && _selectedInstallation.AvailableStrategies.Contains(_settings.LastSelectedStrategy))
             {
                 SelectedStrategy = _settings.LastSelectedStrategy;
             }
@@ -1325,13 +1336,23 @@ public class MainViewModel : INotifyPropertyChanged
 
         try
         {
-            var serviceInfo = new ServiceSnapshotInfo
+            var isServiceActive = _runtimeStatus.ServiceBelongsToInstallation && _runtimeStatus.ServiceState == ServiceState.Running;
+            var isBatActive = _runtimeStatus.ExecutionMode == ZapretExecutionMode.BatRunning;
+
+            var runtimeSnapshot = new RuntimeSnapshotInfo
             {
-                WasInstalled = _runtimeStatus.ServiceState != ServiceState.NotInstalled,
-                ServiceName = _runtimeStatus.ServiceName,
-                State = _runtimeStatus.ServiceState,
-                ImagePath = _runtimeStatus.ServiceImagePath,
-                StrategyName = _runtimeStatus.ServiceStrategyName
+                ServiceConfig = new ServiceSnapshotInfo
+                {
+                    WasInstalled = _runtimeStatus.ServiceState != ServiceState.NotInstalled && _runtimeStatus.ServiceBelongsToInstallation,
+                    ServiceName = _runtimeStatus.ServiceName,
+                    State = _runtimeStatus.ServiceBelongsToInstallation ? _runtimeStatus.ServiceState : ServiceState.NotInstalled,
+                    ImagePath = _runtimeStatus.ServiceImagePath,
+                    StrategyName = _runtimeStatus.ServiceStrategyName,
+                    StartType = _serviceDetector.GetServiceStartType()
+                },
+                WasBatRunning = isBatActive,
+                ActiveBatStrategy = _selectedStrategy,
+                InitialMode = _runtimeStatus.ExecutionMode
             };
 
             var progress = new Progress<UpdateProgressInfo>(p =>
@@ -1344,7 +1365,7 @@ public class MainViewModel : INotifyPropertyChanged
             var result = await Task.Run(() => _updateService.ApplyUpdateAsync(
                 _selectedInstallation,
                 DownloadedArchivePath!,
-                serviceInfo,
+                runtimeSnapshot,
                 progress));
 
             LastUpdateResult = result;
@@ -1352,6 +1373,11 @@ public class MainViewModel : INotifyPropertyChanged
 
             if (result.Success)
             {
+                _settingsService.SaveInstanceConfig(
+                    _selectedInstallation.FolderPath,
+                    _selectedStrategy,
+                    isServiceActive ? "Service" : (isBatActive ? "BAT" : _settings.LastExecutionMode),
+                    result.NewVersion);
                 MessageBox.Show(
                     $"Обновление успешно установлено!\n\n" +
                     $"• Новая версия: v{result.NewVersion}\n" +

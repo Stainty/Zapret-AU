@@ -27,10 +27,30 @@ public class UpdateService
         _runtimeController = runtimeController;
     }
 
-    public async Task<UpdateResult> ApplyUpdateAsync(
+    public Task<UpdateResult> ApplyUpdateAsync(
         ZapretInstallation installation,
         string zipArchiveFilePath,
         ServiceSnapshotInfo serviceInfo,
+        IProgress<UpdateProgressInfo>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        var runtimeSnapshot = new RuntimeSnapshotInfo
+        {
+            ServiceConfig = serviceInfo,
+            WasBatRunning = false,
+            ActiveBatStrategy = installation.SelectedStrategy,
+            InitialMode = serviceInfo.WasInstalled
+                ? (serviceInfo.State == ServiceState.Running ? ZapretExecutionMode.ServiceRunning : ZapretExecutionMode.ServiceStopped)
+                : ZapretExecutionMode.NotRunning
+        };
+
+        return ApplyUpdateAsync(installation, zipArchiveFilePath, runtimeSnapshot, progress, cancellationToken);
+    }
+
+    public async Task<UpdateResult> ApplyUpdateAsync(
+        ZapretInstallation installation,
+        string zipArchiveFilePath,
+        RuntimeSnapshotInfo runtimeSnapshot,
         IProgress<UpdateProgressInfo>? progress = null,
         CancellationToken cancellationToken = default)
     {
@@ -56,6 +76,17 @@ public class UpdateService
         string? backupFolder = null;
         string? stagingFolder = null;
 
+        using var installLock = InstallationLock.TryAcquire(installation.FolderPath);
+        if (installLock == null)
+        {
+            result.Success = false;
+            result.ErrorMessage = "Операция обновления уже выполняется другим процессом Zapret-AU для этой папки.";
+            Log(result.ErrorMessage, UpdateStep.Failed, 100);
+            return result;
+        }
+
+        var serviceInfo = runtimeSnapshot.ServiceConfig;
+
         try
         {
             // 1. Check prerequisites
@@ -73,7 +104,7 @@ public class UpdateService
 
             // 2. Create Pre-Update Snapshot
             Log("Создание контрольного снимка перед обновлением...", UpdateStep.CreateBackup, 15);
-            var manifest = _backupService.CreateSnapshot(installation, serviceInfo);
+            var manifest = _backupService.CreateSnapshot(installation, runtimeSnapshot);
             result.BackupId = manifest.BackupId;
             backupFolder = Path.Combine(_backupService.GetBackupsDirectory(installation.FolderPath), manifest.BackupId);
             Log($"Снимок успешно создан: {manifest.BackupId} ({manifest.Files.Count} файлов)", UpdateStep.CreateBackup, 25);
@@ -129,6 +160,15 @@ public class UpdateService
                 Log("Перезапуск службы Windows zapret...", UpdateStep.RestoreRuntimeState, 98);
                 _runtimeController.StartService(timeoutSeconds: 10);
             }
+            else if (runtimeSnapshot.WasBatRunning && !string.IsNullOrEmpty(runtimeSnapshot.ActiveBatStrategy))
+            {
+                Log($"Перезапуск прежней BAT-стратегии: {runtimeSnapshot.ActiveBatStrategy}...", UpdateStep.RestoreRuntimeState, 98);
+                _runtimeController.StartBat(installation.FolderPath, runtimeSnapshot.ActiveBatStrategy);
+            }
+            else
+            {
+                Log("Zapret не был запущен до обновления. Оставляем остановленным.", UpdateStep.RestoreRuntimeState, 98);
+            }
 
             // 10. Completed
             result.Success = true;
@@ -152,6 +192,11 @@ public class UpdateService
                     {
                         Log("Откат: запуск исходной службы Windows...", UpdateStep.RolledBack, 98);
                         _runtimeController.StartService(timeoutSeconds: 10);
+                    }
+                    else if (runtimeSnapshot.WasBatRunning && !string.IsNullOrEmpty(runtimeSnapshot.ActiveBatStrategy))
+                    {
+                        Log($"Откат: перезапуск исходной BAT-стратегии: {runtimeSnapshot.ActiveBatStrategy}...", UpdateStep.RolledBack, 98);
+                        _runtimeController.StartBat(installation.FolderPath, runtimeSnapshot.ActiveBatStrategy);
                     }
 
                     result.WasRolledBack = true;
@@ -209,31 +254,17 @@ public class UpdateService
 
     private static void PreserveUserDataInStaging(string sourceInstallationPath, string stagingPath)
     {
-        // 1. Protected domain lists
-        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("lists", "list-general-user.txt"));
-        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("lists", "list-exclude-user.txt"));
-        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("lists", "ipset-exclude-user.txt"));
-
-        // 2. Game filter & checks
-        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("utils", "game_filter.enabled"));
-        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("utils", "check_updates.enabled"));
-
-        // 3. UDP fakes
-        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("bin", "ACTIVE_DISCORD_UDP.bin"));
-        CopyIfExists(sourceInstallationPath, stagingPath, Path.Combine("bin", "ACTIVE_GAME_UDP.bin"));
-
-        // 4. Custom unknown files in source
-        var backupService = new BackupService();
-        var baseDir = backupService.GetBackupsDirectory(sourceInstallationPath);
-        // Copy any custom .bat files in root
-        foreach (var file in Directory.GetFiles(sourceInstallationPath, "*.bat", SearchOption.TopDirectoryOnly))
+        var filesToPreserve = BackupService.CollectFilesForBackup(sourceInstallationPath);
+        foreach (var (relPath, _, _) in filesToPreserve)
         {
-            var name = Path.GetFileName(file);
-            if (string.Equals(name, "service.bat", StringComparison.OrdinalIgnoreCase)) continue;
-            if (name.StartsWith("general", StringComparison.OrdinalIgnoreCase)) continue;
+            // Skip ipset-all.txt and ipset-all.txt.backup because they are merged by PrepareIpSetInStaging
+            if (string.Equals(relPath, Path.Combine("lists", "ipset-all.txt"), StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(relPath, Path.Combine("lists", "ipset-all.txt.backup"), StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
 
-            // User-created custom bat strategy: copy to staging
-            File.Copy(file, Path.Combine(stagingPath, name), overwrite: true);
+            CopyIfExists(sourceInstallationPath, stagingPath, relPath);
         }
     }
 

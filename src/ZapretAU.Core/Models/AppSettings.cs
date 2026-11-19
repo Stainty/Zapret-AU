@@ -14,8 +14,18 @@ public enum IpSetSyncPolicy
     Manual
 }
 
+public class ZapretInstanceConfig
+{
+    public string InstallationPath { get; set; } = string.Empty;
+    public string? PreferredStrategy { get; set; }
+    public string? PreferredMode { get; set; } // "Service", "BAT", "Stopped"
+    public string? LastKnownVersion { get; set; }
+    public DateTime? LastUpdated { get; set; }
+}
+
 public class AppSettings
 {
+    public int ConfigVersion { get; set; } = 2;
     public UpdatePolicy UpdatePolicy { get; set; } = UpdatePolicy.AskBeforeInstall;
     public IpSetSyncPolicy IpSetSyncPolicy { get; set; } = IpSetSyncPolicy.Automatic;
     public int IpSetSyncIntervalHours { get; set; } = 24;
@@ -29,6 +39,8 @@ public class AppSettings
     public string? LastInstallationPath { get; set; }
     public DateTime? LastUpdateCheck { get; set; }
     public DateTime? LastIpSetSync { get; set; }
+
+    public Dictionary<string, ZapretInstanceConfig> Instances { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
 public class IpSetSyncResult

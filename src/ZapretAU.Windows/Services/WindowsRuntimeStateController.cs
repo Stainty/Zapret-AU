@@ -8,6 +8,7 @@ public class WindowsRuntimeStateController : IRuntimeStateController
 {
     private readonly WindowsServiceDetector _serviceDetector = new();
     private readonly ProcessDetector _processDetector = new();
+    private readonly BatLauncherService _batLauncher = new();
 
     public bool StopService(int timeoutSeconds = 10)
     {
@@ -22,5 +23,16 @@ public class WindowsRuntimeStateController : IRuntimeStateController
     public bool StopProcesses(string installationPath, int timeoutSeconds = 5)
     {
         return _processDetector.StopProcessesForInstallation(installationPath, timeoutSeconds);
+    }
+
+    public bool StartBat(string installationPath, string batFileName)
+    {
+        return _batLauncher.LaunchBatStrategy(installationPath, batFileName);
+    }
+
+    public bool IsProcessRunning(string installationPath)
+    {
+        var procs = _processDetector.FindWinwsProcesses(installationPath);
+        return procs.Any(p => p.BelongsToTargetInstallation);
     }
 }

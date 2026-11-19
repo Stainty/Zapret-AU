@@ -14,7 +14,7 @@ public class WindowsServiceManager
     private readonly StrategyParser _strategyParser = new();
     private readonly WindowsServiceDetector _serviceDetector = new();
 
-    public ServiceOperationResult InstallService(string installationPath, string batFileName, bool startNow = true)
+    public ServiceOperationResult InstallService(string installationPath, string batFileName, bool startNow = true, string startType = "auto")
     {
         var config = _strategyParser.ParseStrategy(installationPath, batFileName);
         if (!config.IsParsedSuccessfully)
@@ -36,9 +36,9 @@ public class WindowsServiceManager
         }
 
         // 2. Format sc create command
-        // sc create zapret binPath= "\"C:\...\bin\winws.exe\" <args>" DisplayName= "zapret" start= auto
+        var validStartType = startType is "demand" or "disabled" ? startType : "auto";
         var binPathArg = $"\"\\\"{config.WinwsExecutablePath}\\\" {config.Arguments}\"";
-        var createArgs = $"create {ServiceName} binPath= {binPathArg} DisplayName= \"zapret\" start= auto";
+        var createArgs = $"create {ServiceName} binPath= {binPathArg} DisplayName= \"zapret\" start= {validStartType}";
 
         var createCode = RunElevatedProcess("sc.exe", createArgs);
         if (createCode != 0)

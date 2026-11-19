@@ -49,6 +49,133 @@ public partial class App : System.Windows.Application
             args.Handled = true;
         };
 
+        if (e.Args.Length > 0 && e.Args[0] == "--test-lite-stage2")
+        {
+            var testLines = new List<string>
+            {
+                "=== Zapret-AU Lite: Автоматический тест Этапа 2 (Стабилизация общего состояния конфигурации) ==="
+            };
+
+            var tempTestFolder = Path.Combine(Path.GetTempPath(), "zapret_test_lite_stage2_" + Guid.NewGuid().ToString("N"));
+
+            try
+            {
+                Directory.CreateDirectory(tempTestFolder);
+                Directory.CreateDirectory(Path.Combine(tempTestFolder, "bin"));
+                Directory.CreateDirectory(Path.Combine(tempTestFolder, "lists"));
+                Directory.CreateDirectory(Path.Combine(tempTestFolder, "utils"));
+
+                File.WriteAllText(Path.Combine(tempTestFolder, "bin", "winws.exe"), "dummy winws");
+                File.WriteAllText(Path.Combine(tempTestFolder, "service.bat"), "@set LOCAL_VERSION=1.10.4\r\n");
+                File.WriteAllText(Path.Combine(tempTestFolder, "general.bat"), "@echo off\r\n\"%BIN%winws.exe\" --wf-tcp=80,443\r\n");
+                File.WriteAllText(Path.Combine(tempTestFolder, "lists", "ipset-all.txt"), "203.0.113.113/32\r\n");
+
+                // 1. Test InstallationLock
+                testLines.Add("1. Тестирование InstallationLock (межпроцессная блокировка одной установки):");
+                var lock1 = ZapretAU.Core.Utils.InstallationLock.TryAcquire(tempTestFolder);
+                var lock1Acquired = lock1 != null;
+                var isLockedDuringLock = ZapretAU.Core.Utils.InstallationLock.IsLocked(tempTestFolder);
+
+                var lock2 = ZapretAU.Core.Utils.InstallationLock.TryAcquire(tempTestFolder);
+                var lock2Blocked = lock2 == null;
+
+                lock1?.Dispose();
+                var isLockedAfterDispose = ZapretAU.Core.Utils.InstallationLock.IsLocked(tempTestFolder);
+
+                var lock3 = ZapretAU.Core.Utils.InstallationLock.TryAcquire(tempTestFolder);
+                var lock3Reacquired = lock3 != null;
+                lock3?.Dispose();
+
+                var lockSuccess = lock1Acquired && isLockedDuringLock && lock2Blocked && !isLockedAfterDispose && lock3Reacquired;
+                testLines.Add($"   Захват блокировки: {lock1Acquired}, Активен: {isLockedDuringLock}, Второй процесс заблокирован: {lock2Blocked}, Освобождён: {!isLockedAfterDispose}, Повторный захват: {lock3Reacquired}");
+                testLines.Add($"   Результат InstallationLock: {(lockSuccess ? "УСПЕШНО" : "ОШИБКА")}");
+
+                // 2. Test SettingsService versioning & instance state mapping
+                testLines.Add("2. Тестирование SettingsService (версионирование ConfigVersion 2 и ZapretInstanceConfig):");
+                var settingsService = new ZapretAU.Core.Services.SettingsService();
+                var settings = settingsService.LoadSettings();
+                testLines.Add($"   Версия конфигурации: {settings.ConfigVersion} (ожидается >= 2)");
+
+                settingsService.SaveInstanceConfig(tempTestFolder, "general.bat", "BAT", "1.10.4");
+                var reloadedSettings = settingsService.LoadSettings();
+                var instCfg = settingsService.GetOrCreateInstanceConfig(reloadedSettings, tempTestFolder);
+
+                var instanceStateMatches = instCfg.PreferredStrategy == "general.bat" &&
+                                           instCfg.PreferredMode == "BAT" &&
+                                           instCfg.LastKnownVersion == "1.10.4" &&
+                                           reloadedSettings.LastSelectedStrategy == "general.bat" &&
+                                           reloadedSettings.LastExecutionMode == "BAT";
+
+                testLines.Add($"   Сохранение и загрузка состояния инстанса: PreferredStrategy={instCfg.PreferredStrategy}, PreferredMode={instCfg.PreferredMode}, Version={instCfg.LastKnownVersion}");
+                testLines.Add($"   Результат сохранения инстанса: {(instanceStateMatches ? "УСПЕШНО" : "ОШИБКА")}");
+
+                // 3. Test RuntimeSnapshotInfo & ServiceSnapshotInfo StartType
+                testLines.Add("3. Тестирование RuntimeSnapshotInfo и BackupService (сохранение StartType и BAT-режима):");
+                var detector = new ZapretAU.Core.Services.ZapretDetector();
+                var inst = detector.InspectInstallation(tempTestFolder);
+
+                var runtimeSnap = new ZapretAU.Core.Models.RuntimeSnapshotInfo
+                {
+                    ServiceConfig = new ZapretAU.Core.Models.ServiceSnapshotInfo
+                    {
+                        WasInstalled = true,
+                        ServiceName = "zapret",
+                        State = ZapretAU.Core.Models.ServiceState.Stopped,
+                        StartType = "demand",
+                        StrategyName = "general.bat"
+                    },
+                    WasBatRunning = true,
+                    ActiveBatStrategy = "general.bat",
+                    InitialMode = ZapretAU.Core.Models.ZapretExecutionMode.BatRunning
+                };
+
+                var backupService = new ZapretAU.Core.Services.BackupService();
+                var manifest = backupService.CreateSnapshot(inst, runtimeSnap);
+
+                var manifestPreservesRuntime = manifest.RuntimeConfig.WasBatRunning == true &&
+                                               manifest.RuntimeConfig.ActiveBatStrategy == "general.bat" &&
+                                               manifest.ServiceConfig.StartType == "demand";
+
+                testLines.Add($"   Манифест снимка: WasBatRunning={manifest.RuntimeConfig.WasBatRunning}, ActiveBat={manifest.RuntimeConfig.ActiveBatStrategy}, StartType={manifest.ServiceConfig.StartType}");
+                testLines.Add($"   Результат манифеста рантайма: {(manifestPreservesRuntime ? "УСПЕШНО" : "ОШИБКА")}");
+
+                // 4. Test CollectFilesForBackup with custom files
+                testLines.Add("4. Тестирование сохранения произвольных пользовательских файлов (CollectFilesForBackup):");
+                var customListFile = Path.Combine(tempTestFolder, "lists", "my-custom-domains.txt");
+                File.WriteAllText(customListFile, "my-personal-domain.com\r\n");
+
+                var files = ZapretAU.Core.Services.BackupService.CollectFilesForBackup(tempTestFolder);
+                var customFileFound = files.Any(f => f.RelativePath.Equals(Path.Combine("lists", "my-custom-domains.txt"), StringComparison.OrdinalIgnoreCase) && f.IsUnknown);
+
+                testLines.Add($"   Кастомный файл lists\\my-custom-domains.txt обнаружен как IsUnknown: {customFileFound}");
+                testLines.Add($"   Результат сохранения кастомных файлов: {(customFileFound ? "УСПЕШНО" : "ОШИБКА")}");
+
+                var allPassed = lockSuccess && instanceStateMatches && manifestPreservesRuntime && customFileFound;
+                testLines.Add(allPassed 
+                    ? "=== Все тесты Этапа 2 пройдены успешно! ===" 
+                    : "=== Тест Этапа 2 завершился с ошибками ===");
+
+                // Cleanup backup folder
+                var bkpDir = backupService.GetBackupsDirectory(tempTestFolder);
+                if (Directory.Exists(bkpDir)) Directory.Delete(bkpDir, true);
+            }
+            catch (Exception ex)
+            {
+                testLines.Add($"ОШИБКА ТЕСТА: {ex}");
+            }
+            finally
+            {
+                if (Directory.Exists(tempTestFolder))
+                {
+                    try { Directory.Delete(tempTestFolder, true); } catch { }
+                }
+            }
+
+            File.WriteAllLines("lite_stage2_test_output.txt", testLines, System.Text.Encoding.UTF8);
+            Shutdown(0);
+            return;
+        }
+
         if (e.Args.Length > 0 && e.Args[0] == "--test-stage6")
         {
             var testLines = new List<string>

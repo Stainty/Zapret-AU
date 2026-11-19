@@ -17,6 +17,15 @@ public class ServiceSnapshotInfo
     public ServiceState State { get; set; } = ServiceState.NotInstalled;
     public string? ImagePath { get; set; }
     public string? StrategyName { get; set; }
+    public string StartType { get; set; } = "auto";
+}
+
+public class RuntimeSnapshotInfo
+{
+    public ServiceSnapshotInfo ServiceConfig { get; set; } = new();
+    public bool WasBatRunning { get; set; }
+    public string? ActiveBatStrategy { get; set; }
+    public ZapretExecutionMode InitialMode { get; set; } = ZapretExecutionMode.NotRunning;
 }
 
 public class BackupManifest
@@ -27,6 +36,7 @@ public class BackupManifest
     public string ZapretVersion { get; set; } = string.Empty;
     public IpSetMode IpSetMode { get; set; } = IpSetMode.Unknown;
     public ServiceSnapshotInfo ServiceConfig { get; set; } = new();
+    public RuntimeSnapshotInfo RuntimeConfig { get; set; } = new();
     public List<BackupFileEntry> Files { get; set; } = new();
     public bool IsVerified { get; set; }
 }
