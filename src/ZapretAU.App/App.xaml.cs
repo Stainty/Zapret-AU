@@ -18,6 +18,17 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        try
+        {
+            var settingsService = new ZapretAU.Core.Services.SettingsService();
+            var settings = settingsService.LoadSettings();
+            ZapretAU.App.Services.ThemeManager.ApplyTheme(settings.IsDarkTheme);
+        }
+        catch
+        {
+            ZapretAU.App.Services.ThemeManager.ApplyTheme(true);
+        }
+
         if (e.Args.Any(a => string.Equals(a, "--minimized", StringComparison.OrdinalIgnoreCase) || string.Equals(a, "-minimized", StringComparison.OrdinalIgnoreCase)))
         {
             StartMinimized = true;

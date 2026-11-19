@@ -23,6 +23,7 @@ public class AppSettings
     public bool StartMinimized { get; set; }
     public bool CloseToTray { get; set; } = true;
     public bool AutoResumeBat { get; set; } = true;
+    public bool IsDarkTheme { get; set; } = true;
     public string? LastExecutionMode { get; set; }
     public string? LastSelectedStrategy { get; set; }
     public string? LastInstallationPath { get; set; }

@@ -52,10 +52,10 @@ public class DiagnosticItem
 
     public string SeverityBadgeBackground => Severity switch
     {
-        DiagnosticSeverity.Success => "#ECFDF5",
-        DiagnosticSeverity.Warning => "#FFFBEB",
-        DiagnosticSeverity.Error => "#FEF2F2",
-        _ => "#F1F5F9"
+        DiagnosticSeverity.Success => "#2610B981",
+        DiagnosticSeverity.Warning => "#26F59E0B",
+        DiagnosticSeverity.Error => "#26EF4444",
+        _ => "#266B7280"
     };
 
     public string SeverityIcon => Severity switch

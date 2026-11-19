@@ -36,10 +36,10 @@ public class ExecutionModeToBrushConverter : IValueConverter
 
 public class ExecutionModeToBadgeBackgroundConverter : IValueConverter
 {
-    private static readonly SolidColorBrush GreenBg = new((Color)ColorConverter.ConvertFromString("#ECFDF5"));
-    private static readonly SolidColorBrush YellowBg = new((Color)ColorConverter.ConvertFromString("#FFFBEB"));
-    private static readonly SolidColorBrush RedBg = new((Color)ColorConverter.ConvertFromString("#FEF2F2"));
-    private static readonly SolidColorBrush GrayBg = new((Color)ColorConverter.ConvertFromString("#F3F4F6"));
+    private static readonly SolidColorBrush GreenBg = new(Color.FromArgb(40, 16, 185, 129));
+    private static readonly SolidColorBrush YellowBg = new(Color.FromArgb(40, 245, 158, 11));
+    private static readonly SolidColorBrush RedBg = new(Color.FromArgb(40, 239, 68, 68));
+    private static readonly SolidColorBrush GrayBg = new(Color.FromArgb(40, 107, 114, 128));
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

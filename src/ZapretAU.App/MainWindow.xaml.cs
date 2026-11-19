@@ -17,12 +17,14 @@ public partial class MainWindow : Window
         InitializeComponent();
         _viewModel = new MainViewModel();
         DataContext = _viewModel;
+        SourceInitialized += (s, e) => ThemeManager.SetWindowDarkMode(this, _viewModel.IsDarkTheme);
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        ThemeManager.SetWindowDarkMode(this, _viewModel.IsDarkTheme);
         _trayManager = new TrayIconManager(this);
         _trayManager.Initialize();
 

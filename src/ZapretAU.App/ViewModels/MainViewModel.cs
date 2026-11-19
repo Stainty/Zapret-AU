@@ -132,6 +132,29 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool IsDarkTheme
+    {
+        get => _settings.IsDarkTheme;
+        set
+        {
+            if (_settings.IsDarkTheme != value)
+            {
+                _settings.IsDarkTheme = value;
+                _settingsService.SaveSettings(_settings);
+                ZapretAU.App.Services.ThemeManager.ApplyTheme(value);
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ThemeButtonIcon));
+                OnPropertyChanged(nameof(ThemeButtonText));
+                OnPropertyChanged(nameof(ThemeButtonTooltip));
+                AddHistory("Тема", value ? "Включена тёмная тема" : "Включена светлая тема");
+            }
+        }
+    }
+
+    public string ThemeButtonIcon => IsDarkTheme ? "🌙" : "☀️";
+    public string ThemeButtonText => IsDarkTheme ? "🌙 Тёмная" : "☀️ Светлая";
+    public string ThemeButtonTooltip => IsDarkTheme ? "Переключить на светлую тему" : "Переключить на тёмную тему";
+
     public int UpdatePolicyIndex
     {
         get => _settings.UpdatePolicy switch
@@ -512,6 +535,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand SyncIpSetCommand { get; }
     public ICommand CheckAndInstallUpdateCommand { get; }
     public ICommand ToggleAdvancedModeCommand { get; }
+    public ICommand ToggleThemeCommand { get; }
 
     // Stage 5: Execution Mode & Service Management Commands
     public ICommand LaunchBatCommand { get; }
@@ -540,6 +564,8 @@ public class MainViewModel : INotifyPropertyChanged
         SyncIpSetCommand = new AsyncRelayCommand(SyncIpSetAsync);
         CheckAndInstallUpdateCommand = new AsyncRelayCommand(CheckAndInstallUpdateAsync);
         ToggleAdvancedModeCommand = new RelayCommand(() => IsAdvancedMode = !IsAdvancedMode);
+        ToggleThemeCommand = new RelayCommand(() => IsDarkTheme = !IsDarkTheme);
+        ZapretAU.App.Services.ThemeManager.ApplyTheme(_settings.IsDarkTheme);
 
         // Stage 5 commands
         LaunchBatCommand = new RelayCommand(LaunchBat);
