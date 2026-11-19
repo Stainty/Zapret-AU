@@ -102,4 +102,45 @@ public partial class MainWindow : Window
             _trayManager?.Dispose();
         }
     }
+
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+    {
+        SystemCommands.MinimizeWindow(this);
+    }
+
+    private void MaximizeButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized)
+            SystemCommands.RestoreWindow(this);
+        else
+            SystemCommands.MaximizeWindow(this);
+    }
+
+    private void CloseButton_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        if (WindowState == WindowState.Maximized)
+        {
+            if (RootBorder != null)
+            {
+                RootBorder.BorderThickness = new Thickness(0);
+                RootBorder.Padding = new Thickness(7);
+            }
+            if (MaximizeIcon != null) MaximizeIcon.Text = "🗗";
+        }
+        else
+        {
+            if (RootBorder != null)
+            {
+                RootBorder.BorderThickness = new Thickness(1);
+                RootBorder.Padding = new Thickness(0);
+            }
+            if (MaximizeIcon != null) MaximizeIcon.Text = "🗖";
+        }
+    }
 }
