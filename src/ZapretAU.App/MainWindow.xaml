@@ -73,7 +73,7 @@
             <Setter Property="Foreground" Value="{DynamicResource ThemeButtonForegroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ThemeButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Padding" Value="6,0"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -96,7 +96,7 @@
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                               Margin="{TemplateBinding Padding}"
-                                              RecognizesAccessKey="True"
+                                              RecognizesAccessKey="False"
                                               SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -550,6 +550,7 @@
                         Content="{Binding ThemeButtonIcon}"
                         ToolTip="{Binding ThemeButtonTooltip}"
                         Height="22" Width="26" Margin="0,0,5,0"
+                        Padding="0" FontFamily="Segoe UI Emoji, Segoe UI Symbol, sans-serif"
                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
@@ -612,9 +613,10 @@
                                             ToolTip="Указать папку Zapret вручную через Проводник"/>
                                     <Button Command="{Binding RefreshStatusCommand}" 
                                             Content="🔄" Height="25" Width="25"
+                                            Padding="0" FontFamily="Segoe UI Emoji, Segoe UI Symbol, sans-serif"
                                             Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                             Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                            BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="10"
+                                            BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
                                             ToolTip="Обновить статус процессов и списков"/>
                                 </StackPanel>
                             </Grid>
