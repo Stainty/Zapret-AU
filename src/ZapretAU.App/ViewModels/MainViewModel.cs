@@ -151,8 +151,8 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public string ThemeButtonIcon => IsDarkTheme ? "🌙" : "☀️";
-    public string ThemeButtonText => IsDarkTheme ? "🌙 Тёмная" : "☀️ Светлая";
+    public string ThemeButtonIcon => IsDarkTheme ? "\uf962" : "\ufcef";
+    public string ThemeButtonText => IsDarkTheme ? "\uf962  Тёмная" : "\ufcef  Светлая";
     public string ThemeButtonTooltip => IsDarkTheme ? "Переключить на светлую тему" : "Переключить на тёмную тему";
 
     public int UpdatePolicyIndex
@@ -238,7 +238,7 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public string ToggleModeButtonText => _isAdvancedMode ? "⬅️ Компактный вид" : "⚙️ Расширенное окно";
+    public string ToggleModeButtonText => _isAdvancedMode ? "\uf152  Компактный вид" : "\ufbac  Расширенное окно";
 
     public bool IsAutoIpSetSync
     {

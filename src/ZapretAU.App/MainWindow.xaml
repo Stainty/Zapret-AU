@@ -13,7 +13,7 @@
         WindowStartupLocation="CenterScreen"
         Icon="Assets/app.ico"
         Background="{DynamicResource ThemeWindowBackgroundBrush}"
-        FontFamily="Segoe UI, Segoe UI Variable, Segoe UI Emoji, sans-serif">
+        FontFamily="pack://application:,,,/Assets/Fonts/#uicons-solid-rounded, Segoe UI, Segoe UI Variable, Segoe UI Emoji, sans-serif">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="30"
                       ResizeBorderThickness="6"
@@ -23,6 +23,7 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
+        <FontFamily x:Key="UIconsFont">pack://application:,,,/Assets/Fonts/#uicons-solid-rounded, Segoe UI, sans-serif</FontFamily>
         <converters:ExecutionModeToBrushConverter x:Key="ExecutionModeToBrush" />
         <converters:ExecutionModeToBadgeBackgroundConverter x:Key="ExecutionModeToBadgeBg" />
         <converters:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis" />
@@ -550,11 +551,11 @@
                         Content="{Binding ThemeButtonIcon}"
                         ToolTip="{Binding ThemeButtonTooltip}"
                         Height="22" Width="26" Margin="0,0,5,0"
-                        Padding="0" FontFamily="Segoe UI Emoji, Segoe UI Symbol, sans-serif"
+                        Padding="0" FontFamily="{StaticResource UIconsFont}"
                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                        Cursor="Hand" FontSize="11"/>
+                        Cursor="Hand" FontSize="12"/>
 
                 <Button Command="{Binding ToggleAdvancedModeCommand}"
                         Content="{Binding ToggleModeButtonText}"
@@ -612,11 +613,11 @@
                                             BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="10"
                                             ToolTip="Указать папку Zapret вручную через Проводник"/>
                                     <Button Command="{Binding RefreshStatusCommand}" 
-                                            Content="🔄" Height="25" Width="25"
-                                            Padding="0" FontFamily="Segoe UI Emoji, Segoe UI Symbol, sans-serif"
+                                            Content="&#xfb12;" Height="25" Width="25"
+                                            Padding="0" FontFamily="{StaticResource UIconsFont}"
                                             Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                             Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                            BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
+                                            BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="12"
                                             ToolTip="Обновить статус процессов и списков"/>
                                 </StackPanel>
                             </Grid>
@@ -641,12 +642,12 @@
                                           Padding="5,0" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="10.5"/>
 
                                 <Button Grid.Column="1" Command="{Binding LaunchBatCommand}"
-                                        Content="▶ Старт" Height="26" Padding="8,0" Margin="4,0,0,0"
+                                        Content="&#xfa7f;  Старт" Height="26" Padding="8,0" Margin="4,0,0,0"
                                         Background="#059669" Foreground="#FFFFFF" BorderThickness="0" FontSize="10" Cursor="Hand"
                                         ToolTip="Запустить выбранную стратегию winws.exe"/>
 
                                 <Button Grid.Column="2" Command="{Binding StopBatCommand}"
-                                        Content="⏹ Стоп" Height="26" Padding="7,0" Margin="3,0,0,0"
+                                        Content="&#xfcd2;  Стоп" Height="26" Padding="7,0" Margin="3,0,0,0"
                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" FontSize="10" Cursor="Hand"
@@ -686,7 +687,7 @@
                                     Height="30" Background="#2563EB" Foreground="#FFFFFF" 
                                     BorderThickness="0" Cursor="Hand" Margin="0,2,0,0">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="⚡" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xf26a;" FontFamily="{StaticResource UIconsFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Проверить наличие обновления и установить" 
                                                FontSize="10.5" VerticalAlignment="Center"/>
                                 </StackPanel>
@@ -821,7 +822,7 @@
                             Cursor="Hand" FontSize="11"/>
 
                     <Button Command="{Binding ToggleAdvancedModeCommand}"
-                            Content="⬅️ Компактный вид"
+                            Content="&#xf152;  Компактный вид"
                             Height="30" Padding="12,0" Margin="10,0,0,0"
                             Background="{DynamicResource ThemeButtonBackgroundBrush}"
                             BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
@@ -859,19 +860,19 @@
                             <!-- Buttons on next line -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
                                 <Button Command="{Binding BrowseFolderCommand}"
-                                        Content="📁 Обзор..." Height="30" Padding="12,0" Margin="0,0,8,0"
+                                        Content="&#xf6ac;  Обзор..." Height="30" Padding="12,0" Margin="0,0,8,0"
                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
                                         ToolTip="Указать папку Zapret вручную через Проводник"/>
                                 <Button Command="{Binding RefreshStatusCommand}" 
-                                        Content="🔄 Обновить статус" Height="30" Padding="12,0" Margin="0,0,8,0"
+                                        Content="&#xfb12;  Обновить статус" Height="30" Padding="12,0" Margin="0,0,8,0"
                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
                                         ToolTip="Обновить статус процессов и списков"/>
                                 <Button Command="{Binding ScanCommand}" 
-                                        Content="🔍 Сканировать заново" Height="30" Padding="12,0"
+                                        Content="&#xfb98;  Сканировать заново" Height="30" Padding="12,0"
                                         Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
                                         Cursor="Hand" FontSize="11"
                                         ToolTip="Автоматически найти все установленные версии Zapret на компьютере"/>
@@ -910,17 +911,17 @@
 
                                         <!-- Service Actions on next line -->
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                            <Button Command="{Binding StartServiceCommand}" Content="▶ Запустить" Height="30" Padding="12,0" Margin="0,0,8,0"
+                                            <Button Command="{Binding StartServiceCommand}" Content="&#xfa7f;  Запустить" Height="30" Padding="12,0" Margin="0,0,8,0"
                                                     Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
-                                            <Button Command="{Binding StopServiceCommand}" Content="⏹ Остановить" Height="30" Padding="12,0" Margin="0,0,8,0"
+                                            <Button Command="{Binding StopServiceCommand}" Content="&#xfcd2;  Остановить" Height="30" Padding="12,0" Margin="0,0,8,0"
                                                     Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                     Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                                     BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
-                                            <Button Command="{Binding InstallServiceCommand}" Content="⚙ Установить" Height="30" Padding="12,0"
+                                            <Button Command="{Binding InstallServiceCommand}" Content="&#xfbac;  Установить" Height="30" Padding="12,0"
                                                     Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
                                         </StackPanel>
 
-                                        <Button Command="{Binding UninstallServiceCommand}" Content="🗑️ Удалить службу из Windows" Height="28" Padding="10,0"
+                                        <Button Command="{Binding UninstallServiceCommand}" Content="&#xfddf;  Удалить службу из Windows" Height="28" Padding="10,0"
                                                 Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                 BorderBrush="#FECACA" Foreground="#DC2626" FontSize="11" Cursor="Hand" HorizontalAlignment="Left"/>
                                     </StackPanel>
@@ -938,9 +939,9 @@
 
                                         <!-- BAT Actions on next line -->
                                         <StackPanel Orientation="Horizontal">
-                                            <Button Command="{Binding LaunchBatCommand}" Content="▶ Запустить BAT" Height="30" Padding="14,0" Margin="0,0,8,0"
+                                            <Button Command="{Binding LaunchBatCommand}" Content="&#xfa7f;  Запустить BAT" Height="30" Padding="14,0" Margin="0,0,8,0"
                                                     Background="#059669" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
-                                            <Button Command="{Binding StopBatCommand}" Content="⏹ Остановить BAT" Height="30" Padding="12,0"
+                                            <Button Command="{Binding StopBatCommand}" Content="&#xfcd2;  Остановить BAT" Height="30" Padding="12,0"
                                                     Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                     Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                                     BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
@@ -965,14 +966,14 @@
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <!-- Title -->
-                            <TextBlock Text="🛠️ Раздел управления Flowseal Zapret (service.bat)" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,4"/>
+                            <TextBlock Text="&#xfbac;  Раздел управления Flowseal Zapret (service.bat)" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,4"/>
                             <TextBlock Text="Тонкая настройка сетевых портов, подмена фейков UDP, параметры hosts и диагностика неполадок" 
                                        FontSize="12" Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,0,0,8"/>
 
                             <!-- Button moved to next line -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button Command="{Binding RunTestsCommand}" 
-                                        Content="🧪 Запустить тест конфигурации (PowerShell)" 
+                                        Content="&#xf68e;  Запустить тест конфигурации (PowerShell)" 
                                         Height="30" Padding="14,0"
                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
@@ -999,7 +1000,7 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="🎮 Игровой фильтр портов" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="&#xf6d2;  Игровой фильтр портов" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
                                                 <Border Grid.Column="1" Background="#E0F2FE" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding GameFilterStatusDescription}" FontSize="10.5" Foreground="#0369A1"/>
                                                 </Border>
@@ -1033,7 +1034,7 @@
                                             </Grid>
 
                                             <!-- Button on next line -->
-                                            <Button Command="{Binding SaveGameFilterCommand}" Content="💾 Сохранить фильтр в game_filter.enabled"
+                                            <Button Command="{Binding SaveGameFilterCommand}" Content="&#xf55e;  Сохранить фильтр в game_filter.enabled"
                                                     Height="30" Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                     Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                                     BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
@@ -1044,22 +1045,22 @@
                                     <!-- 2. IPSET FILTER & HOSTS & UPDATES FLAG -->
                                     <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                                         <StackPanel>
-                                            <TextBlock Text="🌐 Режимы IPSet и файл Hosts" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="&#xf6f9;  Режимы IPSet и файл Hosts" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,8"/>
 
                                             <TextBlock Text="Быстрое переключение режима IPSet:" Style="{StaticResource LabelStyle}"/>
                                             <!-- Buttons on next line -->
                                             <UniformGrid Columns="3" Margin="0,0,0,10">
-                                                <Button Command="{Binding SetIpSetLoadedCommand}" Content="🌐 Loaded" Height="30" Margin="0,0,4,0"
+                                                <Button Command="{Binding SetIpSetLoadedCommand}" Content="&#xf6f9;  Loaded" Height="30" Margin="0,0,4,0"
                                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
                                                         ToolTip="Восстановить полный список IPSet (из бэкапа или загрузить)"/>
-                                                <Button Command="{Binding SetIpSetNoneCommand}" Content="⛔ None" Height="30" Margin="2,0,2,0"
+                                                <Button Command="{Binding SetIpSetNoneCommand}" Content="&#xf203;  None" Height="30" Margin="2,0,2,0"
                                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
                                                         ToolTip="Установить заглушку 203.0.113.113/32 (отключить фильтрацию)"/>
-                                                <Button Command="{Binding SetIpSetAnyCommand}" Content="⚡ Any" Height="30" Margin="4,0,0,0"
+                                                <Button Command="{Binding SetIpSetAnyCommand}" Content="&#xf26a;  Any" Height="30" Margin="4,0,0,0"
                                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
@@ -1076,11 +1077,11 @@
                                             <TextBlock Text="Файл hosts Windows:" Style="{StaticResource LabelStyle}"/>
                                             <!-- Buttons on next line -->
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                                <Button Command="{Binding CheckHostsCommand}" Content="🔍 Проверить hosts" Height="30" Padding="12,0" Margin="0,0,8,0"
+                                                <Button Command="{Binding CheckHostsCommand}" Content="&#xfb98;  Проверить hosts" Height="30" Padding="12,0" Margin="0,0,8,0"
                                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
-                                                <Button Command="{Binding OpenHostsFileCommand}" Content="📝 Открыть в Блокноте" Height="30" Padding="12,0"
+                                                <Button Command="{Binding OpenHostsFileCommand}" Content="&#xf56d;  Открыть в Блокноте" Height="30" Padding="12,0"
                                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
@@ -1100,8 +1101,8 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="🎭 Подмена активных фейков UDP" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
-                                                <Button Grid.Column="1" Command="{Binding RefreshFakesCommand}" Content="🔄 Обновить" Height="26" Padding="8,0"
+                                                <TextBlock Text="&#xf16d;  Подмена активных фейков UDP" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
+                                                <Button Grid.Column="1" Command="{Binding RefreshFakesCommand}" Content="&#xfb12;  Обновить" Height="26" Padding="8,0"
                                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="10.5" ToolTip="Обновить список фейков"/>
@@ -1158,10 +1159,10 @@
                                     <!-- 4. QUICK FIXES & TOOLS -->
                                     <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                                         <StackPanel>
-                                            <TextBlock Text="🛠️ Быстрое устранение проблем (Tools)" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="&#xfbac;  Быстрое устранение проблем (Tools)" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,8"/>
 
                                             <Button Command="{Binding EnableTcpTimestampsCommand}" 
-                                                    Content="⚡ Включить TCP Timestamps (netsh)" 
+                                                    Content="&#xf26a;  Включить TCP Timestamps (netsh)" 
                                                     Height="30" Margin="0,0,0,6"
                                                     Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                     Foreground="{DynamicResource ThemeButtonForegroundBrush}"
@@ -1170,7 +1171,7 @@
                                                     ToolTip="Включает системные метки времени TCP, устраняя задержки и обрывы соединения"/>
 
                                             <Button Command="{Binding ClearDiscordCacheCommand}" 
-                                                    Content="🧹 Очистить кэш Discord (все версии)" 
+                                                    Content="&#xf2f1;  Очистить кэш Discord (все версии)" 
                                                     Height="30" Margin="0,0,0,6"
                                                     Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                     Foreground="{DynamicResource ThemeButtonForegroundBrush}"
@@ -1179,7 +1180,7 @@
                                                     ToolTip="Закрывает Discord (Stable, PTB, Canary, Dev) и очищает каталоги Cache, Code Cache, GPUCache"/>
 
                                             <Button Command="{Binding RemoveConflictingServicesCommand}" 
-                                                    Content="🗑️ Удалить конфликтные службы (GoodbyeDPI, WinDivert)" 
+                                                    Content="&#xfddf;  Удалить конфликтные службы (GoodbyeDPI, WinDivert)" 
                                                     Height="30"
                                                     Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                                     Foreground="{DynamicResource ThemeButtonForegroundBrush}"
@@ -1195,7 +1196,7 @@
                             <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
-                                        <TextBlock Text="🔍 Системная диагностика (12 проверок service.bat)" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xfb98;  Системная диагностика (12 проверок service.bat)" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
                                         <ProgressBar Width="80" Height="4" IsIndeterminate="True" Margin="10,0,0,0" 
                                                      Visibility="{Binding IsDiagnosticsRunning, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -1203,7 +1204,7 @@
                                     <!-- Action button on next line below text -->
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                         <Button Command="{Binding RunDiagnosticsCommand}" 
-                                                Content="🔍 Запустить полную диагностику" 
+                                                Content="&#xfb98;  Запустить полную диагностику" 
                                                 Height="30" Padding="16,0" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
                                                 Cursor="Hand" FontSize="11"
                                                 ToolTip="Проверяет BFE, TCP Timestamps, прокси, Adguard, Killer, Intel, DoH, драйверы WinDivert"/>
@@ -1227,7 +1228,7 @@
                                                                 <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
                                                                 <TextBlock Text="{Binding Message, StringFormat=' — {0}'}" FontSize="11" Foreground="{Binding SeverityColor}"/>
                                                             </StackPanel>
-                                                            <TextBlock Text="{Binding Recommendation, StringFormat='💡 Рекомендация: {0}'}" 
+                                                            <TextBlock Text="{Binding Recommendation, StringFormat='&#xf7ff;  Рекомендация: {0}'}" 
                                                                        Visibility="{Binding HasRecommendation, Converter={StaticResource BoolToVis}}"
                                                                        FontSize="10" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontStyle="Italic" Margin="0,2,0,0"/>
                                                         </StackPanel>
@@ -1250,17 +1251,17 @@
                             <!-- Buttons moved to next line below title -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button Command="{Binding CheckUpdatesCommand}" 
-                                        Content="🔍 Проверить обновления" Height="30" Padding="12,0" Margin="0,0,8,0"
+                                        Content="&#xfb98;  Проверить обновления" Height="30" Padding="12,0" Margin="0,0,8,0"
                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
                                 <Button Command="{Binding DownloadReleaseCommand}"
-                                        Content="⬇ Скачать релизный архив" Height="30" Padding="12,0" Margin="0,0,8,0"
+                                        Content="&#xf585;  Скачать релизный архив" Height="30" Padding="12,0" Margin="0,0,8,0"
                                         Background="{DynamicResource ThemeButtonBackgroundBrush}"
                                         Foreground="{DynamicResource ThemeButtonForegroundBrush}"
                                         BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
                                 <Button Command="{Binding ApplyUpdateCommand}"
-                                        Content="⚡ Установить обновление" Height="30" Padding="14,0"
+                                        Content="&#xf26a;  Установить обновление" Height="30" Padding="14,0"
                                         Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
                             </StackPanel>
 
@@ -1332,7 +1333,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Проверка загруженного архива (staging):" Style="{StaticResource LabelStyle}"/>
                                     <TextBlock Text="{Binding DownloadedArchiveResult.Sha256, StringFormat='{}SHA-256: {0}'}" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource ThemeCodeForegroundBrush}"/>
-                                    <TextBlock Text="✔ Защита Zip Slip пройдена   ✔ Структура (winws, service.bat, lists) подтверждена" 
+                                    <TextBlock Text="&#xf3c0;  Защита Zip Slip пройдена   &#xf3c0;  Структура (winws, service.bat, lists) подтверждена" 
                                                FontSize="11" Foreground="#059669" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Border>
@@ -1358,7 +1359,7 @@
                             <!-- Create snapshot button moved to next line below title -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button Command="{Binding CreateBackupCommand}" 
-                                        Content="➕ Создать снимок конфигурации" Height="30" Padding="14,0"
+                                        Content="&#xfa8c;  Создать снимок конфигурации" Height="30" Padding="14,0"
                                         Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"
                                         ToolTip="Создать полный снимок конфигурации и списков с расчетом SHA-256"/>
                             </StackPanel>
@@ -1380,7 +1381,7 @@
                             <!-- Restore button on next line below ComboBox (Calm Blue, NOT Red!) -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button Command="{Binding RestoreBackupCommand}"
-                                        Content="↺ Восстановить из выбранного снимка" Height="30" Padding="14,0"
+                                        Content="&#xfe43;  Восстановить из выбранного снимка" Height="30" Padding="14,0"
                                         Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"
                                         ToolTip="Выполнить побайтовый откат к выбранному снимку"/>
                             </StackPanel>
@@ -1435,7 +1436,7 @@
                             <!-- Migrate button on next line below title -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button Command="{Binding MigrateIpSetCommand}"
-                                        Content="⚡ Инициализировать служебное хранилище IPSet" Height="30" Padding="14,0"
+                                        Content="&#xf26a;  Инициализировать служебное хранилище IPSet" Height="30" Padding="14,0"
                                         Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" 
                                         FontSize="11" Cursor="Hand"
                                         ToolTip="Инициализировать или мигрировать структуру IPSet"/>
@@ -1499,7 +1500,7 @@
                             <!-- Sync button on next line below title -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button Command="{Binding SyncIpSetCommand}"
-                                        Content="🌐 Синхронизировать IPSet сейчас" Height="30" Padding="14,0"
+                                        Content="&#xf6f9;  Синхронизировать IPSet сейчас" Height="30" Padding="14,0"
                                         Background="#0D9488" Foreground="#FFFFFF" BorderThickness="0" 
                                         FontSize="11" Cursor="Hand"
                                         ToolTip="Загрузить свежие списки из репозитория и объединить с пользовательскими файлами"/>

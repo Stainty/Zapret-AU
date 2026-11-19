@@ -60,9 +60,9 @@ public class DiagnosticItem
 
     public string SeverityIcon => Severity switch
     {
-        DiagnosticSeverity.Success => "✔",
-        DiagnosticSeverity.Warning => "⚠",
-        DiagnosticSeverity.Error => "✖",
-        _ => "ℹ"
+        DiagnosticSeverity.Success => "\uf3c0",
+        DiagnosticSeverity.Warning => "\ufdeb",
+        DiagnosticSeverity.Error => "\uf4ec",
+        _ => "\uf7ff"
     };
 }
