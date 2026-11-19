@@ -3,6 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:ZapretAU.App">
     <Application.Resources>
-         
+        <FontFamily x:Key="UIconsFont">pack://application:,,,/ZapretAU.App;component/Assets/Fonts/#uicons-solid-rounded, Segoe UI, sans-serif</FontFamily>
     </Application.Resources>
 </Application>

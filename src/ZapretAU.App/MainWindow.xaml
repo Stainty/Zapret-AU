@@ -13,7 +13,7 @@
         WindowStartupLocation="CenterScreen"
         Icon="Assets/app.ico"
         Background="{DynamicResource ThemeWindowBackgroundBrush}"
-        FontFamily="pack://application:,,,/Assets/Fonts/#uicons-solid-rounded, Segoe UI, Segoe UI Variable, Segoe UI Emoji, sans-serif">
+        FontFamily="pack://application:,,,/ZapretAU.App;component/Assets/Fonts/#uicons-solid-rounded, Segoe UI, Segoe UI Variable, sans-serif">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="30"
                       ResizeBorderThickness="6"
@@ -23,7 +23,7 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <FontFamily x:Key="UIconsFont">pack://application:,,,/Assets/Fonts/#uicons-solid-rounded, Segoe UI, sans-serif</FontFamily>
+        <FontFamily x:Key="UIconsFont">pack://application:,,,/ZapretAU.App;component/Assets/Fonts/#uicons-solid-rounded, Segoe UI, sans-serif</FontFamily>
         <converters:ExecutionModeToBrushConverter x:Key="ExecutionModeToBrush" />
         <converters:ExecutionModeToBadgeBackgroundConverter x:Key="ExecutionModeToBadgeBg" />
         <converters:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis" />
@@ -69,6 +69,7 @@
 
         <!-- Global Button Style: Replaces Aero2 light hover with theme-aware overlay and borders -->
         <Style TargetType="Button">
+            <Setter Property="FontFamily" Value="{StaticResource UIconsFont}"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Background" Value="{DynamicResource ThemeButtonBackgroundBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeButtonForegroundBrush}"/>
