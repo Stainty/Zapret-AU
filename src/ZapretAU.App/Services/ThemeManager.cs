@@ -58,6 +58,11 @@ public static class ThemeManager
             SetBrush(res, "ThemeListBoxItemHoverBrush", "#1E293B");        // Subtle slate hover
             SetBrush(res, "ThemeListBoxItemSelectedBrush", "#26354A");     // Slate selection
 
+            // Button interactive states (prevents light-on-light text disappearance on hover)
+            SetBrush(res, "ThemeButtonHoverBorderBrush", "#64748B");
+            SetColorBrush(res, "ThemeButtonHoverOverlayBrush", Color.FromArgb(30, 255, 255, 255));   // 12% white tint
+            SetColorBrush(res, "ThemeButtonPressedOverlayBrush", Color.FromArgb(35, 0, 0, 0));        // 14% dark tint
+
             // ScrollBars
             SetBrush(res, "ThemeScrollBarTrackBrush", "#0B1120");          // Dark track
             SetBrush(res, "ThemeScrollBarThumbBrush", "#334155");          // Slate-700 thumb
@@ -97,6 +102,11 @@ public static class ThemeManager
             // ListBox / ComboBox Items
             SetBrush(res, "ThemeListBoxItemHoverBrush", "#F1F5F9");
             SetBrush(res, "ThemeListBoxItemSelectedBrush", "#E2E8F0");
+
+            // Button interactive states
+            SetBrush(res, "ThemeButtonHoverBorderBrush", "#94A3B8");
+            SetColorBrush(res, "ThemeButtonHoverOverlayBrush", Color.FromArgb(12, 0, 0, 0));         // 5% dark tint
+            SetColorBrush(res, "ThemeButtonPressedOverlayBrush", Color.FromArgb(25, 0, 0, 0));        // 10% dark tint
 
             // ScrollBars
             SetBrush(res, "ThemeScrollBarTrackBrush", "#F1F5F9");
@@ -155,6 +165,11 @@ public static class ThemeManager
     private static void SetBrush(ResourceDictionary res, string key, string hexColor)
     {
         var color = (Color)ColorConverter.ConvertFromString(hexColor);
+        res[key] = new SolidColorBrush(color);
+    }
+
+    private static void SetColorBrush(ResourceDictionary res, string key, Color color)
+    {
         res[key] = new SolidColorBrush(color);
     }
 }
