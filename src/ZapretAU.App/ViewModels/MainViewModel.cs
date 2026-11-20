@@ -81,7 +81,7 @@ public class MainViewModel : INotifyPropertyChanged
             if (_settings.StartWithWindows != value)
             {
                 _settings.StartWithWindows = value;
-                _autoStartService.SetAutoStart(value);
+                _autoStartService.SetAutoStart(value, _settings.StartMinimized);
                 _settingsService.SaveSettings(_settings);
                 OnPropertyChanged();
                 AddHistory("Настройки", value ? "Включен автозапуск при старте Windows" : "Отключен автозапуск при старте Windows");
@@ -97,9 +97,13 @@ public class MainViewModel : INotifyPropertyChanged
             if (_settings.StartMinimized != value)
             {
                 _settings.StartMinimized = value;
+                if (_settings.StartWithWindows)
+                {
+                    _autoStartService.SetAutoStart(true, value);
+                }
                 _settingsService.SaveSettings(_settings);
                 OnPropertyChanged();
-                AddHistory("Настройки", value ? "Включен запуск в свернутом виде" : "Отключен запуск в свернутом виде");
+                AddHistory("Настройки", value ? "Включен запуск в свернутом виде при старте Windows" : "Отключен запуск в свернутом виде при старте Windows");
             }
         }
     }

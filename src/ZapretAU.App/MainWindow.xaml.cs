@@ -75,7 +75,7 @@ public partial class MainWindow : Window
         _viewModel.SetTrayManager(_trayManager);
         await _viewModel.InitializeAsync();
 
-        if (App.StartMinimized || _viewModel.StartMinimized)
+        if (App.StartMinimized)
         {
             WindowState = WindowState.Minimized;
             Hide();

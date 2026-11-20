@@ -29,7 +29,7 @@ public class WindowsAutoStartService
         }
     }
 
-    public bool SetAutoStart(bool enable)
+    public bool SetAutoStart(bool enable, bool minimized = true)
     {
         try
         {
@@ -41,7 +41,7 @@ public class WindowsAutoStartService
                 var exePath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
                 if (string.IsNullOrEmpty(exePath)) return false;
 
-                var command = $"\"{exePath}\" --minimized";
+                var command = minimized ? $"\"{exePath}\" --minimized" : $"\"{exePath}\"";
                 key.SetValue(_appValueName, command, RegistryValueKind.String);
             }
             else
