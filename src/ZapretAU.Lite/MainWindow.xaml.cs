@@ -13,14 +13,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Loaded += OnLoaded;
         Closing += OnClosing;
+        _ = InitializeLiteAsync();
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e)
+    private async Task InitializeLiteAsync()
     {
-        ThemeManager.ApplyWindowFrameTheme(this, ThemeManager.IsDarkTheme);
-
         _trayManager = new LiteTrayManager();
         _trayManager.OnExitRequested += () =>
         {
@@ -32,11 +30,6 @@ public partial class MainWindow : Window
         {
             vm.SetTrayManager(_trayManager);
             await vm.InitializeAsync();
-        }
-
-        if (App.StartMinimized)
-        {
-            Hide();
         }
     }
 

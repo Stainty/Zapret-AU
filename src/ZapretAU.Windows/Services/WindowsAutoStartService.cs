@@ -8,14 +8,19 @@ namespace ZapretAU.Windows.Services;
 public class WindowsAutoStartService
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string AppValueName = "ZapretAU";
+    private readonly string _appValueName;
+
+    public WindowsAutoStartService(string appValueName = "ZapretAU")
+    {
+        _appValueName = string.IsNullOrWhiteSpace(appValueName) ? "ZapretAU" : appValueName;
+    }
 
     public bool IsAutoStartEnabled()
     {
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
-            var val = key?.GetValue(AppValueName) as string;
+            var val = key?.GetValue(_appValueName) as string;
             return !string.IsNullOrEmpty(val);
         }
         catch
@@ -37,11 +42,11 @@ public class WindowsAutoStartService
                 if (string.IsNullOrEmpty(exePath)) return false;
 
                 var command = $"\"{exePath}\" --minimized";
-                key.SetValue(AppValueName, command, RegistryValueKind.String);
+                key.SetValue(_appValueName, command, RegistryValueKind.String);
             }
             else
             {
-                key.DeleteValue(AppValueName, throwOnMissingValue: false);
+                key.DeleteValue(_appValueName, throwOnMissingValue: false);
             }
 
             return true;

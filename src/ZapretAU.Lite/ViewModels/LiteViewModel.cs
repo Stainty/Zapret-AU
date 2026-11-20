@@ -19,7 +19,7 @@ public class LiteViewModel : INotifyPropertyChanged
     private readonly ZapretWorkflowCoordinator _coordinator;
     private readonly InstallationScanner _scanner = new();
     private readonly SettingsService _settingsService = new();
-    private readonly WindowsAutoStartService _autoStartService = new();
+    private readonly WindowsAutoStartService _autoStartService = new("ZapretAU_Lite");
 
     private LiteTrayManager? _trayManager;
     private AppSettings _settings;
@@ -276,10 +276,18 @@ public class LiteViewModel : INotifyPropertyChanged
         // Periodic timer: every 30 minutes
         _periodicTimer = new System.Threading.Timer(OnPeriodicTimerTick, null, TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(30));
 
-        // Initial background check if configured
+        // Initial background check if configured (with startup delay if minimized / autostart)
         if (IsAutoUpdateEnabled && HasValidInstallation)
         {
-            _ = CheckAndApplyUpdatesAsync(isBackground: true);
+            _ = Task.Run(async () =>
+            {
+                if (App.StartMinimized)
+                {
+                    // Delay network operations at Windows startup so network stack is fully initialized
+                    await Task.Delay(TimeSpan.FromSeconds(15));
+                }
+                await CheckAndApplyUpdatesAsync(isBackground: true);
+            });
         }
     }
 
