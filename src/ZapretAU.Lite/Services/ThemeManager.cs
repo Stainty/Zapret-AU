@@ -54,6 +54,7 @@ public static class ThemeManager
             SetBrush(res, "ThemeScrollBarTrackBrush", "#0B1120");
             SetBrush(res, "ThemeScrollBarThumbBrush", "#334155");
             SetBrush(res, "ThemeScrollBarThumbHoverBrush", "#475569");
+            SetBrush(res, "ThemeScrollBarThumbDraggingBrush", "#64748B");
 
             // Button interactive states (prevents white-on-white text disappearance and disabled white flash)
             SetBrush(res, "ThemeButtonHoverBorderBrush", "#64748B");
@@ -85,6 +86,7 @@ public static class ThemeManager
             SetBrush(res, "ThemeScrollBarTrackBrush", "#F1F5F9");
             SetBrush(res, "ThemeScrollBarThumbBrush", "#CBD5E1");
             SetBrush(res, "ThemeScrollBarThumbHoverBrush", "#94A3B8");
+            SetBrush(res, "ThemeScrollBarThumbDraggingBrush", "#64748B");
 
             // Button interactive states
             SetBrush(res, "ThemeButtonHoverBorderBrush", "#94A3B8");
