@@ -70,6 +70,26 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        // Merge App.xaml resources so UIconsFont and global styles are available
+        try
+        {
+            var appXamlUri = new Uri("pack://application:,,,/ZapretAU.Lite;component/App.xaml", UriKind.Absolute);
+            Resources.MergedDictionaries.Add(new ResourceDictionary { Source = appXamlUri });
+        }
+        catch { }
+
+        // Apply theme brushes before initializing UI components
+        try
+        {
+            var settingsService = new SettingsService();
+            var settings = settingsService.LoadSettings();
+            ThemeManager.ApplyTheme(settings.IsDarkTheme);
+        }
+        catch
+        {
+            ThemeManager.ApplyTheme(true);
+        }
+
         var mainWindow = new MainWindow();
         Current.MainWindow = mainWindow;
         if (!StartMinimized)

@@ -25,19 +25,34 @@ public class LiteTrayManager : IDisposable
 
         try
         {
-            var exePath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
-            if (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+            var iconUri = new Uri("pack://application:,,,/ZapretAU.Lite;component/Assets/app.ico", UriKind.Absolute);
+            var streamInfo = System.Windows.Application.GetResourceStream(iconUri);
+            if (streamInfo != null)
             {
-                _notifyIcon.Icon = Icon.ExtractAssociatedIcon(exePath) ?? SystemIcons.Application;
+                using var stream = streamInfo.Stream;
+                _notifyIcon.Icon = new Icon(stream);
             }
             else
             {
-                _notifyIcon.Icon = SystemIcons.Application;
+                var exePath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
+                _notifyIcon.Icon = (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+                    ? (Icon.ExtractAssociatedIcon(exePath) ?? SystemIcons.Application)
+                    : SystemIcons.Application;
             }
         }
         catch
         {
-            _notifyIcon.Icon = SystemIcons.Application;
+            try
+            {
+                var exePath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
+                _notifyIcon.Icon = (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+                    ? (Icon.ExtractAssociatedIcon(exePath) ?? SystemIcons.Application)
+                    : SystemIcons.Application;
+            }
+            catch
+            {
+                _notifyIcon.Icon = SystemIcons.Application;
+            }
         }
 
         _notifyIcon.Text = "Zapret-AU Lite";

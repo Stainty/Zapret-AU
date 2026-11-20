@@ -15,6 +15,10 @@
         Icon="Assets/app.ico"
         FontFamily="Segoe UI, sans-serif">
 
+    <Window.Resources>
+        <FontFamily x:Key="UIconsFont">pack://application:,,,/ZapretAU.Lite;component/Assets/Fonts/#uicons-solid-rounded, Segoe UI, sans-serif</FontFamily>
+    </Window.Resources>
+
     <Window.DataContext>
         <vm:LiteViewModel x:Name="ViewModel" />
     </Window.DataContext>
