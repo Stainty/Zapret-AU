@@ -7,4 +7,5 @@ public interface IRuntimeStateController
     bool StopProcesses(string installationPath, int timeoutSeconds = 5);
     bool StartBat(string installationPath, string batFileName);
     bool IsProcessRunning(string installationPath);
+    bool ReinstallService(string installationPath, string? strategyName, bool startNow, string startType = "auto");
 }

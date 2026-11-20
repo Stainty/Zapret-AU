@@ -155,15 +155,36 @@ public class UpdateService
 
             // 9. Restore Runtime State
             Log("Восстановление состояния запуска...", UpdateStep.RestoreRuntimeState, 96);
-            if (serviceInfo.WasInstalled && serviceInfo.State == ServiceState.Running)
+            if (serviceInfo.WasInstalled)
             {
-                Log("Перезапуск службы Windows zapret...", UpdateStep.RestoreRuntimeState, 98);
-                _runtimeController.StartService(timeoutSeconds: 10);
+                var strat = !string.IsNullOrEmpty(serviceInfo.StrategyName) ? serviceInfo.StrategyName : "general.bat";
+                var startType = !string.IsNullOrEmpty(serviceInfo.StartType) ? serviceInfo.StartType : "auto";
+                bool shouldRun = serviceInfo.State == ServiceState.Running;
+
+                Log($"Проверка и восстановление службы zapret ({strat}, start={startType})...", UpdateStep.RestoreRuntimeState, 97);
+                _runtimeController.ReinstallService(installation.FolderPath, strat, shouldRun, startType);
+
+                if (shouldRun)
+                {
+                    Log("Служба zapret успешно восстановлена и запущена.", UpdateStep.RestoreRuntimeState, 99);
+                }
+                else
+                {
+                    Log("Служба zapret сохранена и оставлена остановленной (согласно состоянию до обновления).", UpdateStep.RestoreRuntimeState, 99);
+                }
             }
             else if (runtimeSnapshot.WasBatRunning && !string.IsNullOrEmpty(runtimeSnapshot.ActiveBatStrategy))
             {
-                Log($"Перезапуск прежней BAT-стратегии: {runtimeSnapshot.ActiveBatStrategy}...", UpdateStep.RestoreRuntimeState, 98);
-                _runtimeController.StartBat(installation.FolderPath, runtimeSnapshot.ActiveBatStrategy);
+                var targetBat = Path.Combine(installation.FolderPath, runtimeSnapshot.ActiveBatStrategy);
+                if (File.Exists(targetBat))
+                {
+                    Log($"Перезапуск прежней BAT-стратегии: {runtimeSnapshot.ActiveBatStrategy}...", UpdateStep.RestoreRuntimeState, 98);
+                    _runtimeController.StartBat(installation.FolderPath, runtimeSnapshot.ActiveBatStrategy);
+                }
+                else
+                {
+                    Log($"ПРЕДУПРЕЖДЕНИЕ: Исходный файл стратегии '{runtimeSnapshot.ActiveBatStrategy}' не найден после обновления. Согласно политике безопасности Zapret оставлен остановленным.", UpdateStep.RestoreRuntimeState, 98);
+                }
             }
             else
             {
@@ -188,15 +209,23 @@ public class UpdateService
                     Log("Откат: восстановление файлов из резервного снимка...", UpdateStep.RolledBack, 95);
                     _backupService.RestoreSnapshot(backupFolder, installation.FolderPath);
 
-                    if (serviceInfo.WasInstalled && serviceInfo.State == ServiceState.Running)
+                    if (serviceInfo.WasInstalled)
                     {
-                        Log("Откат: запуск исходной службы Windows...", UpdateStep.RolledBack, 98);
-                        _runtimeController.StartService(timeoutSeconds: 10);
+                        var strat = !string.IsNullOrEmpty(serviceInfo.StrategyName) ? serviceInfo.StrategyName : "general.bat";
+                        var startType = !string.IsNullOrEmpty(serviceInfo.StartType) ? serviceInfo.StartType : "auto";
+                        bool shouldRun = serviceInfo.State == ServiceState.Running;
+
+                        Log("Откат: восстановление исходной службы Windows...", UpdateStep.RolledBack, 98);
+                        _runtimeController.ReinstallService(installation.FolderPath, strat, shouldRun, startType);
                     }
                     else if (runtimeSnapshot.WasBatRunning && !string.IsNullOrEmpty(runtimeSnapshot.ActiveBatStrategy))
                     {
-                        Log($"Откат: перезапуск исходной BAT-стратегии: {runtimeSnapshot.ActiveBatStrategy}...", UpdateStep.RolledBack, 98);
-                        _runtimeController.StartBat(installation.FolderPath, runtimeSnapshot.ActiveBatStrategy);
+                        var targetBat = Path.Combine(installation.FolderPath, runtimeSnapshot.ActiveBatStrategy);
+                        if (File.Exists(targetBat))
+                        {
+                            Log($"Откат: перезапуск исходной BAT-стратегии: {runtimeSnapshot.ActiveBatStrategy}...", UpdateStep.RolledBack, 98);
+                            _runtimeController.StartBat(installation.FolderPath, runtimeSnapshot.ActiveBatStrategy);
+                        }
                     }
 
                     result.WasRolledBack = true;
