@@ -402,7 +402,8 @@
                                         BorderThickness="1"
                                         CornerRadius="6"
                                         MaxHeight="{TemplateBinding MaxDropDownHeight}"
-                                        MinWidth="{Binding ActualWidth, ElementName=templateRoot}">
+                                        MinWidth="{Binding ActualWidth, ElementName=templateRoot}"
+                                        TextElement.Foreground="{DynamicResource ThemeInputForegroundBrush}">
                                     <ScrollViewer x:Name="DropDownScrollViewer" Margin="2">
                                         <Grid x:Name="grid" RenderOptions.ClearTypeHint="Enabled">
                                             <Canvas x:Name="canvas" HorizontalAlignment="Left" Height="0" VerticalAlignment="Top" Width="0">
@@ -435,7 +436,8 @@
                                               IsHitTestVisible="false"
                                               Margin="{TemplateBinding Padding}"
                                               SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="HasItems" Value="false">
@@ -472,7 +474,8 @@
                                 SnapsToDevicePixels="true">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
@@ -781,7 +784,7 @@
 
                                         <TextBlock Text="Режим фильтрации трафика:" Style="{StaticResource LabelStyle}"/>
                                         <ComboBox SelectedValue="{Binding GameFilterMode, Mode=TwoWay}" SelectedValuePath="Tag" Height="32" Margin="0,0,0,12" FontSize="11.5">
-                                            <ComboBoxItem Content="Отключен" Tag="off"/>
+                                            <ComboBoxItem Content="Отключен (disabled)" Tag="disabled"/>
                                             <ComboBoxItem Content="Включен (Только TCP)" Tag="tcp"/>
                                             <ComboBoxItem Content="Включен (Только UDP)" Tag="udp"/>
                                             <ComboBoxItem Content="Включен (TCP и UDP — для игр с Discord/VoIP)" Tag="all"/>
@@ -830,7 +833,13 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedDiscordFake}" DisplayMemberPath="DisplayName" Height="30" FontSize="11"/>
+                                                    <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedDiscordFake}" Height="30" FontSize="11">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource ThemeInputForegroundBrush}"/>
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
                                                     <Button Grid.Column="1" Command="{Binding ApplyDiscordFakeCommand}" Content="Применить" Height="30" Padding="12,0" Margin="8,0,0,0" FontSize="11"/>
                                                 </Grid>
                                             </StackPanel>
@@ -846,7 +855,13 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedGameFake}" DisplayMemberPath="DisplayName" Height="30" FontSize="11"/>
+                                                    <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedGameFake}" Height="30" FontSize="11">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource ThemeInputForegroundBrush}"/>
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
                                                     <Button Grid.Column="1" Command="{Binding ApplyGameFakeCommand}" Content="Применить" Height="30" Padding="12,0" Margin="8,0,0,0" FontSize="11"/>
                                                 </Grid>
                                             </StackPanel>

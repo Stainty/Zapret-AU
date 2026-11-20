@@ -23,6 +23,7 @@ public class FakeFileInfo
     public string BaseName { get; set; } = string.Empty;
     public string Sha256 { get; set; } = string.Empty;
     public long Size { get; set; }
+    public string DisplayName => string.IsNullOrWhiteSpace(BaseName) ? FileName : BaseName;
 
     public override string ToString() => BaseName;
 }
