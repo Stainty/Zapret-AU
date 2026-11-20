@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Input;
 
 namespace ZapretAU.Lite.Common;
@@ -47,6 +48,11 @@ public class AsyncRelayCommand : ICommand
         remove => CommandManager.RequerySuggested -= value;
     }
 
+    public void RaiseCanExecuteChanged()
+    {
+        Application.Current?.Dispatcher?.InvokeAsync(CommandManager.InvalidateRequerySuggested);
+    }
+
     public bool CanExecute(object? parameter) => !_isExecuting && (_canExecute?.Invoke() ?? true);
 
     public async void Execute(object? parameter)
@@ -54,7 +60,7 @@ public class AsyncRelayCommand : ICommand
         if (!CanExecute(parameter)) return;
 
         _isExecuting = true;
-        CommandManager.InvalidateRequerySuggested();
+        RaiseCanExecuteChanged();
         try
         {
             await _execute();
@@ -62,7 +68,7 @@ public class AsyncRelayCommand : ICommand
         finally
         {
             _isExecuting = false;
-            CommandManager.InvalidateRequerySuggested();
+            RaiseCanExecuteChanged();
         }
     }
 }
