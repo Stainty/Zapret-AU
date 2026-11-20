@@ -102,10 +102,6 @@ public sealed class InstallationLock : IDisposable
             try
             {
                 _lockStream.Dispose();
-                if (File.Exists(_lockFilePath))
-                {
-                    File.Delete(_lockFilePath);
-                }
             }
             catch { }
         }
