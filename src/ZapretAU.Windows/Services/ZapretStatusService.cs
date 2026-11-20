@@ -82,4 +82,35 @@ public class ZapretStatusService
 
         return status;
     }
+
+    public RuntimeSnapshotInfo CreateRuntimeSnapshot(string installationFolderPath, string? preferredBatStrategy = null)
+    {
+        var runtimeStatus = GetRuntimeStatus(installationFolderPath);
+        var (serviceState, imagePath, strategyName) = _serviceDetector.GetServiceDetails();
+        var startType = _serviceDetector.GetServiceStartType();
+
+        bool serviceBelongs = runtimeStatus.ServiceBelongsToInstallation;
+        bool isServiceInstalled = serviceState != ServiceState.NotInstalled && serviceBelongs;
+        bool isBatRunning = runtimeStatus.ExecutionMode == ZapretExecutionMode.BatRunning;
+
+        var strat = !string.IsNullOrEmpty(preferredBatStrategy)
+            ? preferredBatStrategy
+            : (strategyName ?? "general.bat");
+
+        return new RuntimeSnapshotInfo
+        {
+            ServiceConfig = new ServiceSnapshotInfo
+            {
+                WasInstalled = isServiceInstalled,
+                ServiceName = "zapret",
+                State = isServiceInstalled ? serviceState : ServiceState.NotInstalled,
+                ImagePath = imagePath,
+                StrategyName = strategyName,
+                StartType = startType
+            },
+            WasBatRunning = isBatRunning,
+            ActiveBatStrategy = strat,
+            InitialMode = runtimeStatus.ExecutionMode
+        };
+    }
 }

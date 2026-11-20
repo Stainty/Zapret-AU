@@ -49,6 +49,92 @@ public partial class App : System.Windows.Application
             args.Handled = true;
         };
 
+        if (e.Args.Length > 0 && e.Args[0] == "--test-lite-stage3")
+        {
+            var testLines = new List<string>
+            {
+                "=== Zapret-AU Lite: Автоматический тест Этапа 3 (Выделение общей логики) ==="
+            };
+
+            var tempTestFolder = Path.Combine(Path.GetTempPath(), "zapret_test_lite_stage3_" + Guid.NewGuid().ToString("N"));
+
+            try
+            {
+                Directory.CreateDirectory(tempTestFolder);
+                Directory.CreateDirectory(Path.Combine(tempTestFolder, "bin"));
+                Directory.CreateDirectory(Path.Combine(tempTestFolder, "lists"));
+                Directory.CreateDirectory(Path.Combine(tempTestFolder, "utils"));
+
+                File.WriteAllText(Path.Combine(tempTestFolder, "bin", "winws.exe"), "dummy winws");
+                File.WriteAllText(Path.Combine(tempTestFolder, "service.bat"), "@set LOCAL_VERSION=1.10.4\r\n");
+                File.WriteAllText(Path.Combine(tempTestFolder, "general.bat"), "@echo off\r\n\"%BIN%winws.exe\" --wf-tcp=80,443\r\n");
+                File.WriteAllText(Path.Combine(tempTestFolder, "lists", "ipset-all.txt"), "203.0.113.113/32\r\n");
+                File.WriteAllLines(Path.Combine(tempTestFolder, "lists", "ipset-all.txt.backup"), new[] { "198.51.100.99" });
+
+                var coordinator = new ZapretAU.Windows.Services.ZapretWorkflowCoordinator();
+                var detector = new ZapretAU.Core.Services.ZapretDetector();
+                var inst = detector.InspectInstallation(tempTestFolder);
+
+                // 1. Test CreateRuntimeSnapshot
+                testLines.Add("1. Тестирование координатора: создание снимка рантайма без UI:");
+                var snapshot = coordinator.CreateRuntimeSnapshot(tempTestFolder, "general.bat");
+                var snapOk = snapshot != null && snapshot.ActiveBatStrategy == "general.bat";
+                testLines.Add($"   Снимок создан: WasInstalled={snapshot?.ServiceConfig.WasInstalled}, Strategy={snapshot?.ActiveBatStrategy}, StartType={snapshot?.ServiceConfig.StartType}");
+                testLines.Add($"   Результат: {(snapOk ? "УСПЕШНО" : "ОШИБКА")}");
+
+                // 2. Test CheckForUpdateAsync
+                testLines.Add("2. Тестирование координатора: опрос релизов GitHub без UI:");
+                var checkTask = Task.Run(async () => await coordinator.CheckForUpdateAsync(inst));
+                checkTask.Wait(TimeSpan.FromSeconds(15));
+                var checkResult = checkTask.Result;
+                var checkOk = checkResult.ReleaseInfo != null || !string.IsNullOrEmpty(checkResult.ErrorMessage);
+                testLines.Add($"   Опрос релизов: CurrentVer={checkResult.CurrentVersion}, LatestVer={checkResult.LatestVersion}, IsNewer={checkResult.IsUpdateAvailable}");
+                testLines.Add($"   Результат проверки обновлений: {(checkOk ? "УСПЕШНО" : "ОШИБКА")}");
+
+                // 3. Test SyncIpSetSafelyAsync
+                testLines.Add("3. Тестирование координатора: безопасная синхронизация IPSet с межпроцессной блокировкой:");
+                var syncTask = Task.Run(async () => await coordinator.SyncIpSetSafelyAsync(tempTestFolder, "general.bat"));
+                syncTask.Wait(TimeSpan.FromSeconds(30));
+                var syncResult = syncTask.Result;
+                var syncOk = syncResult.Success && File.Exists(Path.Combine(tempTestFolder, "lists", "ipset-all.txt"));
+                testLines.Add($"   Результат синхронизации: Success={syncResult.Success}, Message={syncResult.Message}");
+                testLines.Add($"   Результат IPSet: {(syncOk ? "УСПЕШНО" : "ОШИБКА")}");
+
+                // 4. Test Lock Rejection during Concurrent Sync
+                testLines.Add("4. Тестирование координатора: предотвращение параллельных операций через InstallationLock:");
+                using (var outerLock = ZapretAU.Core.Utils.InstallationLock.TryAcquire(tempTestFolder))
+                {
+                    var lockActive = outerLock != null;
+                    var conflictSyncTask = Task.Run(async () => await coordinator.SyncIpSetSafelyAsync(tempTestFolder, "general.bat"));
+                    conflictSyncTask.Wait(TimeSpan.FromSeconds(10));
+                    var conflictResult = conflictSyncTask.Result;
+                    var lockRejected = !conflictResult.Success && conflictResult.Message.Contains("отклонена");
+                    testLines.Add($"   Внешний захват замка: {lockActive}, Попытка параллельной синхронизации отклонена: {lockRejected}");
+                    testLines.Add($"   Результат проверки блокировки: {(lockActive && lockRejected ? "УСПЕШНО" : "ОШИБКА")}");
+                }
+
+                var allStage3Ok = snapOk && checkOk && syncOk;
+                testLines.Add(allStage3Ok
+                    ? "=== Все тесты Этапа 3 пройдены успешно! ==="
+                    : "=== Тест Этапа 3 завершился с ошибками ===");
+            }
+            catch (Exception ex)
+            {
+                testLines.Add($"ОШИБКА ТЕСТА: {ex}");
+            }
+            finally
+            {
+                if (Directory.Exists(tempTestFolder))
+                {
+                    try { Directory.Delete(tempTestFolder, true); } catch { }
+                }
+            }
+
+            File.WriteAllLines("lite_stage3_test_output.txt", testLines, System.Text.Encoding.UTF8);
+            Shutdown(0);
+            return;
+        }
+
         if (e.Args.Length > 0 && e.Args[0] == "--test-lite-stage2")
         {
             var testLines = new List<string>

@@ -28,6 +28,7 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly SettingsService _settingsService = new();
     private readonly WindowsAutoStartService _autoStartService = new();
     private readonly IpSetSyncService _ipSetSyncService;
+    private readonly ZapretWorkflowCoordinator _workflowCoordinator;
     private readonly FlowsealControlService _flowsealControlService = new();
 
     private TrayIconManager? _trayManager;
@@ -557,6 +558,18 @@ public class MainViewModel : INotifyPropertyChanged
         _settings = _settingsService.LoadSettings();
         _ipSetSyncService = new IpSetSyncService(_ipSetStorageService, _runtimeController);
         _updateService = new UpdateService(_backupService, _ipSetStorageService, _gitHubService, _runtimeController);
+        _workflowCoordinator = new ZapretWorkflowCoordinator(
+            _statusService,
+            _backupService,
+            _ipSetStorageService,
+            _gitHubService,
+            _runtimeController,
+            _updateService,
+            _serviceManager,
+            _serviceDetector,
+            _batLauncher,
+            _settingsService,
+            _ipSetSyncService);
 
         ScanCommand = new AsyncRelayCommand(ScanAsync);
         RefreshStatusCommand = new RelayCommand(RefreshStatus);
@@ -751,34 +764,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         try
         {
-            var wasService = _runtimeStatus.ServiceState == ServiceState.Running;
-            var wasBat = _runtimeStatus.ExecutionMode == ZapretExecutionMode.BatRunning;
-            var activeStrat = _selectedStrategy;
-
-            // If active, stop before modifying list files to avoid locks
-            if (wasService)
-            {
-                _serviceManager.StopService();
-            }
-            else if (wasBat)
-            {
-                _batLauncher.StopBatProcesses(_selectedInstallation.FolderPath);
-            }
-
-            var res = await _ipSetSyncService.SynchronizeAsync(
-                _selectedInstallation.FolderPath,
-                restartRuntimeIfActive: false);
-
-            // Resume runtime if it was active
-            if (wasService)
-            {
-                _serviceManager.StartService();
-            }
-            else if (wasBat && !string.IsNullOrEmpty(activeStrat))
-            {
-                _batLauncher.LaunchBatStrategy(_selectedInstallation.FolderPath, activeStrat);
-            }
-
+            var res = await _workflowCoordinator.SyncIpSetSafelyAsync(_selectedInstallation.FolderPath, _selectedStrategy);
             RefreshStatus();
 
             if (res.Success)
@@ -1336,24 +1322,9 @@ public class MainViewModel : INotifyPropertyChanged
 
         try
         {
-            var isServiceActive = _runtimeStatus.ServiceBelongsToInstallation && _runtimeStatus.ServiceState == ServiceState.Running;
-            var isBatActive = _runtimeStatus.ExecutionMode == ZapretExecutionMode.BatRunning;
-
-            var runtimeSnapshot = new RuntimeSnapshotInfo
-            {
-                ServiceConfig = new ServiceSnapshotInfo
-                {
-                    WasInstalled = _runtimeStatus.ServiceState != ServiceState.NotInstalled && _runtimeStatus.ServiceBelongsToInstallation,
-                    ServiceName = _runtimeStatus.ServiceName,
-                    State = _runtimeStatus.ServiceBelongsToInstallation ? _runtimeStatus.ServiceState : ServiceState.NotInstalled,
-                    ImagePath = _runtimeStatus.ServiceImagePath,
-                    StrategyName = _runtimeStatus.ServiceStrategyName,
-                    StartType = _serviceDetector.GetServiceStartType()
-                },
-                WasBatRunning = isBatActive,
-                ActiveBatStrategy = _selectedStrategy,
-                InitialMode = _runtimeStatus.ExecutionMode
-            };
+            var runtimeSnapshot = _statusService.CreateRuntimeSnapshot(_selectedInstallation.FolderPath, _selectedStrategy);
+            var isServiceActive = runtimeSnapshot.ServiceConfig.WasInstalled && runtimeSnapshot.ServiceConfig.State == ServiceState.Running;
+            var isBatActive = runtimeSnapshot.WasBatRunning;
 
             var progress = new Progress<UpdateProgressInfo>(p =>
             {
