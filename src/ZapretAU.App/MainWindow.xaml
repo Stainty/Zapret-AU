@@ -9,13 +9,15 @@
         Title="Zapret-AU" 
         Height="{Binding WindowHeight, Mode=TwoWay}" 
         Width="{Binding WindowWidth, Mode=TwoWay}"
-        MinHeight="400" MinWidth="400"
+        MinHeight="620" MinWidth="520"
         WindowStartupLocation="CenterScreen"
         Icon="Assets/app.ico"
         Background="{DynamicResource ThemeWindowBackgroundBrush}"
-        FontFamily="pack://application:,,,/ZapretAU.App;component/Assets/Fonts/#uicons-solid-rounded, Segoe UI, Segoe UI Variable, sans-serif">
+        Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+        FontFamily="Segoe UI, sans-serif">
+
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="30"
+        <WindowChrome CaptionHeight="32"
                       ResizeBorderThickness="6"
                       CornerRadius="0"
                       GlassFrameThickness="0"
@@ -29,53 +31,131 @@
         <converters:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis" />
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
+        <!-- Card Style -->
         <Style x:Key="CardStyle" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource ThemeCardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ThemeCardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <!-- Typography Styles -->
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
 
-        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
         </Style>
 
-        <Style x:Key="LabelStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}"/>
-            <Setter Property="Margin" Value="0,0,0,2"/>
-        </Style>
-
         <Style x:Key="ValueStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
         </Style>
 
+        <!-- CheckBox Global Style -->
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
+        <!-- RadioButton Global Style -->
         <Style TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
-        <!-- Global Button Style: Replaces Aero2 light hover with theme-aware overlay and borders -->
+        <!-- TextBox Global Style -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeInputForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+
+        <!-- Window Caption Button Styles -->
+        <Style x:Key="CaptionButtonStyle" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ThemeButtonBackgroundBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ThemeCardBorderBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CloseCaptionButtonStyle" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#EF4444"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#DC2626"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Global Button Style -->
         <Style TargetType="Button">
-            <Setter Property="FontFamily" Value="{StaticResource UIconsFont}"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Background" Value="{DynamicResource ThemeButtonBackgroundBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeButtonForegroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ThemeButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="Padding" Value="10,0"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -88,11 +168,11 @@
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="4"
+                                    CornerRadius="6"
                                     SnapsToDevicePixels="True"/>
                             <Border x:Name="overlay"
                                     Background="Transparent"
-                                    CornerRadius="4"
+                                    CornerRadius="6"
                                     SnapsToDevicePixels="True"
                                     IsHitTestVisible="False"/>
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -129,10 +209,9 @@
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
         </Style>
 
-        <!-- ListBoxItem Global Style: Eliminates white selection / white bar issue completely -->
         <Style TargetType="ListBoxItem">
             <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="Padding" Value="6,4"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -175,194 +254,16 @@
             </Setter>
         </Style>
 
-        <!-- ComboBoxItem Global Style -->
-        <Style TargetType="ComboBoxItem">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="Padding" Value="6,4"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeInputForegroundBrush}"/>
-            <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="Bd"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                Padding="{TemplateBinding Padding}"
-                                CornerRadius="3"
-                                SnapsToDevicePixels="true">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeListBoxItemHoverBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeListBoxItemSelectedBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Modern Theme-Aware ScrollBar Style -->
-        <Style x:Key="ScrollThumbStyle" TargetType="Thumb">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="IsTabStop" Value="False"/>
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Thumb">
-                        <Border x:Name="ThumbBorder"
-                                Background="{DynamicResource ThemeScrollBarThumbBrush}"
-                                CornerRadius="4"
-                                Margin="1"/>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource ThemeScrollBarThumbHoverBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsDragging" Value="True">
-                                <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource ThemeScrollBarThumbDraggingBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="ScrollBar">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Style.Triggers>
-                <Trigger Property="Orientation" Value="Vertical">
-                    <Setter Property="Width" Value="8"/>
-                    <Setter Property="Height" Value="Auto"/>
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="ScrollBar">
-                                <Grid Background="{DynamicResource ThemeScrollBarTrackBrush}" SnapsToDevicePixels="True">
-                                    <Track x:Name="PART_Track" IsDirectionReversed="True" Width="8">
-                                        <Track.DecreaseRepeatButton>
-                                            <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
-                                        </Track.DecreaseRepeatButton>
-                                        <Track.Thumb>
-                                            <Thumb Style="{StaticResource ScrollThumbStyle}"/>
-                                        </Track.Thumb>
-                                        <Track.IncreaseRepeatButton>
-                                            <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
-                                        </Track.IncreaseRepeatButton>
-                                    </Track>
-                                </Grid>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-                <Trigger Property="Orientation" Value="Horizontal">
-                    <Setter Property="Height" Value="8"/>
-                    <Setter Property="Width" Value="Auto"/>
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="ScrollBar">
-                                <Grid Background="{DynamicResource ThemeScrollBarTrackBrush}" SnapsToDevicePixels="True">
-                                    <Track x:Name="PART_Track" IsDirectionReversed="False" Height="8">
-                                        <Track.DecreaseRepeatButton>
-                                            <RepeatButton Command="ScrollBar.PageLeftCommand" Opacity="0" Focusable="False"/>
-                                        </Track.DecreaseRepeatButton>
-                                        <Track.Thumb>
-                                            <Thumb Style="{StaticResource ScrollThumbStyle}"/>
-                                        </Track.Thumb>
-                                        <Track.IncreaseRepeatButton>
-                                            <RepeatButton Command="ScrollBar.PageRightCommand" Opacity="0" Focusable="False"/>
-                                        </Track.IncreaseRepeatButton>
-                                    </Track>
-                                </Grid>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- Window Caption Button Styles -->
-        <Style x:Key="CaptionButtonStyle" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Width" Value="42"/>
-            <Setter Property="Height" Value="30"/>
-            <Setter Property="FontSize" Value="10.5"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ThemeButtonBackgroundBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ThemeCardBorderBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="CloseCaptionButtonStyle" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Width" Value="42"/>
-            <Setter Property="Height" Value="30"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#EF4444"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#DC2626"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ComboBox Toggle Button Template: Fixes the white bar issue -->
+        <!-- ComboBox Toggle Button Template -->
         <ControlTemplate x:Key="ComboBoxToggleButtonTemplate" TargetType="ToggleButton">
             <Border x:Name="templateRoot"
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="4"
+                    CornerRadius="6"
                     SnapsToDevicePixels="true">
                 <Border x:Name="splitBorder"
-                        Width="20"
+                        Width="24"
                         HorizontalAlignment="Right"
                         Margin="0"
                         BorderThickness="0"
@@ -380,8 +281,8 @@
                     <Setter TargetName="arrow" Property="Fill" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
                 </Trigger>
                 <Trigger Property="IsChecked" Value="true">
-                    <Setter TargetName="templateRoot" Property="BorderBrush" Value="#2563EB"/>
-                    <Setter TargetName="arrow" Property="Fill" Value="#2563EB"/>
+                    <Setter TargetName="templateRoot" Property="BorderBrush" Value="#4F46E5"/>
+                    <Setter TargetName="arrow" Property="Fill" Value="#4F46E5"/>
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="false">
                     <Setter TargetName="templateRoot" Property="Opacity" Value="0.5"/>
@@ -389,7 +290,7 @@
             </ControlTemplate.Triggers>
         </ControlTemplate>
 
-        <!-- Global ComboBox Style: Fully replaces Aero2 hardcoded white backgrounds -->
+        <!-- Global ComboBox Style -->
         <Style TargetType="ComboBox">
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
@@ -398,7 +299,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="Padding" Value="8,4"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -406,7 +307,7 @@
                         <Grid x:Name="templateRoot" SnapsToDevicePixels="true">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition MinWidth="20" Width="0"/>
+                                <ColumnDefinition MinWidth="24" Width="0"/>
                             </Grid.ColumnDefinitions>
                             
                             <Popup x:Name="PART_Popup"
@@ -420,7 +321,7 @@
                                         Background="{DynamicResource ThemeInputBackgroundBrush}"
                                         BorderBrush="{DynamicResource ThemeInputBorderBrush}"
                                         BorderThickness="1"
-                                        CornerRadius="4"
+                                        CornerRadius="6"
                                         MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                         MinWidth="{Binding ActualWidth, ElementName=templateRoot}">
                                     <ScrollViewer x:Name="DropDownScrollViewer" Margin="2">
@@ -473,16 +374,129 @@
             </Setter>
         </Style>
 
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeInputForegroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="4"
+                                SnapsToDevicePixels="true">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeListBoxItemHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeListBoxItemSelectedBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Segmented TabControl Style -->
+        <Style x:Key="SegmentedTabControlStyle" TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            
+                            <!-- Segmented Header Container -->
+                            <Border Grid.Row="0"
+                                    Background="{DynamicResource ThemeInnerPanelBackgroundBrush}"
+                                    BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="3"
+                                    Margin="0,0,0,12">
+                                <UniformGrid Rows="1" IsItemsHost="True"/>
+                            </Border>
+                            
+                            <!-- Tab Content -->
+                            <Border Grid.Row="1" Background="Transparent">
+                                <ContentPresenter ContentSource="SelectedContent"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Segmented TabItem Style -->
+        <Style x:Key="SegmentedTabItemStyle" TargetType="TabItem">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="8,0"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter x:Name="contentPresenter"
+                                              ContentSource="Header"
+                                              Focusable="False"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ThemeButtonBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#4F46E5"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Window.Resources>
 
     <Border x:Name="RootBorder" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1" Background="{DynamicResource ThemeWindowBackgroundBrush}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="30"/> <!-- Custom Title Bar -->
-                <RowDefinition Height="*"/>  <!-- Main Content Area -->
+                <RowDefinition Height="32"/> <!-- 0: Custom Title Bar -->
+                <RowDefinition Height="*"/>  <!-- 1: Main Content -->
             </Grid.RowDefinitions>
 
-            <!-- Custom Title Bar (Theme-Aware Header matching dark and light mode) -->
+            <!-- 0: Custom Title Bar (Theme-Aware Window Header) -->
             <Grid Grid.Row="0" Background="{DynamicResource ThemeWindowBackgroundBrush}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -490,10 +504,13 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: App Icon & Title -->
+                <!-- Left: App Icon, Title & Badge -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
                     <Image Source="Assets/icon.png" Width="16" Height="16" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Text="Zapret-AU" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
+                    <Border Background="#4F46E5" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="FULL" FontSize="8.5" FontWeight="Bold" Foreground="#EEF2FF"/>
+                    </Border>
                 </StackPanel>
 
                 <!-- Center: Draggable area -->
@@ -509,1084 +526,550 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Main Content Area (Compact and Advanced Views) -->
-            <Grid Grid.Row="1">
-        <!-- =============================================================== -->
-        <!-- 1. COMPACT VIEW (DEFAULT CLEAN EXPERIENCE - DO NOT MODIFY)      -->
-        <!-- =============================================================== -->
-        <Grid Margin="10,8,10,6" Visibility="{Binding IsAdvancedMode, Converter={StaticResource InvBoolToVis}}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/> <!-- Header -->
-                <RowDefinition Height="*"/>    <!-- Content Area (Scrollable) -->
-                <RowDefinition Height="Auto"/> <!-- Footer / Status -->
-            </Grid.RowDefinitions>
+            <!-- 1: Main Content Container -->
+            <Grid Grid.Row="1" Margin="18,10,18,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- 0: Sub-Header -->
+                    <RowDefinition Height="*"/>    <!-- 1: Segmented Tabs Content -->
+                    <RowDefinition Height="Auto"/> <!-- 2: Status Bar Footer -->
+                </Grid.RowDefinitions>
 
-            <!-- HEADER -->
-        <Grid Grid.Row="0" Margin="0,0,0,6">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+                <!-- 0: Sub-Header (App Brand, Theme Toggle, Status Pill) -->
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                <Border CornerRadius="4" Background="#0F1115" Width="22" Height="22" Margin="0,0,5,0">
-                    <Image Source="Assets/icon.png" Width="18" Height="18" RenderOptions.BitmapScalingMode="HighQuality"/>
-                </Border>
-                <TextBlock Text="Zapret-AU" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
-                <Border Background="{DynamicResource ThemeHeaderBadgeBgBrush}" CornerRadius="3" Margin="5,0,0,0" Padding="3,1" VerticalAlignment="Center">
-                    <TextBlock Text="v1.0.0" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource ThemeHeaderBadgeFgBrush}"/>
-                </Border>
-            </StackPanel>
-
-            <!-- Header Right: Status badge & Toggle buttons -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Background="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBadgeBg}}" 
-                        BorderBrush="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBrush}}"
-                        BorderThickness="1" CornerRadius="10" Padding="6,2" Margin="0,0,5,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding RuntimeStatus.ExecutionModeDescription}" 
-                               Foreground="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBrush}}"
-                               FontSize="9.5" FontWeight="SemiBold"/>
-                </Border>
-
-                <Button Command="{Binding ToggleThemeCommand}"
-                        Content="{Binding ThemeButtonIcon}"
-                        ToolTip="{Binding ThemeButtonTooltip}"
-                        Height="22" Width="26" Margin="0,0,5,0"
-                        Padding="0" FontFamily="{StaticResource UIconsFont}"
-                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
-                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                        Cursor="Hand" FontSize="12"/>
-
-                <Button Command="{Binding ToggleAdvancedModeCommand}"
-                        Content="{Binding ToggleModeButtonText}"
-                        Height="22" Padding="6,0"
-                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
-                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                        Cursor="Hand" FontSize="10"/>
-            </StackPanel>
-        </Grid>
-
-            <!-- MAIN SCROLLABLE CONTENT -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel>
-                    <!-- COMPACT CARD 1: ТЕКУЩАЯ ВЕРСИЯ И ПАПКА УСТАНОВКИ -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <!-- Version banner -->
-                            <Grid Margin="0,0,0,5">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="Версия Zapret: " FontSize="10.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding SelectedInstallation.Version, StringFormat='{}v{0}', FallbackValue='Не найдена'}" 
-                                               FontSize="13" Foreground="#0284C7" VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <Border Grid.Column="1" Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" CornerRadius="3" Padding="5,1.5" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="IPSet: " FontSize="9.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
-                                        <TextBlock Text="{Binding SelectedInstallation.IpSetMode}" FontSize="9.5" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-
-                            <!-- Folder Selection -->
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-
-                                <ComboBox ItemsSource="{Binding FoundInstallations}"
-                                          SelectedItem="{Binding SelectedInstallation}"
-                                          DisplayMemberPath="FolderPath"
-                                          Height="25" VerticalContentAlignment="Center"
-                                          Padding="5,0" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="10"/>
-
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="4,0,0,0">
-                                    <Button Command="{Binding BrowseFolderCommand}"
-                                            Content="Обзор..." Height="25" Padding="7,0" Margin="0,0,3,0"
-                                            Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                            Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                            BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="10"
-                                            ToolTip="Указать папку Zapret вручную через Проводник"/>
-                                    <Button Command="{Binding RefreshStatusCommand}" 
-                                            Content="&#xfb12;" Height="25" Width="25"
-                                            Padding="0" FontFamily="{StaticResource UIconsFont}"
-                                            Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                            Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                            BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="12"
-                                            ToolTip="Обновить статус процессов и списков"/>
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- COMPACT CARD 2: ВЫБОР BAT-СТРАТЕГИИ И ЗАПУСК -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <TextBlock Text="BAT-стратегия запуска:" Style="{StaticResource LabelStyle}"/>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-
-                                <ComboBox ItemsSource="{Binding SelectedInstallation.AvailableStrategies}"
-                                          SelectedItem="{Binding SelectedStrategy}"
-                                          Height="26" VerticalContentAlignment="Center"
-                                          Padding="5,0" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="10.5"/>
-
-                                <Button Grid.Column="1" Command="{Binding LaunchBatCommand}"
-                                        Content="&#xfa7f;  Старт" Height="26" Padding="8,0" Margin="4,0,0,0"
-                                        Background="#059669" Foreground="#FFFFFF" BorderThickness="0" FontSize="10" Cursor="Hand"
-                                        ToolTip="Запустить выбранную стратегию winws.exe"/>
-
-                                <Button Grid.Column="2" Command="{Binding StopBatCommand}"
-                                        Content="&#xfcd2;  Стоп" Height="26" Padding="7,0" Margin="3,0,0,0"
-                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" FontSize="10" Cursor="Hand"
-                                        ToolTip="Остановить запущенные процессы winws.exe"/>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- COMPACT CARD 3: АВТОМАТИЧЕСКОЕ ОБНОВЛЕНИЕ И ОДНА КНОПКА -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <!-- Auto-update status row -->
-                            <Grid Margin="0,0,0,5">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Text="Автообновление:" Style="{StaticResource LabelStyle}" Margin="0"/>
-                                    <TextBlock Text="{Binding AutoUpdateStatusText}" 
-                                               Foreground="{Binding AutoUpdateStatusColor}" FontSize="10"/>
-                                </StackPanel>
-
-                                <ComboBox Grid.Column="1" SelectedIndex="{Binding UpdatePolicyIndex}" 
-                                          Height="23" Width="130" FontSize="10" VerticalContentAlignment="Center"
-                                          Background="{DynamicResource ThemeInputBackgroundBrush}"
-                                          Foreground="{DynamicResource ThemeInputForegroundBrush}"
-                                          BorderBrush="{DynamicResource ThemeInputBorderBrush}">
-                                    <ComboBoxItem Content="Спрашивать"/>
-                                    <ComboBoxItem Content="Авто"/>
-                                    <ComboBoxItem Content="Вручную"/>
-                                </ComboBox>
-                            </Grid>
-
-                            <!-- Single Update Action Button -->
-                            <Button Command="{Binding CheckAndInstallUpdateCommand}"
-                                    Height="30" Background="#2563EB" Foreground="#FFFFFF" 
-                                    BorderThickness="0" Cursor="Hand" Margin="0,2,0,0">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xf26a;" FontFamily="{StaticResource UIconsFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Проверить наличие обновления и установить" 
-                                               FontSize="10.5" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <!-- Progress indicators -->
-                            <StackPanel Margin="0,4,0,0" Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
-                                <ProgressBar Height="3" Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="100" 
-                                             Foreground="#2563EB" Background="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0"/>
-                                <TextBlock Text="{Binding DownloadProgressText}" FontSize="9" Foreground="{DynamicResource ThemeTextSecondaryBrush}" HorizontalAlignment="Right" Margin="0,1,0,0"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,4,0,0" Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVis}}">
-                                <ProgressBar Height="3" Value="{Binding UpdateProgress, Mode=OneWay}" Maximum="100" 
-                                             Foreground="#059669" Background="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0"/>
-                                <TextBlock Text="{Binding UpdateProgressText}" FontSize="9" Foreground="{DynamicResource ThemeTextSecondaryBrush}" HorizontalAlignment="Right" Margin="0,1,0,0"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- COMPACT CARD 4: ВСЕ ЧЕКБОКСЫ И СИСТЕМНЫЕ НАСТРОЙКИ -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <CheckBox Content="Запускать Zapret-AU вместе с Windows" 
-                                      IsChecked="{Binding StartWithWindows}" 
-                                      Margin="0,0,0,4" FontSize="10"/>
-
-                            <CheckBox Content="Автоматически запускать сохранённую BAT-стратегию" 
-                                      IsChecked="{Binding AutoResumeBat}" 
-                                      Margin="0,0,0,4" FontSize="10"/>
-
-                            <CheckBox Content="Автоматически синхронизировать IPSet раз в сутки" 
-                                      IsChecked="{Binding IsAutoIpSetSync}" 
-                                      Margin="0,0,0,4" FontSize="10"/>
-
-                            <CheckBox Content="Запускать в свёрнутом виде в системный трей" 
-                                      IsChecked="{Binding StartMinimized}" 
-                                      Margin="0,0,0,4" FontSize="10"/>
-
-                            <CheckBox Content="Сворачивать в трей вместо закрытия (крестик)" 
-                                      IsChecked="{Binding CloseToTray}" 
-                                      Margin="0,0,0,1" FontSize="10"/>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
-
-                    <!-- FOOTER BAR -->
-        <Border Grid.Row="2" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0,1,0,0" Padding="0,6,0,0">
-            <TextBlock Text="{Binding StatusMessage}" FontSize="10.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}" VerticalAlignment="Center"/>
-        </Border>
-        </Grid>
-        <!-- =============================================================== -->
-        <!-- 2. ADVANCED VIEW (EXACT e6ea115fd67e3b5e6ecefe06a040e0f1cccb3944) -->
-        <!-- =============================================================== -->
-        <Grid Margin="20,16,20,16" Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
-            <Grid.Resources>
-                <!-- Full-size original styles from e6ea115fd67e3b5e6ecefe06a040e0f1cccb3944 -->
-                <Style x:Key="CardStyle" TargetType="Border">
-                    <Setter Property="Background" Value="{DynamicResource ThemeCardBackgroundBrush}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource ThemeCardBorderBrush}"/>
-                    <Setter Property="BorderThickness" Value="1"/>
-                    <Setter Property="CornerRadius" Value="8"/>
-                    <Setter Property="Padding" Value="16"/>
-                    <Setter Property="Margin" Value="0,0,0,14"/>
-                </Style>
-
-                <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
-                    <Setter Property="FontSize" Value="14"/>
-                    <Setter Property="FontWeight" Value="Bold"/>
-                    <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-                    <Setter Property="Margin" Value="0,0,0,8"/>
-                </Style>
-
-                <Style x:Key="LabelStyle" TargetType="TextBlock">
-                    <Setter Property="FontSize" Value="12"/>
-                    <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}"/>
-                    <Setter Property="Margin" Value="0,0,0,4"/>
-                </Style>
-
-                <Style x:Key="ValueStyle" TargetType="TextBlock">
-                    <Setter Property="FontSize" Value="13"/>
-                    <Setter Property="FontWeight" Value="Normal"/>
-                    <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-                </Style>
-            </Grid.Resources>
-
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/> <!-- Header -->
-                <RowDefinition Height="*"/>    <!-- Content Cards -->
-                <RowDefinition Height="Auto"/> <!-- Footer / Status -->
-            </Grid.RowDefinitions>
-
-            <!-- HEADER -->
-            <Grid Grid.Row="0" Margin="0,0,0,16">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border CornerRadius="6" Background="#0F1115" Width="30" Height="30" Margin="0,0,10,0">
-                            <Image Source="Assets/icon.png" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        </Border>
-                        <TextBlock Text="Zapret-AU" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
-                        <Border Background="{DynamicResource ThemeHeaderBadgeBgBrush}" CornerRadius="4" Margin="10,0,0,0" Padding="6,2" VerticalAlignment="Center">
-                            <TextBlock Text="v1.0.0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ThemeHeaderBadgeFgBrush}"/>
+                        <Image Source="Assets/icon.png" Width="24" Height="24" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="Zapret-AU" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <Border Background="#4F46E5" CornerRadius="4" Padding="5,2" Margin="6,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="FULL" FontSize="9.5" FontWeight="Bold" Foreground="#EEF2FF"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="Менеджер обновлений Flowseal Zapret: BAT-режим и управление службой Windows" 
-                               FontSize="12" Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,4,0,0"/>
-                </StackPanel>
 
-                <!-- Status Badge and Compact View button in Header -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBadgeBg}}" 
-                            BorderBrush="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBrush}}"
-                            BorderThickness="1" CornerRadius="16" Padding="12,6" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding RuntimeStatus.ExecutionModeDescription}" 
-                                   Foreground="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBrush}}"
-                                   FontSize="12" FontWeight="SemiBold"/>
-                    </Border>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Command="{Binding ToggleThemeCommand}" 
+                                ToolTip="{Binding ThemeButtonTooltip}"
+                                Width="32" Height="32"
+                                Margin="0,0,8,0"
+                                Background="{DynamicResource ThemeButtonBackgroundBrush}"
+                                Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
+                                BorderThickness="1"
+                                Padding="0">
+                            <TextBlock Text="{Binding ThemeButtonIcon}" FontFamily="{StaticResource UIconsFont}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Button>
 
-                    <Button Command="{Binding ToggleThemeCommand}"
-                            Content="{Binding ThemeButtonText}"
-                            ToolTip="{Binding ThemeButtonTooltip}"
-                            Height="30" Padding="10,0" Margin="10,0,0,0"
-                            Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                            BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
-                            Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                            Cursor="Hand" FontSize="11"/>
-
-                    <Button Command="{Binding ToggleAdvancedModeCommand}"
-                            Content="&#xf152;  Компактный вид"
-                            Height="30" Padding="12,0" Margin="10,0,0,0"
-                            Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                            BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
-                            Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                            Cursor="Hand" FontSize="11"
-                            ToolTip="Вернуться в компактное окно"/>
-                </StackPanel>
-            </Grid>
-
-            <!-- MAIN CONTENT (SCROLLABLE) -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel>
-
-                    <!-- CARD 1: УСТАНОВКА FLOWSEAL ZAPRET -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Установка Flowseal Zapret" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
-                                <TextBlock Grid.Column="1" Text="{Binding SelectedInstallation.Version, StringFormat='Установлена версия: v{0}'}" Foreground="#0284C7" FontSize="13"/>
-                            </Grid>
-
-                            <!-- Path selection -->
-                            <TextBlock Text="Папка установки:" Style="{StaticResource LabelStyle}"/>
-                            <ComboBox ItemsSource="{Binding FoundInstallations}"
-                                      SelectedItem="{Binding SelectedInstallation}"
-                                      DisplayMemberPath="FolderPath"
-                                      Height="30" VerticalContentAlignment="Center"
-                                      Padding="8,0" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="11"
-                                      Margin="0,0,0,8"/>
-
-                            <!-- Buttons on next line -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                <Button Command="{Binding BrowseFolderCommand}"
-                                        Content="&#xf6ac;  Обзор..." Height="30" Padding="12,0" Margin="0,0,8,0"
-                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
-                                        ToolTip="Указать папку Zapret вручную через Проводник"/>
-                                <Button Command="{Binding RefreshStatusCommand}" 
-                                        Content="&#xfb12;  Обновить статус" Height="30" Padding="12,0" Margin="0,0,8,0"
-                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
-                                        ToolTip="Обновить статус процессов и списков"/>
-                                <Button Command="{Binding ScanCommand}" 
-                                        Content="&#xfb98;  Сканировать заново" Height="30" Padding="12,0"
-                                        Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
-                                        Cursor="Hand" FontSize="11"
-                                        ToolTip="Автоматически найти все установленные версии Zapret на компьютере"/>
+                        <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}"
+                                BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14"
+                                Padding="10,4">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{Binding StatusAccentColor}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding RuntimeStatus.ExecutionModeDescription}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+                    </StackPanel>
+                </Grid>
 
-                    <!-- CARD 2: СПОСОБ ЗАПУСКА И УПРАВЛЕНИЕ -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <TextBlock Text="Способ запуска и управление процессами" Style="{StaticResource SectionTitleStyle}"/>
-
-                            <!-- Current status alert -->
-                            <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
-                                <StackPanel>
-                                    <TextBlock Text="Текущее состояние системы:" Style="{StaticResource LabelStyle}"/>
-                                    <TextBlock Text="{Binding RuntimeStatus.StatusSummary}" FontSize="13" Foreground="{DynamicResource ThemeTextPrimaryBrush}" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Two Column Control: Service vs BAT -->
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="14"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <!-- COLUMN 1: WINDOWS SERVICE -->
-                                <Border Grid.Column="0" Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                <!-- 1: Segmented Tabs Control -->
+                <TabControl Grid.Row="1" Style="{StaticResource SegmentedTabControlStyle}" SelectedIndex="{Binding SelectedTabIndex}">
+                    
+                    <!-- ========================================================= -->
+                    <!-- TAB 1: УПРАВЛЕНИЕ (DASHBOARD & POWER LAUNCH)               -->
+                    <!-- ========================================================= -->
+                    <TabItem Header="⚡ Управление" Style="{StaticResource SegmentedTabItemStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+                            <StackPanel>
+                                <!-- Hero Status Card -->
+                                <Border Style="{StaticResource CardStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Служба Windows (zapret)" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,6"/>
-                                        <TextBlock Text="{Binding RuntimeStatus.ServiceState, StringFormat='Состояние: {0}'}" Style="{StaticResource ValueStyle}"/>
-                                        <TextBlock Text="{Binding RuntimeStatus.ServiceStrategyName, StringFormat='Стратегия: {0}', TargetNullValue='Стратегия: не назначена'}" 
-                                                   FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,2,0,10"/>
-
-                                        <!-- Service Actions on next line -->
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                            <Button Command="{Binding StartServiceCommand}" Content="&#xfa7f;  Запустить" Height="30" Padding="12,0" Margin="0,0,8,0"
-                                                    Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
-                                            <Button Command="{Binding StopServiceCommand}" Content="&#xfcd2;  Остановить" Height="30" Padding="12,0" Margin="0,0,8,0"
-                                                    Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                    Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                    BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
-                                            <Button Command="{Binding InstallServiceCommand}" Content="&#xfbac;  Установить" Height="30" Padding="12,0"
-                                                    Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
-                                        </StackPanel>
-
-                                        <Button Command="{Binding UninstallServiceCommand}" Content="&#xfddf;  Удалить службу из Windows" Height="28" Padding="10,0"
-                                                Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                BorderBrush="#FECACA" Foreground="#DC2626" FontSize="11" Cursor="Hand" HorizontalAlignment="Left"/>
+                                        <TextBlock Text="{Binding StatusTitleText}" FontSize="18" FontWeight="Bold" Foreground="{Binding StatusAccentColor}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding StatusSubtitleText}" FontSize="11.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,14"/>
+                                        
+                                        <!-- Main Hero Action Button -->
+                                        <Button Command="{Binding ToggleZapretCommand}"
+                                                Height="42"
+                                                Background="{Binding LaunchButtonBackground}"
+                                                Foreground="#FFFFFF"
+                                                BorderThickness="0"
+                                                Cursor="Hand">
+                                            <TextBlock Text="{Binding LaunchButtonText}" FontSize="13.5" FontWeight="Bold"/>
+                                        </Button>
                                     </StackPanel>
                                 </Border>
 
-                                <!-- COLUMN 2: BAT STRATEGY -->
-                                <Border Grid.Column="2" Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                                <!-- Strategy Selection & Control Card -->
+                                <Border Style="{StaticResource CardStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Запуск через BAT-стратегию" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,6"/>
-                                        <TextBlock Text="Выбор стратегии:" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="Выбор стратегии запуска" Style="{StaticResource SectionTitleStyle}"/>
+                                        
+                                        <TextBlock Text="Стратегия winws / службы:" Style="{StaticResource LabelStyle}"/>
                                         <ComboBox ItemsSource="{Binding SelectedInstallation.AvailableStrategies}"
                                                   SelectedItem="{Binding SelectedStrategy}"
-                                                  Height="30" VerticalContentAlignment="Center"
-                                                  Padding="8,0" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" Margin="0,0,0,10" FontSize="11"/>
+                                                  Height="32" Margin="0,0,0,10" FontSize="11.5"/>
 
-                                        <!-- BAT Actions on next line -->
-                                        <StackPanel Orientation="Horizontal">
-                                            <Button Command="{Binding LaunchBatCommand}" Content="&#xfa7f;  Запустить BAT" Height="30" Padding="14,0" Margin="0,0,8,0"
-                                                    Background="#059669" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
-                                            <Button Command="{Binding StopBatCommand}" Content="&#xfcd2;  Остановить BAT" Height="30" Padding="12,0"
-                                                    Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                    Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                    BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
-                                        </StackPanel>
+                                        <!-- Quick BAT Actions -->
+                                        <TextBlock Text="Ручной запуск (BAT):" Style="{StaticResource LabelStyle}"/>
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0" Command="{Binding LaunchBatCommand}" Height="32" FontSize="11.5" Content="▶  Запустить BAT"/>
+                                            <Button Grid.Column="2" Command="{Binding StopBatCommand}" Height="32" FontSize="11.5" Content="⏹  Остановить BAT"/>
+                                        </Grid>
+
+                                        <!-- Windows Service Actions -->
+                                        <TextBlock Text="Управление службой Windows:" Style="{StaticResource LabelStyle}"/>
+                                        <UniformGrid Rows="2" Columns="2" Margin="0,0,0,6">
+                                            <Button Command="{Binding InstallServiceCommand}" Height="30" Margin="0,0,4,6" FontSize="11" Content="➕ Установить службу"/>
+                                            <Button Command="{Binding StartServiceCommand}" Height="30" Margin="4,0,0,6" FontSize="11" Content="▶ Запустить службу"/>
+                                            <Button Command="{Binding StopServiceCommand}" Height="30" Margin="0,0,4,0" FontSize="11" Content="⏹ Остановить службу"/>
+                                            <Button Command="{Binding UninstallServiceCommand}" Height="30" Margin="4,0,0,0" FontSize="11" Content="🗑 Удалить службу"/>
+                                        </UniformGrid>
+                                        <Button Command="{Binding ReinstallServiceCommand}" Height="28" FontSize="11" Content="🔄 Переустановить службу с текущей стратегией"/>
                                     </StackPanel>
                                 </Border>
-                            </Grid>
 
-                            <!-- Process commandline preview (if running) -->
-                            <StackPanel Margin="0,0,0,0">
-                                <TextBlock Text="Аргументы запущенного winws.exe:" Style="{StaticResource LabelStyle}"/>
-                                <TextBox Text="{Binding RuntimeStatus.RunningProcessCommandLine, Mode=OneWay, TargetNullValue='Процесс winws.exe не запущен'}"
-                                         IsReadOnly="True" TextWrapping="Wrap" MaxHeight="55"
-                                         VerticalScrollBarVisibility="Auto" Background="{DynamicResource ThemeCodeBackgroundBrush}"
-                                         BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}"
-                                         FontSize="11" FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeCodeForegroundBrush}" Padding="6"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                                <!-- Setup Details & Location Card -->
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Рабочая копия Zapret" Style="{StaticResource SectionTitleStyle}"/>
 
-                    <!-- CARD 3: РАЗДЕЛ УПРАВЛЕНИЯ (НАСТРОЙКИ SERVICE.BAT И СИСТЕМНАЯ ДИАГНОСТИКА) -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <!-- Title -->
-                            <TextBlock Text="&#xfbac;  Раздел управления Flowseal Zapret (service.bat)" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,4"/>
-                            <TextBlock Text="Тонкая настройка сетевых портов, подмена фейков UDP, параметры hosts и диагностика неполадок" 
-                                       FontSize="12" Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Расположение папки:" Style="{StaticResource LabelStyle}"/>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox Grid.Column="0" ItemsSource="{Binding FoundInstallations}" SelectedItem="{Binding SelectedInstallation}" DisplayMemberPath="FolderPath" Height="30" FontSize="11"/>
+                                            <Button Grid.Column="1" Command="{Binding BrowseFolderCommand}" Content="Обзор..." Height="30" Padding="10,0" Margin="6,0,0,0" FontSize="11"/>
+                                            <Button Grid.Column="2" Command="{Binding RefreshStatusCommand}" Content="🔄" ToolTip="Обновить статус" Height="30" Width="32" Margin="6,0,0,0" FontSize="11.5"/>
+                                        </Grid>
 
-                            <!-- Button moved to next line -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button Command="{Binding RunTestsCommand}" 
-                                        Content="&#xf68e;  Запустить тест конфигурации (PowerShell)" 
-                                        Height="30" Padding="14,0"
-                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" 
-                                        Cursor="Hand" FontSize="11"
-                                        ToolTip="Запустить utils\test zapret.ps1 для тестирования обхода блокировок"/>
-                            </StackPanel>
-
-                            <!-- Two-column settings grid -->
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="14"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <!-- COLUMN 1: GAME FILTER & IPSET MODES -->
-                                <StackPanel Grid.Column="0">
-                                    <!-- 1. GAME FILTER -->
-                                    <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
-                                        <StackPanel>
-                                            <Grid Margin="0,0,0,8">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="&#xf6d2;  Игровой фильтр портов" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
-                                                <Border Grid.Column="1" Background="#E0F2FE" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding GameFilterStatusDescription}" FontSize="10.5" Foreground="#0369A1"/>
-                                                </Border>
-                                            </Grid>
-
-                                            <TextBlock Text="Режим фильтрации:" Style="{StaticResource LabelStyle}"/>
-                                            <ComboBox SelectedValue="{Binding GameFilterMode, Mode=TwoWay}" SelectedValuePath="Tag"
-                                                      Height="30" Margin="0,0,0,8" VerticalContentAlignment="Center" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="11">
-                                                <ComboBoxItem Content="Отключен (disabled)" Tag="disabled"/>
-                                                <ComboBoxItem Content="Все протоколы (TCP и UDP)" Tag="all"/>
-                                                <ComboBoxItem Content="Только TCP" Tag="tcp"/>
-                                                <ComboBoxItem Content="Только UDP" Tag="udp"/>
-                                            </ComboBox>
-
-                                            <Grid Margin="0,0,0,8">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="8"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0">
-                                                    <TextBlock Text="TCP порты:" Style="{StaticResource LabelStyle}"/>
-                                                    <TextBox Text="{Binding GameFilterTcpRange, UpdateSourceTrigger=PropertyChanged}" 
-                                                             Height="30" VerticalContentAlignment="Center" Padding="6,0" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="11"/>
-                                                </StackPanel>
-                                                <StackPanel Grid.Column="2">
-                                                    <TextBlock Text="UDP порты:" Style="{StaticResource LabelStyle}"/>
-                                                    <TextBox Text="{Binding GameFilterUdpRange, UpdateSourceTrigger=PropertyChanged}" 
-                                                             Height="30" VerticalContentAlignment="Center" Padding="6,0" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="11"/>
-                                                </StackPanel>
-                                            </Grid>
-
-                                            <!-- Button on next line -->
-                                            <Button Command="{Binding SaveGameFilterCommand}" Content="&#xf55e;  Сохранить фильтр в game_filter.enabled"
-                                                    Height="30" Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                    Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                    BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
-                                                    ToolTip="Сохраняет режим и диапазоны портов в utils\game_filter.enabled"/>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <!-- 2. IPSET FILTER & HOSTS & UPDATES FLAG -->
-                                    <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
-                                        <StackPanel>
-                                            <TextBlock Text="&#xf6f9;  Режимы IPSet и файл Hosts" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,8"/>
-
-                                            <TextBlock Text="Быстрое переключение режима IPSet:" Style="{StaticResource LabelStyle}"/>
-                                            <!-- Buttons on next line -->
-                                            <UniformGrid Columns="3" Margin="0,0,0,10">
-                                                <Button Command="{Binding SetIpSetLoadedCommand}" Content="&#xf6f9;  Loaded" Height="30" Margin="0,0,4,0"
-                                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
-                                                        ToolTip="Восстановить полный список IPSet (из бэкапа или загрузить)"/>
-                                                <Button Command="{Binding SetIpSetNoneCommand}" Content="&#xf203;  None" Height="30" Margin="2,0,2,0"
-                                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
-                                                        ToolTip="Установить заглушку 203.0.113.113/32 (отключить фильтрацию)"/>
-                                                <Button Command="{Binding SetIpSetAnyCommand}" Content="&#xf26a;  Any" Height="30" Margin="4,0,0,0"
-                                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"
-                                                        ToolTip="Очистить список (пропускать все IP-адреса)"/>
-                                            </UniformGrid>
-
-                                            <CheckBox Content="Встроенная автопроверка Flowseal (check_updates.enabled)"
-                                                      IsChecked="{Binding IsFlowsealAutoUpdateEnabled}"
-                                                      Margin="0,0,0,10" FontSize="11"
-                                                      ToolTip="Создает или удаляет флаг utils\check_updates.enabled"/>
-
-                                            <Border BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0,1,0,0" Margin="0,2,0,8"/>
-
-                                            <TextBlock Text="Файл hosts Windows:" Style="{StaticResource LabelStyle}"/>
-                                            <!-- Buttons on next line -->
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                                <Button Command="{Binding CheckHostsCommand}" Content="&#xfb98;  Проверить hosts" Height="30" Padding="12,0" Margin="0,0,8,0"
-                                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
-                                                <Button Command="{Binding OpenHostsFileCommand}" Content="&#xf56d;  Открыть в Блокноте" Height="30" Padding="12,0"
-                                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
-                                            </StackPanel>
-                                            <TextBlock Text="{Binding HostsStatusText}" Foreground="{Binding HostsStatusColor}" FontSize="11" TextWrapping="Wrap"/>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-
-                                <!-- COLUMN 2: ACTIVE UDP FAKES & QUICK FIXES -->
-                                <StackPanel Grid.Column="2">
-                                    <!-- 3. ACTIVE UDP FAKES -->
-                                    <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
-                                        <StackPanel>
-                                            <Grid Margin="0,0,0,6">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="&#xf16d;  Подмена активных фейков UDP" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
-                                                <Button Grid.Column="1" Command="{Binding RefreshFakesCommand}" Content="&#xfb12;  Обновить" Height="26" Padding="8,0"
-                                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="10.5" ToolTip="Обновить список фейков"/>
-                                            </Grid>
-
-                                            <!-- Discord UDP -->
-                                            <TextBlock Text="Discord UDP (ACTIVE_DISCORD_UDP.bin):" Style="{StaticResource LabelStyle}"/>
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                <TextBlock Text="Текущий: " FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
-                                                <TextBlock Text="{Binding CurrentDiscordFakeName}" FontSize="11" Foreground="#2563EB"/>
-                                            </StackPanel>
-                                            <Grid Margin="0,0,0,10">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <ComboBox ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedDiscordFake}"
-                                                          Height="30" VerticalContentAlignment="Center"
-                                                          Background="{DynamicResource ThemeInputBackgroundBrush}"
-                                                          Foreground="{DynamicResource ThemeInputForegroundBrush}"
-                                                          BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="11"/>
-                                                <Button Grid.Column="1" Command="{Binding ApplyDiscordFakeCommand}" Content="Применить" Height="30" Margin="6,0,0,0"
-                                                        Padding="12,0"
-                                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
-                                            </Grid>
-
-                                            <!-- Game UDP -->
-                                            <TextBlock Text="GameFilter UDP (ACTIVE_GAME_UDP.bin):" Style="{StaticResource LabelStyle}"/>
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                <TextBlock Text="Текущий: " FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
-                                                <TextBlock Text="{Binding CurrentGameFakeName}" FontSize="11" Foreground="#059669"/>
-                                            </StackPanel>
+                                        <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                                             <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="6"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="6"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="6"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <ComboBox ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedGameFake}"
-                                                          Height="30" VerticalContentAlignment="Center"
-                                                          Background="{DynamicResource ThemeInputBackgroundBrush}"
-                                                          Foreground="{DynamicResource ThemeInputForegroundBrush}"
-                                                          BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="11"/>
-                                                <Button Grid.Column="1" Command="{Binding ApplyGameFakeCommand}" Content="Применить" Height="30" Margin="6,0,0,0"
-                                                        Padding="12,0"
-                                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
+                                                
+                                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Версия Zapret" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11"/>
+                                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedInstallation.Version, FallbackValue='—'}" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+
+                                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Режим запуска" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11"/>
+                                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RuntimeStatus.ExecutionModeDescription}" FontWeight="SemiBold" FontSize="11" Foreground="{Binding RuntimeStatus.ExecutionMode, Converter={StaticResource ExecutionModeToBrush}}"/>
+
+                                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Состояние службы" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11"/>
+                                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding RuntimeStatus.ServiceStateDescription}" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+
+                                                <TextBlock Grid.Row="6" Grid.Column="0" Text="Активная стратегия" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11"/>
+                                                <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedStrategy, FallbackValue='(не выбрана)'}" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
                                             </Grid>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <!-- 4. QUICK FIXES & TOOLS -->
-                                    <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
-                                        <StackPanel>
-                                            <TextBlock Text="&#xfbac;  Быстрое устранение проблем (Tools)" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,8"/>
-
-                                            <Button Command="{Binding EnableTcpTimestampsCommand}" 
-                                                    Content="&#xf26a;  Включить TCP Timestamps (netsh)" 
-                                                    Height="30" Margin="0,0,0,6"
-                                                    Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                    Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                    BorderBrush="{DynamicResource ThemeButtonBorderBrush}" 
-                                                    Cursor="Hand" FontSize="11" HorizontalContentAlignment="Left" Padding="10,0"
-                                                    ToolTip="Включает системные метки времени TCP, устраняя задержки и обрывы соединения"/>
-
-                                            <Button Command="{Binding ClearDiscordCacheCommand}" 
-                                                    Content="&#xf2f1;  Очистить кэш Discord (все версии)" 
-                                                    Height="30" Margin="0,0,0,6"
-                                                    Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                    Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                    BorderBrush="{DynamicResource ThemeButtonBorderBrush}" 
-                                                    Cursor="Hand" FontSize="11" HorizontalContentAlignment="Left" Padding="10,0"
-                                                    ToolTip="Закрывает Discord (Stable, PTB, Canary, Dev) и очищает каталоги Cache, Code Cache, GPUCache"/>
-
-                                            <Button Command="{Binding RemoveConflictingServicesCommand}" 
-                                                    Content="&#xfddf;  Удалить конфликтные службы (GoodbyeDPI, WinDivert)" 
-                                                    Height="30"
-                                                    Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                                    Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                                    BorderBrush="{DynamicResource ThemeButtonBorderBrush}" 
-                                                    Cursor="Hand" FontSize="11" HorizontalContentAlignment="Left" Padding="10,0"
-                                                    ToolTip="Принудительно останавливает и удаляет зависшие драйверы WinDivert, GoodbyeDPI, discordfix"/>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Grid>
-
-                            <!-- FULL-WIDTH DIAGNOSTICS SECTION -->
-                            <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
-                                        <TextBlock Text="&#xfb98;  Системная диагностика (12 проверок service.bat)" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
-                                        <ProgressBar Width="80" Height="4" IsIndeterminate="True" Margin="10,0,0,0" 
-                                                     Visibility="{Binding IsDiagnosticsRunning, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center"/>
+                                        </Border>
                                     </StackPanel>
-
-                                    <!-- Action button on next line below text -->
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                        <Button Command="{Binding RunDiagnosticsCommand}" 
-                                                Content="&#xfb98;  Запустить полную диагностику" 
-                                                Height="30" Padding="16,0" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" 
-                                                Cursor="Hand" FontSize="11"
-                                                ToolTip="Проверяет BFE, TCP Timestamps, прокси, Adguard, Killer, Intel, DoH, драйверы WinDivert"/>
-                                    </StackPanel>
-
-                                    <!-- Results ListBox -->
-                                    <ListBox ItemsSource="{Binding DiagnosticResults}" MaxHeight="140" Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                        <ListBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <Border BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0,0,0,1" Padding="6,5">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="22"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Border Background="{Binding SeverityBadgeBackground}" CornerRadius="3" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,1,0,0">
-                                                            <TextBlock Text="{Binding SeverityIcon}" Foreground="{Binding SeverityColor}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
-                                                            <StackPanel Orientation="Horizontal">
-                                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
-                                                                <TextBlock Text="{Binding Message, StringFormat=' — {0}'}" FontSize="11" Foreground="{Binding SeverityColor}"/>
-                                                            </StackPanel>
-                                                            <TextBlock Text="{Binding Recommendation, StringFormat='&#xf7ff;  Рекомендация: {0}'}" 
-                                                                       Visibility="{Binding HasRecommendation, Converter={StaticResource BoolToVis}}"
-                                                                       FontSize="10" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontStyle="Italic" Margin="0,2,0,0"/>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ListBox.ItemTemplate>
-                                    </ListBox>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- CARD 4: ОБНОВЛЕНИЯ И УСТАНОВКА -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <!-- Title -->
-                            <TextBlock Text="Официальные релизы и установка обновлений" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8"/>
-
-                            <!-- Buttons moved to next line below title -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button Command="{Binding CheckUpdatesCommand}" 
-                                        Content="&#xfb98;  Проверить обновления" Height="30" Padding="12,0" Margin="0,0,8,0"
-                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
-                                <Button Command="{Binding DownloadReleaseCommand}"
-                                        Content="&#xf585;  Скачать релизный архив" Height="30" Padding="12,0" Margin="0,0,8,0"
-                                        Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                        Foreground="{DynamicResource ThemeButtonForegroundBrush}"
-                                        BorderBrush="{DynamicResource ThemeButtonBorderBrush}" Cursor="Hand" FontSize="11"/>
-                                <Button Command="{Binding ApplyUpdateCommand}"
-                                        Content="&#xf26a;  Установить обновление" Height="30" Padding="14,0"
-                                        Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"/>
+                                </Border>
                             </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
 
-                            <!-- Release Info Block -->
-                            <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="8"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
+                    <!-- ========================================================= -->
+                    <!-- TAB 2: GAME FILTER (FLOWSEAL CONTROL)                     -->
+                    <!-- ========================================================= -->
+                    <TabItem Header="🎮 Game Filter" Style="{StaticResource SegmentedTabItemStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+                            <StackPanel>
+                                <!-- Game Filter Settings Card -->
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Игровой фильтр (game_filter.enabled)" Style="{StaticResource SectionTitleStyle}"/>
+                                        <TextBlock Text="{Binding GameFilterStatusDescription}" FontSize="11" Foreground="#0284C7" Margin="0,0,0,10"/>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="0">
-                                        <TextBlock Text="Доступный релиз:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding LatestRelease.TagName, StringFormat='{}v{0}', TargetNullValue='Проверяется...'}" FontSize="13" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                                        <TextBlock Text="Режим фильтрации трафика:" Style="{StaticResource LabelStyle}"/>
+                                        <ComboBox SelectedValue="{Binding GameFilterMode, Mode=TwoWay}" SelectedValuePath="Tag" Height="32" Margin="0,0,0,12" FontSize="11.5">
+                                            <ComboBoxItem Content="Отключен" Tag="off"/>
+                                            <ComboBoxItem Content="Включен (Только TCP)" Tag="tcp"/>
+                                            <ComboBoxItem Content="Включен (Только UDP)" Tag="udp"/>
+                                            <ComboBoxItem Content="Включен (TCP и UDP — для игр с Discord/VoIP)" Tag="all"/>
+                                        </ComboBox>
+
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="TCP Порты:" Style="{StaticResource LabelStyle}"/>
+                                                <TextBox Text="{Binding GameFilterTcpRange, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="UDP Порты:" Style="{StaticResource LabelStyle}"/>
+                                                <TextBox Text="{Binding GameFilterUdpRange, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Button Command="{Binding SaveGameFilterCommand}" Content="💾  Сохранить настройки игрового фильтра" Height="34" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" FontSize="11.5" FontWeight="SemiBold"/>
                                     </StackPanel>
+                                </Border>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="1">
-                                        <TextBlock Text="Дата публикации:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding LatestRelease.PublishedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}', TargetNullValue='—'}" Style="{StaticResource ValueStyle}"/>
+                                <!-- UDP Fakes Management Card -->
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Фейковые пакеты (UDP Fakes)" Style="{StaticResource SectionTitleStyle}"/>
+                                            <Button Grid.Column="1" Command="{Binding RefreshFakesCommand}" Content="🔄 Обновить" Height="26" Padding="8,0" FontSize="10.5"/>
+                                        </Grid>
+                                        <TextBlock Text="Управление активными бинарными пакетами обхода в папке Zapret" Style="{StaticResource LabelStyle}" Margin="0,0,0,10"/>
+
+                                        <!-- Discord UDP Fake -->
+                                        <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="Discord UDP (ACTIVE_DISCORD_UDP.bin):" Style="{StaticResource LabelStyle}"/>
+                                                <TextBlock Text="{Binding CurrentDiscordFakeName, StringFormat='Активный: {0}'}" FontSize="11" Foreground="#059669" Margin="0,0,0,8"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedDiscordFake}" DisplayMemberPath="DisplayName" Height="30" FontSize="11"/>
+                                                    <Button Grid.Column="1" Command="{Binding ApplyDiscordFakeCommand}" Content="Применить" Height="30" Padding="12,0" Margin="8,0,0,0" FontSize="11"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Game UDP Fake -->
+                                        <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                                            <StackPanel>
+                                                <TextBlock Text="Game UDP (ACTIVE_GAME_UDP.bin):" Style="{StaticResource LabelStyle}"/>
+                                                <TextBlock Text="{Binding CurrentGameFakeName, StringFormat='Активный: {0}'}" FontSize="11" Foreground="#059669" Margin="0,0,0,8"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableFakes}" SelectedItem="{Binding SelectedGameFake}" DisplayMemberPath="DisplayName" Height="30" FontSize="11"/>
+                                                    <Button Grid.Column="1" Command="{Binding ApplyGameFakeCommand}" Content="Применить" Height="30" Padding="12,0" Margin="8,0,0,0" FontSize="11"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
-
-                                    <StackPanel Grid.Row="0" Grid.Column="2">
-                                        <TextBlock Text="Размер архива (.zip):" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding LatestRelease.ZipAssetSize, StringFormat='{}{0:N0} байт', TargetNullValue='—'}" Style="{StaticResource ValueStyle}"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3">
-                                        <TextBlock Text="Файл архива:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding LatestRelease.ZipAssetName, TargetNullValue='—'}" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource ThemeCodeForegroundBrush}"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <!-- Download Progress Bar (if downloading) -->
-                            <StackPanel Margin="0,0,0,10" Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
-                                <Grid Margin="0,0,0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Загрузка релизного архива..." FontSize="12" Foreground="#2563EB"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding DownloadProgressText}" FontSize="12" Foreground="#2563EB"/>
-                                </Grid>
-                                <ProgressBar Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="100" Height="8" Foreground="#2563EB" Background="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0"/>
+                                </Border>
                             </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
 
-                            <!-- Update Progress Bar (if updating) -->
-                            <StackPanel Margin="0,0,0,10" Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVis}}">
-                                <Grid Margin="0,0,0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding UpdateProgressText}" FontSize="12" Foreground="#059669"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding UpdateProgress, StringFormat='{}{0:F0}%'}" FontSize="12" Foreground="#059669"/>
-                                </Grid>
-                                <ProgressBar Value="{Binding UpdateProgress, Mode=OneWay}" Maximum="100" Height="8" Foreground="#10B981" Background="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0"/>
-                            </StackPanel>
+                    <!-- ========================================================= -->
+                    <!-- TAB 3: ОБНОВЛЕНИЯ (UPDATES & IPSET)                       -->
+                    <!-- ========================================================= -->
+                    <TabItem Header="🔄 Обновления" Style="{StaticResource SegmentedTabItemStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+                            <StackPanel>
+                                <!-- Flowseal Releases & Updater Card -->
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Официальные релизы и обновление Zapret" Style="{StaticResource SectionTitleStyle}"/>
+                                        
+                                        <UniformGrid Rows="1" Columns="3" Margin="0,4,0,12">
+                                            <Button Command="{Binding CheckUpdatesCommand}" Content="🔍 Проверить" Height="32" Margin="0,0,4,0" FontSize="11"/>
+                                            <Button Command="{Binding DownloadReleaseCommand}" Content="📥 Скачать" Height="32" Margin="2,0,2,0" FontSize="11"/>
+                                            <Button Command="{Binding ApplyUpdateCommand}" Content="🚀 Установить" Height="32" Margin="4,0,0,0" FontSize="11" Background="#10B981" Foreground="#FFFFFF" BorderThickness="0"/>
+                                        </UniformGrid>
 
-                            <!-- Archive Verification Status -->
-                            <Border Background="{DynamicResource ThemeCodeBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,8"
-                                    Visibility="{Binding DownloadedArchiveResult, Converter={StaticResource BoolToVis}}">
-                                <StackPanel>
-                                    <TextBlock Text="Проверка загруженного архива (staging):" Style="{StaticResource LabelStyle}"/>
-                                    <TextBlock Text="{Binding DownloadedArchiveResult.Sha256, StringFormat='{}SHA-256: {0}'}" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource ThemeCodeForegroundBrush}"/>
-                                    <TextBlock Text="&#xf3c0;  Защита Zip Slip пройдена   &#xf3c0;  Структура (winws, service.bat, lists) подтверждена" 
-                                               FontSize="11" Foreground="#059669" Margin="0,4,0,0"/>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Changelog preview -->
-                            <TextBlock Text="Описание релиза (список изменений):" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Text="{Binding LatestRelease.Body, Mode=OneWay, TargetNullValue='Нет описания'}"
-                                     IsReadOnly="True" TextWrapping="Wrap" MaxHeight="80"
-                                     VerticalScrollBarVisibility="Auto"
-                                     Background="{DynamicResource ThemeCodeBackgroundBrush}"
-                                     BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}"
-                                     Foreground="{DynamicResource ThemeCodeForegroundBrush}"
-                                     FontSize="11" Padding="6"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- CARD 5: РЕЗЕРВНЫЕ КОПИИ И СНИМКИ -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <!-- Title -->
-                            <TextBlock Text="Снимки конфигурации и резервные копии" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8"/>
-
-                            <!-- Create snapshot button moved to next line below title -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button Command="{Binding CreateBackupCommand}" 
-                                        Content="&#xfa8c;  Создать снимок конфигурации" Height="30" Padding="14,0"
-                                        Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"
-                                        ToolTip="Создать полный снимок конфигурации и списков с расчетом SHA-256"/>
-                            </StackPanel>
-
-                            <!-- Snapshots selection -->
-                            <TextBlock Text="Сохранённые резервные копии вне папки Zapret (%ProgramData%\ZapretAU\Backups):" Style="{StaticResource LabelStyle}"/>
-                            <ComboBox ItemsSource="{Binding Backups}"
-                                      SelectedItem="{Binding SelectedBackup}"
-                                      Height="30" VerticalContentAlignment="Center"
-                                      Padding="8,0" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" FontSize="11"
-                                      Margin="0,0,0,8">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding BackupId, StringFormat='{}Снимок: {0}'}"/>
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-
-                            <!-- Restore button on next line below ComboBox (Calm Blue, NOT Red!) -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button Command="{Binding RestoreBackupCommand}"
-                                        Content="&#xfe43;  Восстановить из выбранного снимка" Height="30" Padding="14,0"
-                                        Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontSize="11"
-                                        ToolTip="Выполнить побайтовый откат к выбранному снимку"/>
-                            </StackPanel>
-
-                            <!-- Selected Backup Details -->
-                            <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10">
-                                <StackPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Text="Файлов в снимке:" Style="{StaticResource LabelStyle}"/>
-                                            <TextBlock Text="{Binding SelectedBackup.Files.Count, FallbackValue='0'}" Style="{StaticResource ValueStyle}"/>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="Контрольные суммы:" Style="{StaticResource LabelStyle}"/>
-                                            <TextBlock Text="{Binding SelectedBackup.IsVerified, StringFormat='{}Проверены: {0}', FallbackValue='—'}" Foreground="#059669" Style="{StaticResource ValueStyle}"/>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock Text="Режим службы в снимке:" Style="{StaticResource LabelStyle}"/>
-                                            <TextBlock Text="{Binding SelectedBackup.ServiceConfig.State, FallbackValue='—'}" Style="{StaticResource ValueStyle}"/>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <!-- Files list inside snapshot (MaxHeight 140) -->
-                                    <TextBlock Text="Содержимое снимка (манифест):" Style="{StaticResource LabelStyle}" Margin="0,8,0,4"/>
-                                    <ListBox ItemsSource="{Binding SelectedBackup.Files}" MaxHeight="140" Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}">
-                                        <ListBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal" Margin="0,1">
-                                                    <TextBlock Text="{Binding RelativePath}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Width="260"/>
-                                                    <TextBlock Text="{Binding Sha256, StringFormat='{}SHA: {0}'}" FontSize="10" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontFamily="Consolas" Width="240" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding IsProtectedStandard, StringFormat='{}Защищен: {0}'}" FontSize="10" Foreground="#0284C7" Margin="8,0,0,0"/>
+                                        <!-- Release Info Details -->
+                                        <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="6"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Row="0" Grid.Column="0">
+                                                    <TextBlock Text="Доступный релиз:" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding LatestRelease.TagName, StringFormat='{}v{0}', TargetNullValue='Проверяется...'}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
                                                 </StackPanel>
-                                            </DataTemplate>
-                                        </ListBox.ItemTemplate>
-                                    </ListBox>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </Border>
+                                                <StackPanel Grid.Row="0" Grid.Column="1">
+                                                    <TextBlock Text="Дата публикации:" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding LatestRelease.PublishedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}', TargetNullValue='—'}" Style="{StaticResource ValueStyle}"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Row="0" Grid.Column="2">
+                                                    <TextBlock Text="Размер архива:" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding LatestRelease.ZipAssetSize, StringFormat='{}{0:N0} байт', TargetNullValue='—'}" Style="{StaticResource ValueStyle}"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3">
+                                                    <TextBlock Text="Файл релиза:" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding LatestRelease.ZipAssetName, TargetNullValue='—'}" FontSize="10.5" FontFamily="Consolas" Foreground="{DynamicResource ThemeCodeForegroundBrush}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
 
-                    <!-- CARD 6: IPSET СОСТОЯНИЕ СЛОЕВ -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <!-- Title -->
-                            <TextBlock Text="IPSet: разделение официальной базы и пользовательского слоя" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8"/>
+                                        <!-- Progress Bars -->
+                                        <StackPanel Margin="0,0,0,8" Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
+                                            <Grid Margin="0,0,0,4">
+                                                <TextBlock Text="Загрузка релизного архива..." FontSize="11" Foreground="#3B82F6"/>
+                                                <TextBlock HorizontalAlignment="Right" Text="{Binding DownloadProgressText}" FontSize="11" Foreground="#3B82F6"/>
+                                            </Grid>
+                                            <ProgressBar Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="100" Height="6" Foreground="#3B82F6" BorderThickness="0"/>
+                                        </StackPanel>
 
-                            <!-- Migrate button on next line below title -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button Command="{Binding MigrateIpSetCommand}"
-                                        Content="&#xf26a;  Инициализировать служебное хранилище IPSet" Height="30" Padding="14,0"
-                                        Background="#3B82F6" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontSize="11" Cursor="Hand"
-                                        ToolTip="Инициализировать или мигрировать структуру IPSet"/>
+                                        <StackPanel Margin="0,0,0,8" Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVis}}">
+                                            <Grid Margin="0,0,0,4">
+                                                <TextBlock Text="{Binding UpdateProgressText}" FontSize="11" Foreground="#10B981"/>
+                                                <TextBlock HorizontalAlignment="Right" Text="{Binding UpdateProgress, StringFormat='{}{0:F0}%'}" FontSize="11" Foreground="#10B981"/>
+                                            </Grid>
+                                            <ProgressBar Value="{Binding UpdateProgress, Mode=OneWay}" Maximum="100" Height="6" Foreground="#10B981" BorderThickness="0"/>
+                                        </StackPanel>
+
+                                        <!-- Changelog preview -->
+                                        <TextBlock Text="Список изменений:" Style="{StaticResource LabelStyle}" Margin="0,0,0,4"/>
+                                        <TextBox Text="{Binding LatestRelease.Body, Mode=OneWay, TargetNullValue='Нет описания'}"
+                                                 IsReadOnly="True" TextWrapping="Wrap" MaxHeight="80"
+                                                 VerticalScrollBarVisibility="Auto"
+                                                 Background="{DynamicResource ThemeCodeBackgroundBrush}"
+                                                 BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}"
+                                                 Foreground="{DynamicResource ThemeCodeForegroundBrush}"
+                                                 FontSize="10.5" Padding="6"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- IPSet Synchronization & Storage Layers Card -->
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Синхронизация и фильтрация IPSet" Style="{StaticResource SectionTitleStyle}"/>
+
+                                        <TextBlock Text="Режим фильтрации IPSet:" Style="{StaticResource LabelStyle}"/>
+                                        <UniformGrid Rows="1" Columns="3" Margin="0,2,0,10">
+                                            <Button Command="{Binding SetIpSetLoadedCommand}" Content="Loaded" Height="28" Margin="0,0,4,0" FontSize="11" ToolTip="Фильтровать только загруженные списки"/>
+                                            <Button Command="{Binding SetIpSetNoneCommand}" Content="None" Height="28" Margin="2,0,2,0" FontSize="11" ToolTip="Отключить фильтрацию IPSet"/>
+                                            <Button Command="{Binding SetIpSetAnyCommand}" Content="Any" Height="28" Margin="4,0,0,0" FontSize="11" ToolTip="Любой трафик"/>
+                                        </UniformGrid>
+
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0" Command="{Binding SyncIpSetCommand}" Height="32" Background="#0D9488" Foreground="#FFFFFF" BorderThickness="0" FontSize="11" Content="🔄 Синхронизировать IPSet"/>
+                                            <Button Grid.Column="2" Command="{Binding MigrateIpSetCommand}" Height="32" FontSize="11" Content="📁 Хранилище слоёв"/>
+                                        </Grid>
+
+                                        <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                                            <UniformGrid Rows="2" Columns="3">
+                                                <StackPanel Margin="0,0,4,6">
+                                                    <TextBlock Text="Хранилище слоёв:" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding IpSetReport.IsInitialized, StringFormat='{}Готово: {0}'}" FontSize="11" Foreground="{Binding IpSetReport.IsInitialized, Converter={StaticResource ExecutionModeToBrush}}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="2,0,2,6">
+                                                    <TextBlock Text="Официальная база:" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding IpSetReport.UpstreamCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="4,0,0,6">
+                                                    <TextBlock Text="Пользовательские:" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding IpSetReport.UserAdditionsCount, StringFormat='{}+{0} записей'}" Style="{StaticResource ValueStyle}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="0,0,4,0">
+                                                    <TextBlock Text="Удаления (tombstones):" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding IpSetReport.UserRemovalsCount, StringFormat='{}-{0}'}" Style="{StaticResource ValueStyle}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="2,0,2,0">
+                                                    <TextBlock Text="Неизвестный origin:" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding IpSetReport.UnknownOriginCount, StringFormat='{}{0}'}" Foreground="#D97706" Style="{StaticResource ValueStyle}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="4,0,0,0">
+                                                    <TextBlock Text="Итоговый список:" Style="{StaticResource LabelStyle}"/>
+                                                    <TextBlock Text="{Binding IpSetReport.EffectiveCount, StringFormat='{}{0} записей'}" FontWeight="SemiBold" Style="{StaticResource ValueStyle}"/>
+                                                </StackPanel>
+                                            </UniformGrid>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
 
-                            <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="8"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <StackPanel Grid.Row="0" Grid.Column="0">
-                                        <TextBlock Text="Хранилище слоёв:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.IsInitialized, StringFormat='{}Готово: {0}'}" 
-                                                   Foreground="{Binding IpSetReport.IsInitialized, Converter={StaticResource ExecutionModeToBrush}}"/>
+                    <!-- ========================================================= -->
+                    <!-- TAB 4: НАСТРОЙКИ (SETTINGS, BACKUPS, DIAGNOSTICS & LOGS)   -->
+                    <!-- ========================================================= -->
+                    <TabItem Header="⚙️ Настройки" Style="{StaticResource SegmentedTabItemStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+                            <StackPanel>
+                                <!-- System Settings Card -->
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Системная интеграция и автоматизация" Style="{StaticResource SectionTitleStyle}"/>
+                                        
+                                        <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,6">
+                                            <StackPanel>
+                                                <CheckBox Content="Запускать Zapret-AU вместе с Windows" IsChecked="{Binding StartWithWindows}" Margin="0,0,0,8"/>
+                                                <CheckBox Content="Автоматически запускать сохранённую стратегию BAT" IsChecked="{Binding AutoResumeBat}" Margin="0,0,0,8"/>
+                                                <CheckBox Content="Запускать в свёрнутом виде в системный трей" IsChecked="{Binding StartMinimized}" Margin="0,0,0,8"/>
+                                                <CheckBox Content="Сворачивать в трей вместо закрытия (крестик)" IsChecked="{Binding CloseToTray}" Margin="0,0,0,8"/>
+                                                <CheckBox Content="Автоматически синхронизировать IPSet раз в сутки" IsChecked="{Binding IsAutoIpSetSync}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding LastIpSetSyncText, StringFormat='Последняя синхронизация: {0}'}" FontSize="10.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="20,0,0,10"/>
+                                                
+                                                <TextBlock Text="Политика обновлений Flowseal:" Style="{StaticResource LabelStyle}"/>
+                                                <ComboBox SelectedIndex="{Binding UpdatePolicyIndex}" Height="30" FontSize="11">
+                                                    <ComboBoxItem Content="Спрашивать перед установкой (рекомендуется)"/>
+                                                    <ComboBoxItem Content="Полностью автоматически в фоне"/>
+                                                    <ComboBoxItem Content="Только вручную"/>
+                                                </ComboBox>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
+                                </Border>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="1">
-                                        <TextBlock Text="Официальная база:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.UpstreamCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}"/>
+                                <!-- Backups & Snapshots Card -->
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Снимки конфигурации и резервные копии" Style="{StaticResource SectionTitleStyle}"/>
+                                        
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0" Command="{Binding CreateBackupCommand}" Height="30" Content="➕ Создать снимок" FontSize="11" Background="#10B981" Foreground="#FFFFFF" BorderThickness="0"/>
+                                            <Button Grid.Column="2" Command="{Binding RestoreBackupCommand}" Height="30" Content="⏪ Восстановить" FontSize="11" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0"/>
+                                        </Grid>
+
+                                        <TextBlock Text="Выбор снимка (%ProgramData%\ZapretAU\Backups):" Style="{StaticResource LabelStyle}"/>
+                                        <ComboBox ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" Height="30" FontSize="11" Margin="0,0,0,8">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding BackupId, StringFormat='{}Снимок: {0}'}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                            <StackPanel>
+                                                <Grid Margin="0,0,0,6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding SelectedBackup.Files.Count, StringFormat='{}Файлов: {0}', FallbackValue='Файлов: 0'}" FontSize="10.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding SelectedBackup.IsVerified, StringFormat='{}Проверены: {0}', FallbackValue='—'}" FontSize="10.5" Foreground="#059669"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding SelectedBackup.ServiceConfig.State, StringFormat='{}Служба: {0}', FallbackValue='—'}" FontSize="10.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
+                                                </Grid>
+                                                <ListBox ItemsSource="{Binding SelectedBackup.Files}" MaxHeight="90" FontSize="10.5">
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding RelativePath}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Width="190"/>
+                                                                <TextBlock Text="{Binding Sha256, StringFormat='{}SHA: {0}'}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontFamily="Consolas" Width="170" TextTrimming="CharacterEllipsis"/>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
+                                </Border>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="2">
-                                        <TextBlock Text="Пользовательские добавления:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.UserAdditionsCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}"/>
+                                <!-- Diagnostic Tools Card -->
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Диагностические утилиты" Style="{StaticResource SectionTitleStyle}"/>
+
+                                        <UniformGrid Rows="2" Columns="3" Margin="0,0,0,8">
+                                            <Button Command="{Binding RunDiagnosticsCommand}" Content="🩺 Диагностика" Height="30" Margin="0,0,4,6" FontSize="10.5"/>
+                                            <Button Command="{Binding CheckHostsCommand}" Content="📝 Hosts статус" Height="30" Margin="2,0,2,6" FontSize="10.5"/>
+                                            <Button Command="{Binding OpenHostsFileCommand}" Content="📂 Файл hosts" Height="30" Margin="4,0,0,6" FontSize="10.5"/>
+                                            <Button Command="{Binding ClearDiscordCacheCommand}" Content="🧹 Кэш Discord" Height="30" Margin="0,0,4,0" FontSize="10.5"/>
+                                            <Button Command="{Binding EnableTcpTimestampsCommand}" Content="⚡ TCP Timestamps" Height="30" Margin="2,0,2,0" FontSize="10.5"/>
+                                            <Button Command="{Binding RemoveConflictingServicesCommand}" Content="⚠️ Удалить службы" Height="30" Margin="4,0,0,0" FontSize="10.5"/>
+                                        </UniformGrid>
+
+                                        <TextBlock Text="{Binding HostsStatusText}" Foreground="{Binding HostsStatusColor}" FontSize="10.5" Margin="0,0,0,6"/>
+
+                                        <ListBox ItemsSource="{Binding DiagnosticResults}" MaxHeight="100" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0,0,0,1" Padding="4,3">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="20"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding SeverityIcon}" Foreground="{Binding SeverityColor}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                                            <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="10.5" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                                                                    <TextBlock Text="{Binding Message, StringFormat=' — {0}'}" FontSize="10.5" Foreground="{Binding SeverityColor}"/>
+                                                                </StackPanel>
+                                                                <TextBlock Text="{Binding Recommendation, StringFormat='💡 {0}'}" Visibility="{Binding HasRecommendation, Converter={StaticResource BoolToVis}}" FontSize="9.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontStyle="Italic"/>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
                                     </StackPanel>
+                                </Border>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="3">
-                                        <TextBlock Text="Пользовательские удаления:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.UserRemovalsCount, StringFormat='{}{0} (tombstones)'}" Style="{StaticResource ValueStyle}"/>
+                                <!-- Operation History Card -->
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Журнал операций" Style="{StaticResource SectionTitleStyle}"/>
+                                        <ListBox ItemsSource="{Binding OperationHistory}" MaxHeight="110">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,1">
+                                                        <TextBlock Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="10" Width="50"/>
+                                                        <Border Background="{DynamicResource ThemeCardBackgroundBrush}" CornerRadius="3" Padding="4,1" Margin="0,0,6,0">
+                                                            <TextBlock Text="{Binding Category}" FontSize="9.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Message}" FontSize="10.5" Foreground="{DynamicResource ThemeTextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
                                     </StackPanel>
-
-                                    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2">
-                                        <TextBlock Text="Неизвестное происхождение (сохранено при миграции):" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.UnknownOriginCount, StringFormat='{}{0} записей'}" Foreground="#D97706"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2">
-                                        <TextBlock Text="Фактический итоговый список:" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding IpSetReport.EffectiveCount, StringFormat='{}{0} записей'}" Style="{StaticResource ValueStyle}"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- CARD 7: АВТОМАТИЗАЦИЯ, IPSET И СИСТЕМНЫЙ ТРЕЙ -->
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <!-- Title -->
-                            <TextBlock Text="Автоматизация, синхронизация IPSet и системный трей" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8"/>
-
-                            <!-- Sync button on next line below title -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button Command="{Binding SyncIpSetCommand}"
-                                        Content="&#xf6f9;  Синхронизировать IPSet сейчас" Height="30" Padding="14,0"
-                                        Background="#0D9488" Foreground="#FFFFFF" BorderThickness="0" 
-                                        FontSize="11" Cursor="Hand"
-                                        ToolTip="Загрузить свежие списки из репозитория и объединить с пользовательскими файлами"/>
+                                </Border>
                             </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
 
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="14"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <!-- Left: Расписание и автообновление -->
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Расписание и автообновление:" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,8"/>
-
-                                    <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10">
-                                        <StackPanel>
-                                            <CheckBox Content="Автоматически синхронизировать IPSet раз в сутки" 
-                                                      IsChecked="{Binding IsAutoIpSetSync}" 
-                                                      Margin="0,0,0,8"/>
-                                            <TextBlock Text="{Binding LastIpSetSyncText, StringFormat='Последняя синхронизация: {0}'}" 
-                                                       FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,0,0,10"/>
-
-                                            <TextBlock Text="Обновления Flowseal Zapret:" Style="{StaticResource LabelStyle}"/>
-                                            <ComboBox SelectedIndex="{Binding UpdatePolicyIndex}" Margin="0,2,0,0" Height="30" FontSize="11" Background="{DynamicResource ThemeInputBackgroundBrush}" Foreground="{DynamicResource ThemeInputForegroundBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}">
-                                                <ComboBoxItem Content="Спрашивать перед установкой (рекомендуется)"/>
-                                                <ComboBoxItem Content="Полностью автоматически в фоне"/>
-                                                <ComboBoxItem Content="Только вручную"/>
-                                            </ComboBox>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-
-                                <!-- Right: Системные настройки Windows & Трей -->
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Системная интеграция и трей:" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,0,0,8"/>
-
-                                    <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10">
-                                        <StackPanel>
-                                            <CheckBox Content="Запускать Zapret-AU вместе с Windows" 
-                                                      IsChecked="{Binding StartWithWindows}" 
-                                                      Margin="0,0,0,8"/>
-                                            <CheckBox Content="Автоматически запускать сохранённую BAT-стратегию" 
-                                                      IsChecked="{Binding AutoResumeBat}" 
-                                                      Margin="0,0,0,8"/>
-                                            <CheckBox Content="Запускать в свёрнутом виде в системный трей" 
-                                                      IsChecked="{Binding StartMinimized}" 
-                                                      Margin="0,0,0,8"/>
-                                            <CheckBox Content="Сворачивать в трей вместо закрытия (крестик)" 
-                                                      IsChecked="{Binding CloseToTray}" 
-                                                      Margin="0,0,0,8"/>
-                                            <TextBlock Text="Приложение работает в трее Windows рядом с часами. Доступны быстрый запуск/остановка и синхронизация." 
-                                                       FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" TextWrapping="Wrap"/>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Grid>
-
-                            <!-- Operation Log (MaxHeight 140) -->
-                            <TextBlock Text="Журнал операций (последние действия):" Style="{StaticResource LabelStyle}" Margin="0,4,0,4"/>
-                            <ListBox ItemsSource="{Binding OperationHistory}" MaxHeight="140" Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" Margin="0,2">
-                                            <TextBlock Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11" Width="55"/>
-                                            <Border Background="{DynamicResource ThemeCardBackgroundBrush}" CornerRadius="3" Padding="4,1" Margin="0,0,8,0">
-                                                <TextBlock Text="{Binding Category}" FontSize="10" Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
-                                            </Border>
-                                            <TextBlock Text="{Binding Message}" FontSize="11" Foreground="{DynamicResource ThemeTextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </StackPanel>
-                    </Border>
-
-                </StackPanel>
-            </ScrollViewer>
-
-            <!-- FOOTER BAR -->
-            <Border Grid.Row="2" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
-                <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondaryBrush}" VerticalAlignment="Center"/>
-            </Border>
-        </Grid>
+                <!-- 2: Footer Status Bar -->
+                <Border Grid.Row="2" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="1" Text="{Binding SelectedInstallation.FolderPath, TargetNullValue=''}" FontSize="10" Foreground="{DynamicResource ThemeTextMutedBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </Grid>
+                </Border>
             </Grid>
         </Grid>
     </Border>

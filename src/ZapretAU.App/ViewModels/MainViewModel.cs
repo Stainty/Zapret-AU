@@ -207,18 +207,25 @@ public class MainViewModel : INotifyPropertyChanged
         _ => "#64748B"
     };
 
-    private double _windowWidth = 445;
+    private double _windowWidth = 580;
     public double WindowWidth
     {
         get => _windowWidth;
         set => SetField(ref _windowWidth, value);
     }
 
-    private double _windowHeight = 440;
+    private double _windowHeight = 720;
     public double WindowHeight
     {
         get => _windowHeight;
         set => SetField(ref _windowHeight, value);
+    }
+
+    private int _selectedTabIndex = 0;
+    public int SelectedTabIndex
+    {
+        get => _selectedTabIndex;
+        set => SetField(ref _selectedTabIndex, value);
     }
 
     private bool _isAdvancedMode;
@@ -229,16 +236,6 @@ public class MainViewModel : INotifyPropertyChanged
         {
             if (SetField(ref _isAdvancedMode, value))
             {
-                if (value)
-                {
-                    WindowWidth = 820;
-                    WindowHeight = 880;
-                }
-                else
-                {
-                    WindowWidth = 445;
-                    WindowHeight = 440;
-                }
                 OnPropertyChanged(nameof(ToggleModeButtonText));
             }
         }
@@ -556,6 +553,41 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand StopServiceCommand { get; }
     public ICommand UninstallServiceCommand { get; }
     public ICommand ReinstallServiceCommand { get; }
+    public ICommand ToggleZapretCommand { get; }
+
+    public bool IsZapretActive => RuntimeStatus.IsActive;
+
+    public string StatusTitleText
+    {
+        get
+        {
+            if (RuntimeStatus.ServiceState == ServiceState.Running) return "Служба Windows активна";
+            if (RuntimeStatus.ExecutionMode == ZapretExecutionMode.BatRunning) return $"Zapret запущен ({SelectedStrategy ?? "BAT"})";
+            return "Zapret остановлен";
+        }
+    }
+
+    public string StatusSubtitleText
+    {
+        get
+        {
+            if (RuntimeStatus.ServiceState == ServiceState.Running) return $"Служба zapret работает со стратегией: {RuntimeStatus.ServiceStrategyName ?? SelectedStrategy ?? "general.bat"}";
+            if (RuntimeStatus.ExecutionMode == ZapretExecutionMode.BatRunning) return $"Процесс winws.exe запущен через {SelectedStrategy ?? "general.bat"}";
+            return "Трафик не фильтруется. Выберите стратегию и нажмите «Запустить».";
+        }
+    }
+
+    public string StatusAccentColor
+    {
+        get
+        {
+            if (RuntimeStatus.IsActive) return "#10B981"; // Emerald green
+            return "#64748B"; // Slate
+        }
+    }
+
+    public string LaunchButtonText => RuntimeStatus.IsActive ? "⏹  Остановить Zapret" : (RuntimeStatus.ServiceState == ServiceState.Stopped ? "▶  Запустить службу" : "▶  Запустить BAT");
+    public string LaunchButtonBackground => RuntimeStatus.IsActive ? "#DC2626" : "#4F46E5";
 
     public MainViewModel()
     {
@@ -598,6 +630,7 @@ public class MainViewModel : INotifyPropertyChanged
         StopServiceCommand = new RelayCommand(StopService);
         UninstallServiceCommand = new RelayCommand(UninstallService);
         ReinstallServiceCommand = new RelayCommand(ReinstallService);
+        ToggleZapretCommand = new RelayCommand(ToggleZapret);
 
         // Flowseal Control commands
         SaveGameFilterCommand = new RelayCommand(SaveGameFilter);
@@ -911,6 +944,12 @@ public class MainViewModel : INotifyPropertyChanged
         StatusMessage = $"Статус обновлен в {DateTime.Now:HH:mm:ss}";
         UpdateTrayTooltip();
         OnPropertyChanged(nameof(SelectedInstallation));
+        OnPropertyChanged(nameof(IsZapretActive));
+        OnPropertyChanged(nameof(StatusTitleText));
+        OnPropertyChanged(nameof(StatusSubtitleText));
+        OnPropertyChanged(nameof(StatusAccentColor));
+        OnPropertyChanged(nameof(LaunchButtonText));
+        OnPropertyChanged(nameof(LaunchButtonBackground));
     }
 
     // --- STAGE 5: BAT LAUNCH & STOP ---
@@ -1591,6 +1630,7 @@ public class MainViewModel : INotifyPropertyChanged
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        Application.Current?.Dispatcher?.InvokeAsync(CommandManager.InvalidateRequerySuggested);
     }
 
     // =========================================================================
