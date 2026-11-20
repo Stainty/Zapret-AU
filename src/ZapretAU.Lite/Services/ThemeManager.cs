@@ -55,6 +55,11 @@ public static class ThemeManager
             SetBrush(res, "ThemeScrollBarThumbBrush", "#334155");
             SetBrush(res, "ThemeScrollBarThumbHoverBrush", "#475569");
 
+            // Button interactive states (prevents white-on-white text disappearance and disabled white flash)
+            SetBrush(res, "ThemeButtonHoverBorderBrush", "#64748B");
+            SetColorBrush(res, "ThemeButtonHoverOverlayBrush", Color.FromArgb(30, 255, 255, 255));   // 12% white tint
+            SetColorBrush(res, "ThemeButtonPressedOverlayBrush", Color.FromArgb(35, 0, 0, 0));        // 14% dark tint
+
             res[SystemColors.WindowBrushKey] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0B1120"));
             res[SystemColors.WindowTextBrushKey] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F8FAFC"));
         }
@@ -80,6 +85,11 @@ public static class ThemeManager
             SetBrush(res, "ThemeScrollBarTrackBrush", "#F1F5F9");
             SetBrush(res, "ThemeScrollBarThumbBrush", "#CBD5E1");
             SetBrush(res, "ThemeScrollBarThumbHoverBrush", "#94A3B8");
+
+            // Button interactive states
+            SetBrush(res, "ThemeButtonHoverBorderBrush", "#94A3B8");
+            SetColorBrush(res, "ThemeButtonHoverOverlayBrush", Color.FromArgb(12, 0, 0, 0));         // 5% dark tint
+            SetColorBrush(res, "ThemeButtonPressedOverlayBrush", Color.FromArgb(25, 0, 0, 0));        // 10% dark tint
 
             res[SystemColors.WindowBrushKey] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
             res[SystemColors.WindowTextBrushKey] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A"));
@@ -122,6 +132,13 @@ public static class ThemeManager
     private static void SetBrush(ResourceDictionary res, string key, string hexColor)
     {
         var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hexColor));
+        brush.Freeze();
+        res[key] = brush;
+    }
+
+    private static void SetColorBrush(ResourceDictionary res, string key, Color color)
+    {
+        var brush = new SolidColorBrush(color);
         brush.Freeze();
         res[key] = brush;
     }

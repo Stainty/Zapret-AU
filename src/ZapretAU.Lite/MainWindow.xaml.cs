@@ -17,6 +17,16 @@ public partial class MainWindow : Window
         _ = InitializeLiteAsync();
     }
 
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+    {
+        SystemCommands.MinimizeWindow(this);
+    }
+
+    private void CloseButton_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
     private async Task InitializeLiteAsync()
     {
         _trayManager = new LiteTrayManager();
