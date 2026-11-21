@@ -518,6 +518,7 @@ namespace ZapretAU.Bootstrapper
             {
                 _pulseTimer.Stop();
                 _progressBar.IsMarquee = false;
+                _isInstalling = false;
 
                 if (e.Result is int)
                 {
@@ -560,7 +561,6 @@ namespace ZapretAU.Bootstrapper
 
                 _btnAction.Text = "Повторить";
                 _btnAction.Enabled = true;
-                _isInstalling = false;
             };
 
             bg.RunWorkerAsync();
@@ -587,7 +587,7 @@ namespace ZapretAU.Bootstrapper
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (_isInstalling)
+            if (_isInstalling && e.CloseReason == CloseReason.UserClosing)
             {
                 var res = MessageBox.Show(
                     "Идет установка необходимых компонентов Windows.\nВы действительно хотите прервать процесс?",
