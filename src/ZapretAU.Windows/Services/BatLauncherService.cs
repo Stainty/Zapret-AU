@@ -20,7 +20,8 @@ public class BatLauncherService
                 FileName = batPath,
                 WorkingDirectory = installationPath,
                 UseShellExecute = true,
-                Verb = "runas" // General bat strategies require elevation to open WinDivert
+                Verb = "runas", // General bat strategies require elevation to open WinDivert
+                WindowStyle = ProcessWindowStyle.Hidden
             };
 
             Process.Start(psi);

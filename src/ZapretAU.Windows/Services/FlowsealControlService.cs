@@ -693,7 +693,8 @@ public class FlowsealControlService
             {
                 Verb = "runas",
                 UseShellExecute = true,
-                CreateNoWindow = true
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden
             };
             var proc = Process.Start(psi);
             proc?.WaitForExit();
@@ -771,7 +772,8 @@ public class FlowsealControlService
                 {
                     Verb = "runas",
                     UseShellExecute = true,
-                    CreateNoWindow = true
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden
                 };
                 var proc = Process.Start(psi);
                 proc?.WaitForExit();
