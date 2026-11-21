@@ -33,7 +33,6 @@ public class MainViewModel : INotifyPropertyChanged
 
     private TrayIconManager? _trayManager;
     private AppSettings _settings;
-    private System.Threading.Timer? _periodicTimer;
     private bool _isSyncingIpSet;
 
     private ZapretInstallation? _selectedInstallation;
@@ -752,38 +751,20 @@ public class MainViewModel : INotifyPropertyChanged
             }
         }
 
-        _ = CheckUpdatesAsync(false);
-
-        // Start periodic automation timer (runs every 30 minutes)
-        _periodicTimer = new System.Threading.Timer(OnBackgroundTimerTick, null, TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(30));
-    }
-
-    private async void OnBackgroundTimerTick(object? state)
-    {
-        if (_selectedInstallation == null) return;
-
-        try
+        // Check updates strictly once at application startup (with safe background execution)
+        _ = Task.Run(async () =>
         {
-            var now = DateTime.Now;
-
-            // 1. Periodic Update Check
-            if (!_settings.LastUpdateCheck.HasValue || (now - _settings.LastUpdateCheck.Value).TotalHours >= 6)
+            if (App.StartMinimized)
             {
-                await CheckUpdatesAsync(isBackground: true);
+                // Delay 15s if launched on Windows startup so network is fully initialized
+                await Task.Delay(TimeSpan.FromSeconds(15));
             }
-
-            // 2. Periodic IPSet Sync
-            if (_settings.IpSetSyncPolicy == IpSetSyncPolicy.Automatic)
+            else
             {
-                if (!_settings.LastIpSetSync.HasValue || (now - _settings.LastIpSetSync.Value).TotalHours >= _settings.IpSetSyncIntervalHours)
-                {
-                    await SyncIpSetAsync(isBackground: true);
-                }
+                await Task.Delay(TimeSpan.FromSeconds(3));
             }
-        }
-        catch
-        {
-        }
+            await CheckUpdatesAsync(isBackground: true);
+        });
     }
 
     public async Task SyncIpSetAsync()
@@ -1657,8 +1638,12 @@ public class MainViewModel : INotifyPropertyChanged
         // 2. Fakes
         RefreshFakes();
 
-        // 3. Flowseal update check
-        _isFlowsealAutoUpdateEnabled = _flowsealControlService.GetCheckUpdatesEnabled(path);
+        // 3. Flowseal update check: disable legacy bat-level check so cmd never pops up
+        if (_flowsealControlService.GetCheckUpdatesEnabled(path))
+        {
+            _flowsealControlService.SetCheckUpdatesEnabled(path, false);
+        }
+        _isFlowsealAutoUpdateEnabled = false;
         OnPropertyChanged(nameof(IsFlowsealAutoUpdateEnabled));
     }
 

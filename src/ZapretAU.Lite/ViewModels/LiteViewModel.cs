@@ -23,7 +23,6 @@ public class LiteViewModel : INotifyPropertyChanged
 
     private LiteTrayManager? _trayManager;
     private AppSettings _settings;
-    private System.Threading.Timer? _periodicTimer;
 
     private ZapretInstallation? _installation;
     private ZapretRuntimeStatus _runtimeStatus = new();
@@ -273,10 +272,7 @@ public class LiteViewModel : INotifyPropertyChanged
         // Scan and resolve installation
         await ResolveInstallationAsync();
 
-        // Periodic timer: every 30 minutes
-        _periodicTimer = new System.Threading.Timer(OnPeriodicTimerTick, null, TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(30));
-
-        // Initial background check if configured (with startup delay if minimized / autostart)
+        // Check updates strictly once at application startup (with safe background execution)
         if (IsAutoUpdateEnabled && HasValidInstallation)
         {
             _ = Task.Run(async () =>
@@ -285,6 +281,10 @@ public class LiteViewModel : INotifyPropertyChanged
                 {
                     // Delay network operations at Windows startup so network stack is fully initialized
                     await Task.Delay(TimeSpan.FromSeconds(15));
+                }
+                else
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(3));
                 }
                 await CheckAndApplyUpdatesAsync(isBackground: true);
             });
@@ -340,6 +340,16 @@ public class LiteViewModel : INotifyPropertyChanged
                 RefreshRuntimeStatus();
                 SetStatus("Всё работает", "Zapret поддерживается в актуальном состоянии", "#10B981", "Работает");
                 LastOperationResult = "Установка Flowseal Zapret успешно подключена";
+
+                // Disable legacy Flowseal cmd-based check_updates.enabled so cmd never pops up
+                if (Directory.Exists(resolved.FolderPath))
+                {
+                    var flagFile = Path.Combine(resolved.FolderPath, "utils", "check_updates.enabled");
+                    if (File.Exists(flagFile))
+                    {
+                        try { File.Delete(flagFile); } catch { }
+                    }
+                }
             }
             else
             {
@@ -534,35 +544,6 @@ public class LiteViewModel : INotifyPropertyChanged
                     "Неверная папка", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
-    }
-
-    private async void OnPeriodicTimerTick(object? state)
-    {
-        if (_installation == null || IsBusy) return;
-
-        try
-        {
-            var now = DateTime.Now;
-
-            // 1. Periodic Update check (every 6 hours)
-            if (IsAutoUpdateEnabled)
-            {
-                if (!_settings.LastUpdateCheck.HasValue || (now - _settings.LastUpdateCheck.Value).TotalHours >= 6)
-                {
-                    await CheckAndApplyUpdatesAsync(isBackground: true);
-                }
-            }
-
-            // 2. Periodic IPSet sync (every 24 hours)
-            if (_settings.IpSetSyncPolicy == IpSetSyncPolicy.Automatic)
-            {
-                if (!_settings.LastIpSetSync.HasValue || (now - _settings.LastIpSetSync.Value).TotalHours >= _settings.IpSetSyncIntervalHours)
-                {
-                    await SyncIpSetAsync(isBackground: true);
-                }
-            }
-        }
-        catch { }
     }
 
     private void SetStatus(string title, string subtitle, string colorHex, string badge)
