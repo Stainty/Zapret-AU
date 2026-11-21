@@ -258,25 +258,15 @@
             <!-- 0: Custom Title Bar (Theme-Aware Header matching dark and light mode instantly) -->
             <Grid Grid.Row="0" Background="{DynamicResource ThemeWindowBackgroundBrush}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: App Icon & Title -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
-                    <Image Source="Assets/icon.png" Width="16" Height="16" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <TextBlock Text="Zapret-AU" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
-                    <Border Background="#4338CA" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="LITE" FontSize="8.5" FontWeight="Bold" Foreground="#EEF2FF"/>
-                    </Border>
-                </StackPanel>
-
                 <!-- Center: Draggable area -->
-                <Grid Grid.Column="1" Background="Transparent"/>
+                <Grid Grid.Column="0" Background="Transparent"/>
 
                 <!-- Right: Window Caption Buttons (Minimize, Close) -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
                     <Button Click="MinimizeButton_Click" Style="{StaticResource CaptionButtonStyle}" Content="—" ToolTip="Свернуть"/>
                     <Button Click="CloseButton_Click" Style="{StaticResource CloseCaptionButtonStyle}" Content="✕" ToolTip="Закрыть"/>
                 </StackPanel>
@@ -285,7 +275,7 @@
             <!-- 1: Main Content Area -->
             <Grid Grid.Row="1" Margin="18,10,18,16">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" /> <!-- 0: Sub-Header with Theme button and Status -->
+                    <RowDefinition Height="Auto" /> <!-- 0: Sub-Header with Status and Theme button -->
                     <RowDefinition Height="Auto" /> <!-- 1: Hero Status Card -->
                     <RowDefinition Height="Auto" /> <!-- 2: Info Grid Card -->
                     <RowDefinition Height="Auto" /> <!-- 3: Controls Card -->
@@ -299,38 +289,30 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Image Source="Assets/icon.png" Width="24" Height="24" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality" />
-                        <TextBlock Text="Zapret-AU" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center" />
-                        <Border Background="#4338CA" CornerRadius="4" Padding="5,2" Margin="6,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="LITE" FontSize="9.5" FontWeight="Bold" Foreground="#EEF2FF" />
-                        </Border>
-                    </StackPanel>
+                    <Border Grid.Column="0"
+                            HorizontalAlignment="Left"
+                            Background="{DynamicResource ThemeInnerPanelBackgroundBrush}"
+                            BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="10,4">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{Binding StatusDotColor}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding StatusBadgeText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Command="{Binding ToggleThemeCommand}" 
-                                ToolTip="Переключить тему (тёмная / светлая)"
-                                Width="32" Height="32"
-                                Margin="0,0,8,0"
-                                Background="{DynamicResource ThemeButtonBackgroundBrush}"
-                                Foreground="{DynamicResource ThemeTextSecondaryBrush}"
-                                BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
-                                BorderThickness="1"
-                                Padding="0">
-                            <TextBlock Text="{Binding ThemeButtonText}" FontFamily="{StaticResource UIconsFont}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Button>
-
-                        <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}"
-                                BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="14"
-                                Padding="10,4">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{Binding StatusDotColor}" VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding StatusBadgeText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Command="{Binding ToggleThemeCommand}" 
+                            ToolTip="Переключить тему (тёмная / светлая)"
+                            Width="32" Height="32"
+                            Background="{DynamicResource ThemeButtonBackgroundBrush}"
+                            Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                            BorderBrush="{DynamicResource ThemeButtonBorderBrush}"
+                            BorderThickness="1"
+                            Padding="0">
+                        <TextBlock Text="{Binding ThemeButtonText}" FontFamily="{StaticResource UIconsFont}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
                 </Grid>
 
                 <!-- 1: Hero Status Card -->
