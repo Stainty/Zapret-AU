@@ -14,7 +14,7 @@
         Icon="Assets/app.ico"
         Background="{DynamicResource ThemeWindowBackgroundBrush}"
         Foreground="{DynamicResource ThemeTextPrimaryBrush}"
-        FontFamily="Segoe UI, sans-serif">
+        FontFamily="pack://application:,,,/ZapretAU.App;component/Assets/Fonts/#uicons-solid-rounded, Segoe UI, sans-serif">
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="32"
@@ -229,6 +229,7 @@
 
         <!-- Global Button Style -->
         <Style TargetType="Button">
+            <Setter Property="FontFamily" Value="{StaticResource UIconsFont}"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Background" Value="{DynamicResource ThemeButtonBackgroundBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
@@ -532,6 +533,7 @@
 
         <!-- Segmented TabItem Style -->
         <Style x:Key="SegmentedTabItemStyle" TargetType="TabItem">
+            <Setter Property="FontFamily" Value="{StaticResource UIconsFont}"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}"/>
@@ -663,7 +665,7 @@
                     <!-- ========================================================= -->
                     <!-- TAB 1: УПРАВЛЕНИЕ (DASHBOARD & POWER LAUNCH)               -->
                     <!-- ========================================================= -->
-                    <TabItem Header="⚡ Управление" Style="{StaticResource SegmentedTabItemStyle}">
+                    <TabItem Header="&#xf16d;  Управление" Style="{StaticResource SegmentedTabItemStyle}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
                             <StackPanel>
                                 <!-- Hero Status Card -->
@@ -702,19 +704,19 @@
                                                 <ColumnDefinition Width="8"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" Command="{Binding LaunchBatCommand}" Height="32" FontSize="11.5" Content="▶  Запустить BAT"/>
-                                            <Button Grid.Column="2" Command="{Binding StopBatCommand}" Height="32" FontSize="11.5" Content="⏹  Остановить BAT"/>
+                                            <Button Grid.Column="0" Command="{Binding LaunchBatCommand}" Height="32" FontSize="11.5" Content="&#xfa7f;  Запустить BAT"/>
+                                            <Button Grid.Column="2" Command="{Binding StopBatCommand}" Height="32" FontSize="11.5" Content="&#xfcd2;  Остановить BAT"/>
                                         </Grid>
 
                                         <!-- Windows Service Actions -->
                                         <TextBlock Text="Управление службой Windows:" Style="{StaticResource LabelStyle}"/>
                                         <UniformGrid Rows="2" Columns="2" Margin="0,0,0,6">
-                                            <Button Command="{Binding InstallServiceCommand}" Height="30" Margin="0,0,4,6" FontSize="11" Content="➕ Установить службу"/>
-                                            <Button Command="{Binding StartServiceCommand}" Height="30" Margin="4,0,0,6" FontSize="11" Content="▶ Запустить службу"/>
-                                            <Button Command="{Binding StopServiceCommand}" Height="30" Margin="0,0,4,0" FontSize="11" Content="⏹ Остановить службу"/>
-                                            <Button Command="{Binding UninstallServiceCommand}" Height="30" Margin="4,0,0,0" FontSize="11" Content="🗑 Удалить службу"/>
+                                            <Button Command="{Binding InstallServiceCommand}" Height="30" Margin="0,0,4,6" FontSize="11" Content="&#xfbac;  Установить службу"/>
+                                            <Button Command="{Binding StartServiceCommand}" Height="30" Margin="4,0,0,6" FontSize="11" Content="&#xfa7f;  Запустить службу"/>
+                                            <Button Command="{Binding StopServiceCommand}" Height="30" Margin="0,0,4,0" FontSize="11" Content="&#xfcd2;  Остановить службу"/>
+                                            <Button Command="{Binding UninstallServiceCommand}" Height="30" Margin="4,0,0,0" FontSize="11" Content="&#xfddf;  Удалить службу"/>
                                         </UniformGrid>
-                                        <Button Command="{Binding ReinstallServiceCommand}" Height="28" FontSize="11" Content="🔄 Переустановить службу с текущей стратегией"/>
+                                        <Button Command="{Binding ReinstallServiceCommand}" Height="28" FontSize="11" Content="&#xfb12;  Переустановить службу с текущей стратегией"/>
                                     </StackPanel>
                                 </Border>
 
@@ -731,8 +733,8 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <ComboBox Grid.Column="0" ItemsSource="{Binding FoundInstallations}" SelectedItem="{Binding SelectedInstallation}" DisplayMemberPath="FolderPath" Height="30" FontSize="11"/>
-                                            <Button Grid.Column="1" Command="{Binding BrowseFolderCommand}" Content="Обзор..." Height="30" Padding="10,0" Margin="6,0,0,0" FontSize="11"/>
-                                            <Button Grid.Column="2" Command="{Binding RefreshStatusCommand}" Content="🔄" ToolTip="Обновить статус" Height="30" Width="32" Margin="6,0,0,0" FontSize="11.5"/>
+                                            <Button Grid.Column="1" Command="{Binding BrowseFolderCommand}" Content="&#xf6ac;  Обзор..." Height="30" Padding="10,0" Margin="6,0,0,0" FontSize="11"/>
+                                            <Button Grid.Column="2" Command="{Binding RefreshStatusCommand}" Content="&#xfb12;" ToolTip="Обновить статус" Height="30" Width="32" Margin="6,0,0,0" FontSize="12"/>
                                         </Grid>
 
                                         <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10">
@@ -773,7 +775,7 @@
                     <!-- ========================================================= -->
                     <!-- TAB 2: GAME FILTER (FLOWSEAL CONTROL)                     -->
                     <!-- ========================================================= -->
-                    <TabItem Header="🎮 Game Filter" Style="{StaticResource SegmentedTabItemStyle}">
+                    <TabItem Header="&#xf6d2;  Game Filter" Style="{StaticResource SegmentedTabItemStyle}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
                             <StackPanel>
                                 <!-- Game Filter Settings Card -->
@@ -806,7 +808,7 @@
                                             </StackPanel>
                                         </Grid>
 
-                                        <Button Command="{Binding SaveGameFilterCommand}" Content="💾  Сохранить настройки игрового фильтра" Height="34" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" FontSize="11.5" FontWeight="SemiBold"/>
+                                        <Button Command="{Binding SaveGameFilterCommand}" Content="&#xf55e;  Сохранить настройки игрового фильтра" Height="34" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" FontSize="11.5" FontWeight="SemiBold"/>
                                     </StackPanel>
                                 </Border>
 
@@ -819,7 +821,7 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="Фейковые пакеты (UDP Fakes)" Style="{StaticResource SectionTitleStyle}"/>
-                                            <Button Grid.Column="1" Command="{Binding RefreshFakesCommand}" Content="🔄 Обновить" Height="26" Padding="8,0" FontSize="10.5"/>
+                                            <Button Grid.Column="1" Command="{Binding RefreshFakesCommand}" Content="&#xfb12;  Обновить" Height="26" Padding="8,0" FontSize="10.5"/>
                                         </Grid>
                                         <TextBlock Text="Управление активными бинарными пакетами обхода в папке Zapret" Style="{StaticResource LabelStyle}" Margin="0,0,0,10"/>
 
@@ -840,7 +842,7 @@
                                                             </DataTemplate>
                                                         </ComboBox.ItemTemplate>
                                                     </ComboBox>
-                                                    <Button Grid.Column="1" Command="{Binding ApplyDiscordFakeCommand}" Content="Применить" Height="30" Padding="12,0" Margin="8,0,0,0" FontSize="11"/>
+                                                    <Button Grid.Column="1" Command="{Binding ApplyDiscordFakeCommand}" Content="&#xf26a;  Применить" Height="30" Padding="12,0" Margin="8,0,0,0" FontSize="11"/>
                                                 </Grid>
                                             </StackPanel>
                                         </Border>
@@ -862,7 +864,7 @@
                                                             </DataTemplate>
                                                         </ComboBox.ItemTemplate>
                                                     </ComboBox>
-                                                    <Button Grid.Column="1" Command="{Binding ApplyGameFakeCommand}" Content="Применить" Height="30" Padding="12,0" Margin="8,0,0,0" FontSize="11"/>
+                                                    <Button Grid.Column="1" Command="{Binding ApplyGameFakeCommand}" Content="&#xf26a;  Применить" Height="30" Padding="12,0" Margin="8,0,0,0" FontSize="11"/>
                                                 </Grid>
                                             </StackPanel>
                                         </Border>
@@ -875,7 +877,7 @@
                     <!-- ========================================================= -->
                     <!-- TAB 3: ОБНОВЛЕНИЯ (UPDATES & IPSET)                       -->
                     <!-- ========================================================= -->
-                    <TabItem Header="🔄 Обновления" Style="{StaticResource SegmentedTabItemStyle}">
+                    <TabItem Header="&#xfb12;  Обновления" Style="{StaticResource SegmentedTabItemStyle}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
                             <StackPanel>
                                 <!-- Flowseal Releases & Updater Card -->
@@ -884,9 +886,9 @@
                                         <TextBlock Text="Официальные релизы и обновление Zapret" Style="{StaticResource SectionTitleStyle}"/>
                                         
                                         <UniformGrid Rows="1" Columns="3" Margin="0,4,0,12">
-                                            <Button Command="{Binding CheckUpdatesCommand}" Content="🔍 Проверить" Height="32" Margin="0,0,4,0" FontSize="11"/>
-                                            <Button Command="{Binding DownloadReleaseCommand}" Content="📥 Скачать" Height="32" Margin="2,0,2,0" FontSize="11"/>
-                                            <Button Command="{Binding ApplyUpdateCommand}" Content="🚀 Установить" Height="32" Margin="4,0,0,0" FontSize="11" Background="#10B981" Foreground="#FFFFFF" BorderThickness="0"/>
+                                            <Button Command="{Binding CheckUpdatesCommand}" Content="&#xfb98;  Проверить" Height="32" Margin="0,0,4,0" FontSize="11"/>
+                                            <Button Command="{Binding DownloadReleaseCommand}" Content="&#xf585;  Скачать" Height="32" Margin="2,0,2,0" FontSize="11"/>
+                                            <Button Command="{Binding ApplyUpdateCommand}" Content="&#xf26a;  Установить" Height="32" Margin="4,0,0,0" FontSize="11" Background="#10B981" Foreground="#FFFFFF" BorderThickness="0"/>
                                         </UniformGrid>
 
                                         <!-- Release Info Details -->
@@ -957,9 +959,9 @@
 
                                         <TextBlock Text="Режим фильтрации IPSet:" Style="{StaticResource LabelStyle}"/>
                                         <UniformGrid Rows="1" Columns="3" Margin="0,2,0,10">
-                                            <Button Command="{Binding SetIpSetLoadedCommand}" Content="Loaded" Height="28" Margin="0,0,4,0" FontSize="11" ToolTip="Фильтровать только загруженные списки"/>
-                                            <Button Command="{Binding SetIpSetNoneCommand}" Content="None" Height="28" Margin="2,0,2,0" FontSize="11" ToolTip="Отключить фильтрацию IPSet"/>
-                                            <Button Command="{Binding SetIpSetAnyCommand}" Content="Any" Height="28" Margin="4,0,0,0" FontSize="11" ToolTip="Любой трафик"/>
+                                            <Button Command="{Binding SetIpSetLoadedCommand}" Content="&#xf6f9;  Loaded" Height="28" Margin="0,0,4,0" FontSize="11" ToolTip="Фильтровать только загруженные списки"/>
+                                            <Button Command="{Binding SetIpSetNoneCommand}" Content="&#xf203;  None" Height="28" Margin="2,0,2,0" FontSize="11" ToolTip="Отключить фильтрацию IPSet"/>
+                                            <Button Command="{Binding SetIpSetAnyCommand}" Content="&#xf26a;  Any" Height="28" Margin="4,0,0,0" FontSize="11" ToolTip="Любой трафик"/>
                                         </UniformGrid>
 
                                         <Grid Margin="0,0,0,10">
@@ -968,8 +970,8 @@
                                                 <ColumnDefinition Width="8"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" Command="{Binding SyncIpSetCommand}" Height="32" Background="#0D9488" Foreground="#FFFFFF" BorderThickness="0" FontSize="11" Content="🔄 Синхронизировать IPSet"/>
-                                            <Button Grid.Column="2" Command="{Binding MigrateIpSetCommand}" Height="32" FontSize="11" Content="📁 Хранилище слоёв"/>
+                                            <Button Grid.Column="0" Command="{Binding SyncIpSetCommand}" Height="32" Background="#0D9488" Foreground="#FFFFFF" BorderThickness="0" FontSize="11" Content="&#xf6f9;  Синхронизировать IPSet"/>
+                                            <Button Grid.Column="2" Command="{Binding MigrateIpSetCommand}" Height="32" FontSize="11" Content="&#xf26a;  Хранилище слоёв"/>
                                         </Grid>
 
                                         <Border Background="{DynamicResource ThemeInnerPanelBackgroundBrush}" BorderBrush="{DynamicResource ThemeInnerPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10">
@@ -1009,7 +1011,7 @@
                     <!-- ========================================================= -->
                     <!-- TAB 4: НАСТРОЙКИ (SETTINGS, BACKUPS, DIAGNOSTICS & LOGS)   -->
                     <!-- ========================================================= -->
-                    <TabItem Header="⚙️ Настройки" Style="{StaticResource SegmentedTabItemStyle}">
+                    <TabItem Header="&#xfbac;  Настройки" Style="{StaticResource SegmentedTabItemStyle}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
                             <StackPanel>
                                 <!-- System Settings Card -->
@@ -1048,8 +1050,8 @@
                                                 <ColumnDefinition Width="8"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" Command="{Binding CreateBackupCommand}" Height="30" Content="➕ Создать снимок" FontSize="11" Background="#10B981" Foreground="#FFFFFF" BorderThickness="0"/>
-                                            <Button Grid.Column="2" Command="{Binding RestoreBackupCommand}" Height="30" Content="⏪ Восстановить" FontSize="11" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0"/>
+                                            <Button Grid.Column="0" Command="{Binding CreateBackupCommand}" Height="30" Content="&#xfa8c;  Создать снимок" FontSize="11" Background="#10B981" Foreground="#FFFFFF" BorderThickness="0"/>
+                                            <Button Grid.Column="2" Command="{Binding RestoreBackupCommand}" Height="30" Content="&#xfe43;  Восстановить" FontSize="11" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0"/>
                                         </Grid>
 
                                         <TextBlock Text="Выбор снимка (%ProgramData%\ZapretAU\Backups):" Style="{StaticResource LabelStyle}"/>
@@ -1094,12 +1096,12 @@
                                         <TextBlock Text="Диагностические утилиты" Style="{StaticResource SectionTitleStyle}"/>
 
                                         <UniformGrid Rows="2" Columns="3" Margin="0,0,0,8">
-                                            <Button Command="{Binding RunDiagnosticsCommand}" Content="🩺 Диагностика" Height="30" Margin="0,0,4,6" FontSize="10.5"/>
-                                            <Button Command="{Binding CheckHostsCommand}" Content="📝 Hosts статус" Height="30" Margin="2,0,2,6" FontSize="10.5"/>
-                                            <Button Command="{Binding OpenHostsFileCommand}" Content="📂 Файл hosts" Height="30" Margin="4,0,0,6" FontSize="10.5"/>
-                                            <Button Command="{Binding ClearDiscordCacheCommand}" Content="🧹 Кэш Discord" Height="30" Margin="0,0,4,0" FontSize="10.5"/>
-                                            <Button Command="{Binding EnableTcpTimestampsCommand}" Content="⚡ TCP Timestamps" Height="30" Margin="2,0,2,0" FontSize="10.5"/>
-                                            <Button Command="{Binding RemoveConflictingServicesCommand}" Content="⚠️ Удалить службы" Height="30" Margin="4,0,0,0" FontSize="10.5"/>
+                                            <Button Command="{Binding RunDiagnosticsCommand}" Content="&#xfb98;  Диагностика" Height="30" Margin="0,0,4,6" FontSize="10.5"/>
+                                            <Button Command="{Binding CheckHostsCommand}" Content="&#xf56d;  Hosts статус" Height="30" Margin="2,0,2,6" FontSize="10.5"/>
+                                            <Button Command="{Binding OpenHostsFileCommand}" Content="&#xf6ac;  Файл hosts" Height="30" Margin="4,0,0,6" FontSize="10.5"/>
+                                            <Button Command="{Binding ClearDiscordCacheCommand}" Content="&#xf2f1;  Кэш Discord" Height="30" Margin="0,0,4,0" FontSize="10.5"/>
+                                            <Button Command="{Binding EnableTcpTimestampsCommand}" Content="&#xf16d;  TCP Timestamps" Height="30" Margin="2,0,2,0" FontSize="10.5"/>
+                                            <Button Command="{Binding RemoveConflictingServicesCommand}" Content="&#xfddf;  Удалить службы" Height="30" Margin="4,0,0,0" FontSize="10.5"/>
                                         </UniformGrid>
 
                                         <TextBlock Text="{Binding HostsStatusText}" Foreground="{Binding HostsStatusColor}" FontSize="10.5" Margin="0,0,0,6"/>
@@ -1119,7 +1121,7 @@
                                                                     <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="10.5" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
                                                                     <TextBlock Text="{Binding Message, StringFormat=' — {0}'}" FontSize="10.5" Foreground="{Binding SeverityColor}"/>
                                                                 </StackPanel>
-                                                                <TextBlock Text="{Binding Recommendation, StringFormat='💡 {0}'}" Visibility="{Binding HasRecommendation, Converter={StaticResource BoolToVis}}" FontSize="9.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontStyle="Italic"/>
+                                                                <TextBlock Text="{Binding Recommendation, StringFormat='&#xf7ff;  Рекомендация: {0}'}" Visibility="{Binding HasRecommendation, Converter={StaticResource BoolToVis}}" FontSize="9.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontStyle="Italic"/>
                                                             </StackPanel>
                                                         </Grid>
                                                     </Border>

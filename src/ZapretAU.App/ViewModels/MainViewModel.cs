@@ -586,7 +586,7 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public string LaunchButtonText => RuntimeStatus.IsActive ? "⏹  Остановить Zapret" : (RuntimeStatus.ServiceState == ServiceState.Stopped ? "▶  Запустить службу" : "▶  Запустить BAT");
+    public string LaunchButtonText => RuntimeStatus.IsActive ? "\ufcd2  Остановить Zapret" : (RuntimeStatus.ServiceState == ServiceState.Stopped ? "\ufa7f  Запустить службу" : "\ufa7f  Запустить BAT");
     public string LaunchButtonBackground => RuntimeStatus.IsActive ? "#DC2626" : "#4F46E5";
 
     public MainViewModel()
