@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.IO.Compression;
 using System.Net;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -131,28 +132,108 @@ namespace ZapretAU.Bootstrapper
             return false;
         }
 
-        public static string FindTargetExecutable()
+        public static string FindOrExtractTargetExecutable()
         {
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
 
-            // Search app\ZapretAU.App.exe
-            string p1 = Path.Combine(baseDir, "app", ExeName);
-            if (File.Exists(p1)) return p1;
+            // 1. Check if external exe is alongside bootstrapper or in app\ folder
+            string localApp = Path.Combine(baseDir, ExeName);
+            if (File.Exists(localApp)) return localApp;
 
-            // Search bin\ZapretAU.App.exe
-            string p2 = Path.Combine(baseDir, "bin", ExeName);
-            if (File.Exists(p2)) return p2;
+            string localInSubDir = Path.Combine(baseDir, "app", ExeName);
+            if (File.Exists(localInSubDir)) return localInSubDir;
 
-            // Search same folder ZapretAU.App.exe
-            string p3 = Path.Combine(baseDir, ExeName);
-            if (File.Exists(p3)) return p3;
+            string localInBin = Path.Combine(baseDir, "bin", ExeName);
+            if (File.Exists(localInBin)) return localInBin;
 
-            return null;
+            // 2. Extract embedded resource payload if present
+            var assembly = System.Reflection.Assembly.GetExecutingAssembly();
+            using (var stream = assembly.GetManifestResourceStream("AppPayload"))
+            {
+                if (stream == null)
+                {
+                    return null;
+                }
+
+                string targetDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "ZapretAU",
+                    "bin");
+
+                if (!Directory.Exists(targetDir))
+                {
+                    Directory.CreateDirectory(targetDir);
+                }
+
+                string targetExe = Path.Combine(targetDir, ExeName);
+
+                byte[] payloadBytes;
+                using (var ms = new MemoryStream())
+                {
+                    byte[] header = new byte[2];
+                    int readH = stream.Read(header, 0, 2);
+                    stream.Position = 0;
+
+                    // If GZip compressed
+                    if (readH == 2 && header[0] == 0x1F && header[1] == 0x8B)
+                    {
+                        using (var gz = new GZipStream(stream, CompressionMode.Decompress))
+                        {
+                            byte[] buffer = new byte[65536];
+                            int read;
+                            while ((read = gz.Read(buffer, 0, buffer.Length)) > 0)
+                            {
+                                ms.Write(buffer, 0, read);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        byte[] buffer = new byte[65536];
+                        int read;
+                        while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+                        {
+                            ms.Write(buffer, 0, read);
+                        }
+                    }
+                    payloadBytes = ms.ToArray();
+                }
+
+                bool needWrite = true;
+                if (File.Exists(targetExe))
+                {
+                    try
+                    {
+                        var fi = new FileInfo(targetExe);
+                        if (fi.Length == payloadBytes.Length)
+                        {
+                            needWrite = false;
+                        }
+                    }
+                    catch { }
+                }
+
+                if (needWrite)
+                {
+                    try
+                    {
+                        File.WriteAllBytes(targetExe, payloadBytes);
+                    }
+                    catch (IOException)
+                    {
+                        string altTarget = Path.Combine(targetDir, Path.GetFileNameWithoutExtension(ExeName) + "_" + Process.GetCurrentProcess().Id + ".exe");
+                        File.WriteAllBytes(altTarget, payloadBytes);
+                        return altTarget;
+                    }
+                }
+
+                return targetExe;
+            }
         }
 
         public static int LaunchApplication(string[] args)
         {
-            string targetPath = FindTargetExecutable();
+            string targetPath = FindOrExtractTargetExecutable();
             if (string.IsNullOrEmpty(targetPath))
             {
                 MessageBox.Show(
@@ -169,7 +250,7 @@ namespace ZapretAU.Bootstrapper
                 var psi = new ProcessStartInfo
                 {
                     FileName = targetPath,
-                    WorkingDirectory = Path.GetDirectoryName(targetPath),
+                    WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory,
                     UseShellExecute = false
                 };
 
