@@ -199,6 +199,12 @@ namespace ZapretAU.Bootstrapper
                     payloadBytes = ms.ToArray();
                 }
 
+                byte[] payloadHash;
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                {
+                    payloadHash = sha.ComputeHash(payloadBytes);
+                }
+
                 bool needWrite = true;
                 if (File.Exists(targetExe))
                 {
@@ -207,7 +213,24 @@ namespace ZapretAU.Bootstrapper
                         var fi = new FileInfo(targetExe);
                         if (fi.Length == payloadBytes.Length)
                         {
-                            needWrite = false;
+                            using (var sha = System.Security.Cryptography.SHA256.Create())
+                            using (var fs = File.OpenRead(targetExe))
+                            {
+                                byte[] existingHash = sha.ComputeHash(fs);
+                                bool match = true;
+                                for (int i = 0; i < existingHash.Length; i++)
+                                {
+                                    if (existingHash[i] != payloadHash[i])
+                                    {
+                                        match = false;
+                                        break;
+                                    }
+                                }
+                                if (match)
+                                {
+                                    needWrite = false;
+                                }
+                            }
                         }
                     }
                     catch { }
@@ -217,6 +240,10 @@ namespace ZapretAU.Bootstrapper
                 {
                     try
                     {
+                        if (File.Exists(targetExe))
+                        {
+                            try { File.Delete(targetExe); } catch { }
+                        }
                         File.WriteAllBytes(targetExe, payloadBytes);
                     }
                     catch (IOException)
