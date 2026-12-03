@@ -23,7 +23,15 @@ public class WindowsRuntimeStateController : IRuntimeStateController
 
     public bool StopProcesses(string installationPath, int timeoutSeconds = 5)
     {
-        return _processDetector.StopProcessesForInstallation(installationPath, timeoutSeconds);
+        var stopped = _processDetector.StopProcessesForInstallation(installationPath, timeoutSeconds);
+
+        // If no winws/winws2 processes remain anywhere, unload WinDivert kernel driver so WinDivert64.sys is unlocked
+        if (_processDetector.FindWinwsProcesses().Count == 0)
+        {
+            _serviceManager.UnloadWinDivertDrivers();
+        }
+
+        return stopped;
     }
 
     public bool StartBat(string installationPath, string batFileName)

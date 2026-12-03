@@ -162,6 +162,33 @@ public class WindowsServiceManager
         }
     }
 
+    public void UnloadWinDivertDrivers()
+    {
+        foreach (var driverName in new[] { "WinDivert", "WinDivert14" })
+        {
+            try
+            {
+                using var sc = new ServiceController(driverName);
+                if (sc.Status == ServiceControllerStatus.Running || sc.Status == ServiceControllerStatus.StartPending)
+                {
+                    try
+                    {
+                        sc.Stop();
+                        sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(5));
+                    }
+                    catch
+                    {
+                        RunElevatedProcess("net.exe", $"stop {driverName}");
+                    }
+                }
+            }
+            catch
+            {
+                // Driver service does not exist
+            }
+        }
+    }
+
     private static int RunElevatedProcess(string fileName, string arguments)
     {
         try

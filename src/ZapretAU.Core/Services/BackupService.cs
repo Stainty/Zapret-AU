@@ -240,7 +240,31 @@ public class BackupService
                 var targetDir = Path.GetDirectoryName(targetFilePath);
                 if (targetDir != null) Directory.CreateDirectory(targetDir);
 
-                File.Copy(sourceFilePath, targetFilePath, overwrite: true);
+                if (File.Exists(targetFilePath))
+                {
+                    try
+                    {
+                        var existingFi = new FileInfo(targetFilePath);
+                        if (existingFi.Length == entry.FileSizeBytes &&
+                            string.Equals(HashHelper.ComputeFileSha256(targetFilePath), entry.Sha256, StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+                    }
+                    catch { }
+                }
+
+                try
+                {
+                    File.Copy(sourceFilePath, targetFilePath, overwrite: true);
+                }
+                catch (Exception ex) when ((ex is IOException or UnauthorizedAccessException)
+                    && Path.GetExtension(targetFilePath).Equals(".sys", StringComparison.OrdinalIgnoreCase)
+                    && File.Exists(targetFilePath))
+                {
+                    // Kernel driver file may be held open by Windows; keep existing file so rollback completes
+                    continue;
+                }
 
                 // Verify restored hash
                 var restoredHash = HashHelper.ComputeFileSha256(targetFilePath);

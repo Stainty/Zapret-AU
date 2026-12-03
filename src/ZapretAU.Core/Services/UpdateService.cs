@@ -157,13 +157,13 @@ public class UpdateService
             if (forceFullReplacement)
             {
                 Log("Полная очистка старых файлов и установка новой версии...", UpdateStep.ApplyFiles, 82);
-                ClearDirectoryContent(installation.FolderPath);
+                ClearDirectoryContent(installation.FolderPath, msg => Log(msg, UpdateStep.ApplyFiles, 83));
             }
             else
             {
                 Log("Применение обновленных файлов к установке...", UpdateStep.ApplyFiles, 85);
             }
-            CopyDirectoryContent(stagingFolder, installation.FolderPath);
+            CopyDirectoryContent(stagingFolder, installation.FolderPath, msg => Log(msg, UpdateStep.ApplyFiles, 87));
 
             // 8. Verify Installation
             if (!forceFullReplacement)
@@ -410,35 +410,90 @@ public class UpdateService
         }
     }
 
-    private static void ClearDirectoryContent(string directoryPath)
+    private static void ClearDirectoryContent(string directoryPath, Action<string>? logWarning = null)
     {
         var dir = new DirectoryInfo(directoryPath);
         if (!dir.Exists) return;
 
         foreach (var file in dir.GetFiles())
         {
-            file.Delete();
+            try
+            {
+                file.Delete();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (file.Extension.Equals(".sys", StringComparison.OrdinalIgnoreCase))
+                {
+                    logWarning?.Invoke($"ПРЕДУПРЕЖДЕНИЕ: Драйвер {file.Name} занят системой и оставлен без удаления.");
+                }
+                else
+                {
+                    throw;
+                }
+            }
         }
 
         foreach (var subDir in dir.GetDirectories())
         {
-            subDir.Delete(recursive: true);
+            ClearDirectoryContent(subDir.FullName, logWarning);
+            try
+            {
+                if (subDir.GetFiles().Length == 0 && subDir.GetDirectories().Length == 0)
+                {
+                    subDir.Delete();
+                }
+            }
+            catch { }
         }
     }
 
-    private static void CopyDirectoryContent(string sourceDir, string destinationDir)
+    private static void CopyDirectoryContent(string sourceDir, string destinationDir, Action<string>? logWarning = null)
     {
         var dir = new DirectoryInfo(sourceDir);
         Directory.CreateDirectory(destinationDir);
 
         foreach (var file in dir.GetFiles())
         {
-            file.CopyTo(Path.Combine(destinationDir, file.Name), true);
+            var targetPath = Path.Combine(destinationDir, file.Name);
+
+            if (File.Exists(targetPath))
+            {
+                try
+                {
+                    var existingFi = new FileInfo(targetPath);
+                    if (existingFi.Length == file.Length &&
+                        string.Equals(HashHelper.ComputeFileSha256(targetPath), HashHelper.ComputeFileSha256(file.FullName), StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+                }
+                catch
+                {
+                    // Proceed to copy if hash comparison fails
+                }
+            }
+
+            try
+            {
+                file.CopyTo(targetPath, true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (file.Extension.Equals(".sys", StringComparison.OrdinalIgnoreCase) && File.Exists(targetPath))
+                {
+                    logWarning?.Invoke($"ПРЕДУПРЕЖДЕНИЕ: Файл драйвера {file.Name} занят ядром Windows и не был перезаписан.");
+                }
+                else
+                {
+                    throw;
+                }
+            }
         }
 
         foreach (var subDir in dir.GetDirectories())
         {
-            CopyDirectoryContent(subDir.FullName, Path.Combine(destinationDir, subDir.Name));
+            CopyDirectoryContent(subDir.FullName, Path.Combine(destinationDir, subDir.Name), logWarning);
         }
     }
 }
