@@ -15,15 +15,18 @@ public class WinwsProcessInfo
 [SupportedOSPlatform("windows")]
 public class ProcessDetector
 {
+    private static readonly string[] WinwsProcessNames = { "winws", "winws2" };
+
     public List<WinwsProcessInfo> FindWinwsProcesses(string? targetInstallationPath = null)
     {
         var results = new List<WinwsProcessInfo>();
-        string? targetBinPath = null;
+        var targetBinPaths = new List<string>();
         if (!string.IsNullOrWhiteSpace(targetInstallationPath))
         {
             try
             {
-                targetBinPath = Path.GetFullPath(Path.Combine(targetInstallationPath, "bin", "winws.exe"));
+                targetBinPaths.Add(Path.GetFullPath(Path.Combine(targetInstallationPath, "bin", "winws2.exe")));
+                targetBinPaths.Add(Path.GetFullPath(Path.Combine(targetInstallationPath, "bin", "winws.exe")));
             }
             catch
             {
@@ -35,7 +38,7 @@ public class ProcessDetector
         try
         {
             using var searcher = new ManagementObjectSearcher(
-                "SELECT ProcessId, ExecutablePath, CommandLine FROM Win32_Process WHERE Name = 'winws.exe'");
+                "SELECT ProcessId, ExecutablePath, CommandLine FROM Win32_Process WHERE Name = 'winws.exe' OR Name = 'winws2.exe'");
             using var collection = searcher.Get();
 
             foreach (var item in collection)
@@ -48,21 +51,9 @@ public class ProcessDetector
                 {
                     ProcessId = pid,
                     ExecutablePath = exePath,
-                    CommandLine = cmdLine
+                    CommandLine = cmdLine,
+                    BelongsToTargetInstallation = MatchesTargetBinPaths(exePath, targetBinPaths)
                 };
-
-                if (!string.IsNullOrEmpty(targetBinPath) && !string.IsNullOrEmpty(exePath))
-                {
-                    try
-                    {
-                        var fullExe = Path.GetFullPath(exePath);
-                        info.BelongsToTargetInstallation = string.Equals(fullExe, targetBinPath, StringComparison.OrdinalIgnoreCase);
-                    }
-                    catch
-                    {
-                        // Ignore path resolution issues
-                    }
-                }
 
                 results.Add(info);
             }
@@ -76,40 +67,32 @@ public class ProcessDetector
 
         try
         {
-            var processes = Process.GetProcessesByName("winws");
-            foreach (var p in processes)
+            foreach (var procName in WinwsProcessNames)
             {
-                using (p)
+                var processes = Process.GetProcessesByName(procName);
+                foreach (var p in processes)
                 {
-                    string exePath = string.Empty;
-                    try
+                    using (p)
                     {
-                        exePath = p.MainModule?.FileName ?? string.Empty;
-                    }
-                    catch
-                    {
-                        // Access denied or 32/64 bit mismatch
-                    }
-
-                    var info = new WinwsProcessInfo
-                    {
-                        ProcessId = p.Id,
-                        ExecutablePath = exePath
-                    };
-
-                    if (!string.IsNullOrEmpty(targetBinPath) && !string.IsNullOrEmpty(exePath))
-                    {
+                        string exePath = string.Empty;
                         try
                         {
-                            var fullExe = Path.GetFullPath(exePath);
-                            info.BelongsToTargetInstallation = string.Equals(fullExe, targetBinPath, StringComparison.OrdinalIgnoreCase);
+                            exePath = p.MainModule?.FileName ?? string.Empty;
                         }
                         catch
                         {
+                            // Access denied or 32/64 bit mismatch
                         }
-                    }
 
-                    results.Add(info);
+                        var info = new WinwsProcessInfo
+                        {
+                            ProcessId = p.Id,
+                            ExecutablePath = exePath,
+                            BelongsToTargetInstallation = MatchesTargetBinPaths(exePath, targetBinPaths)
+                        };
+
+                        results.Add(info);
+                    }
                 }
             }
         }
@@ -119,6 +102,22 @@ public class ProcessDetector
         }
 
         return results;
+    }
+
+    private static bool MatchesTargetBinPaths(string exePath, IReadOnlyList<string> targetBinPaths)
+    {
+        if (targetBinPaths.Count == 0 || string.IsNullOrEmpty(exePath))
+            return false;
+
+        try
+        {
+            var fullExe = Path.GetFullPath(exePath);
+            return targetBinPaths.Any(target => string.Equals(fullExe, target, StringComparison.OrdinalIgnoreCase));
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public bool StopProcessesForInstallation(string targetInstallationPath, int timeoutSeconds = 5)

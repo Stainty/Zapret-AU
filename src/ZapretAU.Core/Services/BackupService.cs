@@ -13,6 +13,7 @@ public class BackupService
         Path.Combine("lists", "ipset-exclude-user.txt"),
         Path.Combine("utils", "game_filter.enabled"),
         Path.Combine("utils", "check_updates.enabled"),
+        Path.Combine("utils", "youtube_ws.enabled"),
         Path.Combine("lists", "ipset-all.txt"),
         Path.Combine("lists", "ipset-all.txt.backup"),
         Path.Combine("bin", "ACTIVE_DISCORD_UDP.bin"),
@@ -25,6 +26,7 @@ public class BackupService
         "service.bat", "readme.md", "license", "changelog.txt",
         // bin
         Path.Combine("bin", "winws.exe"),
+        Path.Combine("bin", "winws2.exe"),
         Path.Combine("bin", "windivert.dll"),
         Path.Combine("bin", "windivert64.sys"),
         Path.Combine("bin", "cygwin1.dll"),

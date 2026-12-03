@@ -9,6 +9,24 @@ public class ZapretDetector
         @"set\s+""?LOCAL_VERSION=([^""\r\n]+)""?",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    public static readonly string[] WinwsExecutableNames = { "winws2.exe", "winws.exe" };
+
+    public static string? FindWinwsExecutablePath(string folderPath)
+    {
+        if (string.IsNullOrWhiteSpace(folderPath))
+            return null;
+
+        var binPath = Path.Combine(folderPath, "bin");
+        foreach (var exeName in WinwsExecutableNames)
+        {
+            var candidate = Path.Combine(binPath, exeName);
+            if (File.Exists(candidate))
+                return candidate;
+        }
+
+        return null;
+    }
+
     public ZapretInstallation InspectInstallation(string folderPath)
     {
         var installation = new ZapretInstallation
@@ -21,13 +39,12 @@ public class ZapretDetector
             return installation;
         }
 
-        var binPath = Path.Combine(folderPath, "bin");
-        var winwsPath = Path.Combine(binPath, "winws.exe");
+        var winwsPath = FindWinwsExecutablePath(folderPath);
         var serviceBatPath = Path.Combine(folderPath, "service.bat");
         var listsPath = Path.Combine(folderPath, "lists");
         var utilsPath = Path.Combine(folderPath, "utils");
 
-        installation.HasWinws = File.Exists(winwsPath);
+        installation.HasWinws = winwsPath != null;
         installation.HasServiceBat = File.Exists(serviceBatPath);
         installation.HasListsFolder = Directory.Exists(listsPath);
         installation.HasUtilsFolder = Directory.Exists(utilsPath);
@@ -59,7 +76,7 @@ public class ZapretDetector
         if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
             return false;
 
-        return File.Exists(Path.Combine(folderPath, "bin", "winws.exe"))
+        return FindWinwsExecutablePath(folderPath) != null
             && File.Exists(Path.Combine(folderPath, "service.bat"))
             && Directory.Exists(Path.Combine(folderPath, "lists"));
     }

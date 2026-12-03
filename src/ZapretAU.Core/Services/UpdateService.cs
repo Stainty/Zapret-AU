@@ -52,7 +52,8 @@ public class UpdateService
         string zipArchiveFilePath,
         RuntimeSnapshotInfo runtimeSnapshot,
         IProgress<UpdateProgressInfo>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool forceFullReplacement = false)
     {
         await Task.Yield();
 
@@ -91,9 +92,13 @@ public class UpdateService
         {
             // 1. Check prerequisites
             Log("Проверка предварительных условий и архива...", UpdateStep.CheckPrerequisites, 5);
-            var archiveVerification = _gitHubService.VerifyReleaseArchive(zipArchiveFilePath);
+            var archiveVerification = _gitHubService.VerifyReleaseArchive(zipArchiveFilePath, allowStructureMismatch: forceFullReplacement);
             if (!archiveVerification.IsValid)
             {
+                if (archiveVerification.IsStructureMismatch)
+                {
+                    result.RequiresFullReplacementPrompt = true;
+                }
                 throw new InvalidOperationException($"Релизный архив не прошёл проверку: {archiveVerification.ErrorMessage}");
             }
 
@@ -124,13 +129,20 @@ public class UpdateService
                 result.NewVersion = newVer;
             }
 
-            // 4. Preserve User Data
-            Log("Наложение защищённых и пользовательских файлов на новую версию...", UpdateStep.PreserveUserData, 50);
-            PreserveUserDataInStaging(installation.FolderPath, stagingFolder);
+            if (!forceFullReplacement)
+            {
+                // 4. Preserve User Data
+                Log("Наложение защищённых и пользовательских файлов на новую версию...", UpdateStep.PreserveUserData, 50);
+                PreserveUserDataInStaging(installation.FolderPath, stagingFolder);
 
-            // 5. Prepare IPSet
-            Log("Синхронизация IPSet: объединение официальной базы и пользовательского слоя...", UpdateStep.PrepareIpSet, 65);
-            PrepareIpSetInStaging(installation.FolderPath, stagingFolder);
+                // 5. Prepare IPSet
+                Log("Синхронизация IPSet: объединение официальной базы и пользовательского слоя...", UpdateStep.PrepareIpSet, 65);
+                PrepareIpSetInStaging(installation.FolderPath, stagingFolder);
+            }
+            else
+            {
+                Log("Режим полной замены: перенос старых настроек и списков пропущен.", UpdateStep.PreserveUserData, 60);
+            }
 
             // 6. Stop Running Processes
             Log("Остановка работающих экземпляров Zapret...", UpdateStep.StopRunningProcesses, 75);
@@ -142,20 +154,40 @@ public class UpdateService
             _runtimeController.StopProcesses(installation.FolderPath, timeoutSeconds: 5);
 
             // 7. Apply Files
-            Log("Применение обновленных файлов к установке...", UpdateStep.ApplyFiles, 85);
+            if (forceFullReplacement)
+            {
+                Log("Полная очистка старых файлов и установка новой версии...", UpdateStep.ApplyFiles, 82);
+                ClearDirectoryContent(installation.FolderPath);
+            }
+            else
+            {
+                Log("Применение обновленных файлов к установке...", UpdateStep.ApplyFiles, 85);
+            }
             CopyDirectoryContent(stagingFolder, installation.FolderPath);
 
             // 8. Verify Installation
-            Log("Проверка целостности обновленной установки...", UpdateStep.VerifyInstallation, 92);
-            var verifiedMeta = _detector.InspectInstallation(installation.FolderPath);
-            if (!verifiedMeta.IsValidStructure)
+            if (!forceFullReplacement)
             {
-                throw new InvalidOperationException("Целостность обновлённой структуры нарушена: отсутствуют ключевые файлы.");
+                Log("Проверка целостности обновленной установки...", UpdateStep.VerifyInstallation, 92);
+                var verifiedMeta = _detector.InspectInstallation(installation.FolderPath);
+                if (!verifiedMeta.IsValidStructure)
+                {
+                    throw new InvalidOperationException("Целостность обновлённой структуры нарушена: отсутствуют ключевые файлы.");
+                }
+            }
+            else
+            {
+                Log("Файлы новой версии скопированы (режим полной замены).", UpdateStep.VerifyInstallation, 92);
+                result.WasFullReplacement = true;
             }
 
             // 9. Restore Runtime State
             Log("Восстановление состояния запуска...", UpdateStep.RestoreRuntimeState, 96);
-            if (serviceInfo.WasInstalled)
+            if (forceFullReplacement && !_detector.InspectInstallation(installation.FolderPath).IsValidStructure)
+            {
+                Log("ПРЕДУПРЕЖДЕНИЕ: Новая версия имеет нестандартную структуру; служба и автозапуск не переносились.", UpdateStep.RestoreRuntimeState, 99);
+            }
+            else if (serviceInfo.WasInstalled)
             {
                 var strat = !string.IsNullOrEmpty(serviceInfo.StrategyName) ? serviceInfo.StrategyName : "general.bat";
                 var startType = !string.IsNullOrEmpty(serviceInfo.StartType) ? serviceInfo.StartType : "auto";
@@ -375,6 +407,22 @@ public class UpdateService
             var dir = Path.GetDirectoryName(dst);
             if (dir != null) Directory.CreateDirectory(dir);
             File.Copy(src, dst, overwrite: true);
+        }
+    }
+
+    private static void ClearDirectoryContent(string directoryPath)
+    {
+        var dir = new DirectoryInfo(directoryPath);
+        if (!dir.Exists) return;
+
+        foreach (var file in dir.GetFiles())
+        {
+            file.Delete();
+        }
+
+        foreach (var subDir in dir.GetDirectories())
+        {
+            subDir.Delete(recursive: true);
         }
     }
 

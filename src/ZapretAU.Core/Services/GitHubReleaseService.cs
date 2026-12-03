@@ -161,7 +161,10 @@ public class GitHubReleaseService
         }
     }
 
-    public ArchiveVerificationResult VerifyReleaseArchive(string zipFilePath, string? expectedSha256 = null)
+    public ArchiveVerificationResult VerifyReleaseArchive(
+        string zipFilePath,
+        string? expectedSha256 = null,
+        bool allowStructureMismatch = false)
     {
         var result = new ArchiveVerificationResult();
 
@@ -216,17 +219,46 @@ public class GitHubReleaseService
             // Determine if archive has a top-level folder prefix
             string rootPrefix = string.Empty;
             var winwsEntry = archive.Entries.FirstOrDefault(e =>
-                e.FullName.Replace('\\', '/').EndsWith("bin/winws.exe", StringComparison.OrdinalIgnoreCase));
+            {
+                var norm = e.FullName.Replace('\\', '/');
+                return norm.EndsWith("bin/winws2.exe", StringComparison.OrdinalIgnoreCase)
+                    || norm.EndsWith("bin/winws.exe", StringComparison.OrdinalIgnoreCase);
+            });
 
             if (winwsEntry != null)
             {
                 var norm = winwsEntry.FullName.Replace('\\', '/');
-                var binIndex = norm.IndexOf("bin/winws.exe", StringComparison.OrdinalIgnoreCase);
+                var binIndex = norm.IndexOf("bin/winws2.exe", StringComparison.OrdinalIgnoreCase);
+                if (binIndex < 0)
+                {
+                    binIndex = norm.IndexOf("bin/winws.exe", StringComparison.OrdinalIgnoreCase);
+                }
                 if (binIndex > 0)
                 {
                     rootPrefix = norm.Substring(0, binIndex);
                 }
                 result.HasWinws = true;
+            }
+            else
+            {
+                // Fallback: try to detect rootPrefix via service.bat or single top-level directory
+                var anyServiceBat = archive.Entries.FirstOrDefault(e =>
+                {
+                    var norm = e.FullName.Replace('\\', '/');
+                    return norm.Equals("service.bat", StringComparison.OrdinalIgnoreCase)
+                        || norm.EndsWith("/service.bat", StringComparison.OrdinalIgnoreCase);
+                });
+
+                if (anyServiceBat != null)
+                {
+                    var norm = anyServiceBat.FullName.Replace('\\', '/');
+                    var idx = norm.LastIndexOf("service.bat", StringComparison.OrdinalIgnoreCase);
+                    if (idx > 0) rootPrefix = norm.Substring(0, idx);
+                }
+                else
+                {
+                    rootPrefix = DetectCommonRootPrefix(archive.Entries);
+                }
             }
 
             result.RootPrefix = rootPrefix;
@@ -241,6 +273,13 @@ public class GitHubReleaseService
 
             if (!result.HasWinws || !result.HasServiceBat || !result.HasLists)
             {
+                result.IsStructureMismatch = true;
+                if (allowStructureMismatch)
+                {
+                    result.IsValid = true;
+                    return result;
+                }
+
                 result.ErrorMessage = $"Архив не содержит обязательных файлов Flowseal Zapret (winws: {result.HasWinws}, service.bat: {result.HasServiceBat}, lists: {result.HasLists})";
                 return result;
             }
@@ -258,6 +297,35 @@ public class GitHubReleaseService
             result.ErrorMessage = $"Ошибка проверки архива: {ex.Message}";
             return result;
         }
+    }
+
+    private static string DetectCommonRootPrefix(System.Collections.ObjectModel.ReadOnlyCollection<ZipArchiveEntry> entries)
+    {
+        string? firstTopDir = null;
+        foreach (var entry in entries)
+        {
+            var norm = entry.FullName.Replace('\\', '/').TrimStart('/');
+            if (string.IsNullOrEmpty(norm)) continue;
+
+            var slashIdx = norm.IndexOf('/');
+            if (slashIdx <= 0)
+            {
+                // Has top-level file without directory prefix
+                return string.Empty;
+            }
+
+            var topDir = norm.Substring(0, slashIdx + 1);
+            if (firstTopDir == null)
+            {
+                firstTopDir = topDir;
+            }
+            else if (!string.Equals(firstTopDir, topDir, StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+        }
+
+        return firstTopDir ?? string.Empty;
     }
 
     private static string? TryExtractSha256(string text)

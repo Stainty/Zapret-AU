@@ -1271,6 +1271,32 @@ public class MainViewModel : INotifyPropertyChanged
             {
                 StatusMessage = $"Архив v{LatestRelease.NormalizedVersion} успешно проверен! (SHA-256: {verifyResult.Sha256.Substring(0, 12)}...)";
             }
+            else if (verifyResult.IsStructureMismatch)
+            {
+                var askFullReplace = MessageBox.Show(
+                    $"Структура архива v{LatestRelease.NormalizedVersion} отличается от стандартной (возможно, это новое поколение Zapret):\n" +
+                    $"{verifyResult.ErrorMessage}\n\n" +
+                    "Безопасное обновление с сохранением ваших настроек и списков невозможно.\n" +
+                    "Подготовить архив для полной замены без сохранения настроек?\n" +
+                    "(Перед заменой будет создан резервный снимок текущей папки.)",
+                    "Нестандартная структура архива",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+
+                if (askFullReplace == MessageBoxResult.Yes)
+                {
+                    var forcedVerify = _gitHubService.VerifyReleaseArchive(
+                        targetZipPath,
+                        LatestRelease.ExpectedSha256,
+                        allowStructureMismatch: true);
+                    DownloadedArchiveResult = forcedVerify;
+                    StatusMessage = $"Архив v{LatestRelease.NormalizedVersion} подготовлен для полной замены без сохранения настроек.";
+                }
+                else
+                {
+                    StatusMessage = $"Отменено: нестандартная структура архива ({verifyResult.ErrorMessage})";
+                }
+            }
             else
             {
                 StatusMessage = $"Ошибка проверки архива: {verifyResult.ErrorMessage}";
@@ -1325,17 +1351,26 @@ public class MainViewModel : INotifyPropertyChanged
         }
 
         var newVer = LatestRelease?.NormalizedVersion ?? "новой версии";
+        var isFullReplacement = DownloadedArchiveResult?.IsStructureMismatch == true;
+        var confirmText = isFullReplacement
+            ? $"Выполнить ПОЛНУЮ ЗАМЕНУ Zapret на v{newVer} без сохранения настроек?\n\n" +
+              $"• Папка установки: {_selectedInstallation.FolderPath}\n" +
+              $"• Текущая версия: v{_selectedInstallation.Version}\n" +
+              $"• ВНИМАНИЕ: все старые файлы папки будут заменены файлами нового архива!\n\n" +
+              $"Перед заменой будет создан автоматический резервный снимок текущей конфигурации."
+            : $"Установить обновление Flowseal Zapret v{newVer}?\n\n" +
+              $"• Папка установки: {_selectedInstallation.FolderPath}\n" +
+              $"• Текущая версия: v{_selectedInstallation.Version}\n" +
+              $"• Режим IPSet: {_selectedInstallation.IpSetMode} (будет сохранен)\n" +
+              $"• Game Filter: {_selectedInstallation.GameFilter.Summary} (будет сохранен)\n" +
+              $"• Пользовательские списки: будут сохранены\n\n" +
+              $"Перед заменой файлов будет создан автоматический снимок конфигурации. В случае ошибки все изменения будут автоматически откатаны.";
+
         var confirm = MessageBox.Show(
-            $"Установить обновление Flowseal Zapret v{newVer}?\n\n" +
-            $"• Папка установки: {_selectedInstallation.FolderPath}\n" +
-            $"• Текущая версия: v{_selectedInstallation.Version}\n" +
-            $"• Режим IPSet: {_selectedInstallation.IpSetMode} (будет сохранен)\n" +
-            $"• Game Filter: {_selectedInstallation.GameFilter.Summary} (будет сохранен)\n" +
-            $"• Пользовательские списки: будут сохранены\n\n" +
-            $"Перед заменой файлов будет создан автоматический снимок конфигурации. В случае ошибки все изменения будут автоматически откатаны.",
-            "Подтверждение обновления",
+            confirmText,
+            isFullReplacement ? "Подтверждение полной замены" : "Подтверждение обновления",
             MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
+            isFullReplacement ? MessageBoxImage.Warning : MessageBoxImage.Question);
 
         if (confirm != MessageBoxResult.Yes) return;
 
@@ -1361,7 +1396,8 @@ public class MainViewModel : INotifyPropertyChanged
                 _selectedInstallation,
                 DownloadedArchivePath!,
                 runtimeSnapshot,
-                progress));
+                progress,
+                forceFullReplacement: isFullReplacement));
 
             LastUpdateResult = result;
             RefreshStatus();
@@ -1373,11 +1409,14 @@ public class MainViewModel : INotifyPropertyChanged
                     _selectedStrategy,
                     isServiceActive ? "Service" : (isBatActive ? "BAT" : _settings.LastExecutionMode),
                     result.NewVersion);
+                var detailsNote = result.WasFullReplacement
+                    ? "• Выполнена полная замена файлов (без переноса старых настроек).\n\n"
+                    : "• Все пользовательские домены, IPSet и настройки сохранены.\n\n";
                 MessageBox.Show(
                     $"Обновление успешно установлено!\n\n" +
                     $"• Новая версия: v{result.NewVersion}\n" +
                     $"• Резервный снимок: {result.BackupId}\n" +
-                    $"• Все пользовательские домены, IPSet и настройки сохранены.\n\n" +
+                    detailsNote +
                     $"Способ запуска: {RuntimeStatus.ExecutionModeDescription}",
                     "Обновление завершено",
                     MessageBoxButton.OK,

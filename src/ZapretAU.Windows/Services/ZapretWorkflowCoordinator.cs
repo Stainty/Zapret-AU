@@ -175,7 +175,8 @@ public class ZapretWorkflowCoordinator
         string zipArchiveFilePath,
         string? preferredBatStrategy = null,
         IProgress<UpdateProgressInfo>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool forceFullReplacement = false)
     {
         var runtimeSnapshot = CreateRuntimeSnapshot(installation.FolderPath, preferredBatStrategy);
 
@@ -184,7 +185,8 @@ public class ZapretWorkflowCoordinator
             zipArchiveFilePath,
             runtimeSnapshot,
             progress,
-            cancellationToken);
+            cancellationToken,
+            forceFullReplacement);
 
         if (result.Success)
         {

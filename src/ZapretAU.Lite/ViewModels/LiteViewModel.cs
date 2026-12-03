@@ -425,30 +425,76 @@ public class LiteViewModel : INotifyPropertyChanged
             // Download release archive
             SetStatus("Загрузка обновления...", $"Загрузка релиза v{newVer} с GitHub...", "#3B82F6", "Загрузка");
             var downloadResult = await _coordinator.DownloadUpdateArchiveAsync(checkResult.ReleaseInfo);
+            bool forceFullReplacement = false;
+
             if (!downloadResult.Success || string.IsNullOrEmpty(downloadResult.ArchivePath))
             {
-                SetStatus("Ошибка загрузки", downloadResult.ErrorMessage ?? "Не удалось скачать архив", "#EF4444", "Ошибка");
-                LastOperationResult = $"Ошибка скачивания: {downloadResult.ErrorMessage}";
-                AddLog("Обновление", downloadResult.ErrorMessage ?? "Ошибка скачивания", isError: true);
-                _trayManager?.ShowNotification("Zapret-AU Lite: Ошибка загрузки", downloadResult.ErrorMessage ?? "Сбой загрузки релиза", isError: true);
-                return;
+                if (downloadResult.VerifyResult?.IsStructureMismatch == true && !string.IsNullOrEmpty(downloadResult.ArchivePath))
+                {
+                    if (!isBackground)
+                    {
+                        var confirm = MessageBox.Show(
+                            $"Структура релиза v{newVer} отличается от стандартной (возможно, вышло крупное поколение Zapret):\n" +
+                            $"{downloadResult.ErrorMessage}\n\n" +
+                            "Безопасное обновление с сохранением ваших настроек и списков невозможно.\n" +
+                            "Выполнить полную замену файлов без сохранения настроек?\n" +
+                            "(Перед заменой будет создан резервный снимок текущей папки.)",
+                            "Нестандартная структура архива",
+                            MessageBoxButton.YesNo,
+                            MessageBoxImage.Warning);
+
+                        if (confirm == MessageBoxResult.Yes)
+                        {
+                            forceFullReplacement = true;
+                        }
+                        else
+                        {
+                            SetStatus("Обновление отменено", "Нестандартная структура релиза", "#F59E0B", "Отменено");
+                            LastOperationResult = "Обновление отменено пользователем из-за новой структуры архива.";
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        SetStatus("Требуется подтверждение", $"Релиз v{newVer} имеет новую структуру. Нажмите «Проверить обновления» для полной замены.", "#F59E0B", "Внимание");
+                        LastOperationResult = $"Релиз v{newVer} требует подтверждения полной замены.";
+                        AddLog("Обновление", $"Релиз v{newVer} имеет нестандартную структуру — требуется подтверждение пользователя.", isError: false);
+                        _trayManager?.ShowNotification("Zapret-AU Lite: Требуется подтверждение", $"Релиз v{newVer} имеет новую структуру. Откройте окно и нажмите «Проверить обновления».");
+                        return;
+                    }
+                }
+                else
+                {
+                    SetStatus("Ошибка загрузки", downloadResult.ErrorMessage ?? "Не удалось скачать архив", "#EF4444", "Ошибка");
+                    LastOperationResult = $"Ошибка скачивания: {downloadResult.ErrorMessage}";
+                    AddLog("Обновление", downloadResult.ErrorMessage ?? "Ошибка скачивания", isError: true);
+                    _trayManager?.ShowNotification("Zapret-AU Lite: Ошибка загрузки", downloadResult.ErrorMessage ?? "Сбой загрузки релиза", isError: true);
+                    return;
+                }
             }
 
             // Apply update
-            SetStatus("Установка обновления...", $"Установка v{newVer} с сохранением конфигурации...", "#3B82F6", "Обновление");
+            var updateMsg = forceFullReplacement
+                ? $"Полная замена на v{newVer} (без сохранения настроек)..."
+                : $"Установка v{newVer} с сохранением конфигурации...";
+            SetStatus("Установка обновления...", updateMsg, "#3B82F6", "Обновление");
             var instConfig = _settingsService.GetOrCreateInstanceConfig(_settings, _installation.FolderPath);
             var updateResult = await _coordinator.ApplyUpdateSafelyAsync(
                 _installation,
                 downloadResult.ArchivePath,
-                instConfig.PreferredStrategy);
+                instConfig.PreferredStrategy,
+                forceFullReplacement: forceFullReplacement);
 
             RefreshRuntimeStatus();
 
             if (updateResult.Success)
             {
+                var modeNote = updateResult.WasFullReplacement
+                    ? "Выполнена полная замена файлов (без переноса старых настроек)."
+                    : "Способ запуска сохранён.";
                 SetStatus("Всё работает", $"Успешно обновлено до v{updateResult.NewVersion}!", "#10B981", "Работает");
-                LastOperationResult = $"Успешно обновлено до v{updateResult.NewVersion}. Способ запуска сохранён.";
-                AddLog("Обновление", $"Успешно обновлено: v{updateResult.PreviousVersion} -> v{updateResult.NewVersion}");
+                LastOperationResult = $"Успешно обновлено до v{updateResult.NewVersion}. {modeNote}";
+                AddLog("Обновление", $"Успешно обновлено: v{updateResult.PreviousVersion} -> v{updateResult.NewVersion}{(updateResult.WasFullReplacement ? " (полная замена)" : "")}");
                 _trayManager?.ShowNotification("Zapret-AU Lite: Обновлено!", $"Успешно установлена версия v{updateResult.NewVersion}.");
             }
             else

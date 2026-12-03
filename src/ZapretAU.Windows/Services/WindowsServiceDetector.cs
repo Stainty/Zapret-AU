@@ -124,7 +124,8 @@ public class WindowsServiceDetector
         if (string.IsNullOrWhiteSpace(imagePath) || string.IsNullOrWhiteSpace(installationFolderPath))
             return false;
 
-        var expectedBinPath = Path.GetFullPath(Path.Combine(installationFolderPath, "bin", "winws.exe"));
+        var expectedWinws2 = Path.GetFullPath(Path.Combine(installationFolderPath, "bin", "winws2.exe"));
+        var expectedWinws = Path.GetFullPath(Path.Combine(installationFolderPath, "bin", "winws.exe"));
 
         // imagePath may contain quotes and arguments: e.g. "C:\Path\bin\winws.exe" --wf-tcp=...
         var normalizedImagePath = imagePath.Trim();
@@ -148,7 +149,8 @@ public class WindowsServiceDetector
         try
         {
             var fullActual = Path.GetFullPath(normalizedImagePath);
-            return string.Equals(fullActual, expectedBinPath, StringComparison.OrdinalIgnoreCase);
+            return string.Equals(fullActual, expectedWinws2, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(fullActual, expectedWinws, StringComparison.OrdinalIgnoreCase);
         }
         catch
         {

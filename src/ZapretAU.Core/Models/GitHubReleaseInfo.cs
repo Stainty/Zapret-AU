@@ -31,4 +31,5 @@ public class ArchiveVerificationResult
     public bool HasWinws { get; set; }
     public bool HasServiceBat { get; set; }
     public bool HasLists { get; set; }
+    public bool IsStructureMismatch { get; set; }
 }

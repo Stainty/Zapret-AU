@@ -32,5 +32,7 @@ public class UpdateResult
     public string NewVersion { get; set; } = string.Empty;
     public string? BackupId { get; set; }
     public bool WasRolledBack { get; set; }
+    public bool RequiresFullReplacementPrompt { get; set; }
+    public bool WasFullReplacement { get; set; }
     public List<string> OperationLog { get; set; } = new();
 }

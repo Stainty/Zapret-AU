@@ -14,7 +14,8 @@ public class StrategyParser
         {
             StrategyName = strategyName,
             BatFileName = batFileName,
-            WinwsExecutablePath = Path.Combine(installationPath, "bin", "winws.exe")
+            WinwsExecutablePath = ZapretDetector.FindWinwsExecutablePath(installationPath)
+                ?? Path.Combine(installationPath, "bin", "winws.exe")
         };
 
         if (!File.Exists(batPath))
@@ -37,11 +38,26 @@ public class StrategyParser
 
                 if (!capture)
                 {
-                    var winwsIdx = line.IndexOf("winws.exe", StringComparison.OrdinalIgnoreCase);
+                    string? matchedExe = null;
+                    var winwsIdx = line.IndexOf("winws2.exe", StringComparison.OrdinalIgnoreCase);
                     if (winwsIdx >= 0)
                     {
+                        matchedExe = "winws2.exe";
+                    }
+                    else
+                    {
+                        winwsIdx = line.IndexOf("winws.exe", StringComparison.OrdinalIgnoreCase);
+                        if (winwsIdx >= 0)
+                        {
+                            matchedExe = "winws.exe";
+                        }
+                    }
+
+                    if (winwsIdx >= 0 && matchedExe != null)
+                    {
                         capture = true;
-                        var afterWinws = line.Substring(winwsIdx + "winws.exe".Length);
+                        config.WinwsExecutablePath = Path.Combine(installationPath, "bin", matchedExe);
+                        var afterWinws = line.Substring(winwsIdx + matchedExe.Length);
                         // Strip closing quote if any: e.g. "%BIN%winws.exe" -> afterWinws is " --wf-tcp...
                         if (afterWinws.StartsWith("\"")) afterWinws = afterWinws.Substring(1);
                         AppendArgLine(rawCommandBuilder, afterWinws);
@@ -49,6 +65,11 @@ public class StrategyParser
                 }
                 else
                 {
+                    // In cmd.exe, empty lines between ^-continued lines do not terminate continuation
+                    if (string.IsNullOrWhiteSpace(line))
+                    {
+                        continue;
+                    }
                     // Continuation line
                     AppendArgLine(rawCommandBuilder, line);
                 }
@@ -63,22 +84,27 @@ public class StrategyParser
             var mergedArgs = rawCommandBuilder.ToString().Trim();
             if (string.IsNullOrEmpty(mergedArgs))
             {
-                config.ParseErrorMessage = "Не удалось извлечь аргументы winws.exe из файла стратегии.";
+                config.ParseErrorMessage = "Не удалось извлечь аргументы winws из файла стратегии.";
                 return config;
             }
 
             // Variable substitutions
             var binDir = Path.GetFullPath(Path.Combine(installationPath, "bin")).TrimEnd('\\') + "\\";
             var listsDir = Path.GetFullPath(Path.Combine(installationPath, "lists")).TrimEnd('\\') + "\\";
+            var luaDir = Path.GetFullPath(Path.Combine(installationPath, "lua")).TrimEnd('\\') + "\\";
             var rootDir = Path.GetFullPath(installationPath).TrimEnd('\\') + "\\";
+            var (youtubeWsOptions, youtubeWsProfile) = ResolveYoutubeWs(installationPath, luaDir);
 
             mergedArgs = Regex.Replace(mergedArgs, @"%BIN%", binDir, RegexOptions.IgnoreCase);
             mergedArgs = Regex.Replace(mergedArgs, @"%LISTS%", listsDir, RegexOptions.IgnoreCase);
+            mergedArgs = Regex.Replace(mergedArgs, @"%LUA%", luaDir, RegexOptions.IgnoreCase);
             mergedArgs = Regex.Replace(mergedArgs, @"%~dp0", rootDir, RegexOptions.IgnoreCase);
             mergedArgs = Regex.Replace(mergedArgs, @"%~n0", strategyName, RegexOptions.IgnoreCase);
             mergedArgs = Regex.Replace(mergedArgs, @"%GameFilterTCP%", gameFilterTcp, RegexOptions.IgnoreCase);
             mergedArgs = Regex.Replace(mergedArgs, @"%GameFilterUDP%", gameFilterUdp, RegexOptions.IgnoreCase);
             mergedArgs = Regex.Replace(mergedArgs, @"%GameFilter%", "12", RegexOptions.IgnoreCase);
+            mergedArgs = Regex.Replace(mergedArgs, @"%YoutubeWSOptions%", youtubeWsOptions, RegexOptions.IgnoreCase);
+            mergedArgs = Regex.Replace(mergedArgs, @"%YoutubeWSProfile%", youtubeWsProfile, RegexOptions.IgnoreCase);
 
             // Clean multiple consecutive spaces
             mergedArgs = Regex.Replace(mergedArgs, @"\s+", " ").Trim();
@@ -157,5 +183,59 @@ public class StrategyParser
         {
             return ("12", "12");
         }
+    }
+
+    private static (string Options, string Profile) ResolveYoutubeWs(string installationPath, string luaDir)
+    {
+        var flagFile = Path.Combine(installationPath, "utils", "youtube_ws.enabled");
+        string requestedMode = "ws-disorder";
+
+        if (File.Exists(flagFile))
+        {
+            try
+            {
+                foreach (var rawLine in File.ReadAllLines(flagFile))
+                {
+                    var line = rawLine.Trim();
+                    if (line.StartsWith("mode=", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var val = line.Substring(5).Trim().ToLowerInvariant();
+                        if (!string.IsNullOrEmpty(val))
+                            requestedMode = val;
+                        break;
+                    }
+                }
+            }
+            catch
+            {
+                // fallback to default ws-disorder
+            }
+        }
+
+        if (requestedMode == "disabled")
+        {
+            return (string.Empty, string.Empty);
+        }
+
+        string actions;
+        string extra = string.Empty;
+        switch (requestedMode)
+        {
+            case "ws-fake":
+                actions = "--lua-desync=fake:blob=gz:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=5 --lua-desync=multidisorder:pos=1,midsld:ip_id=zero";
+                extra = " --blob=gz:0x00000000";
+                break;
+            case "ws-disorder2":
+                actions = "--lua-desync=multidisorder:pos=1,sld+2,midsld+2,endhost-3:ip_id=zero";
+                break;
+            case "ws-disorder":
+            default:
+                actions = "--lua-desync=multidisorder:pos=1,midsld-1:ip_id=zero";
+                break;
+        }
+
+        var options = $"--wf-tcp-empty=1 --ipcache-hostname=1 --lua-init=@\"{luaDir}wssize-compensate.lua\" --lua-init=@\"{luaDir}wssize-retry.lua\"{extra}";
+        var profile = $"--name=GooglevideoWS --filter-tcp=443 --hostlist-domains=googlevideo.com --payload=all --in-range=-s1 --lua-desync=wssize_first_retry --lua-desync=wssize_compensate --in-range=x --lua-desync=wssize:wsize=1:scale=1 --payload=tls_client_hello {actions} --new";
+        return (options, profile);
     }
 }

@@ -562,7 +562,8 @@ public class FlowsealControlService
             try
             {
                 using var sc = new ServiceController("WinDivert");
-                var winwsRunning = Process.GetProcessesByName("winws").Length > 0;
+                var winwsRunning = Process.GetProcessesByName("winws").Length > 0
+                    || Process.GetProcessesByName("winws2").Length > 0;
                 if (!winwsRunning && (sc.Status == ServiceControllerStatus.Running || sc.Status == ServiceControllerStatus.StopPending))
                 {
                     results.Add(new DiagnosticItem
