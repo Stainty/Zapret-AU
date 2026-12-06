@@ -295,6 +295,23 @@
                         <Border Background="#4338CA" CornerRadius="4" Padding="5,2" Margin="6,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="LITE" FontSize="9.5" FontWeight="Bold" Foreground="#EEF2FF" />
                         </Border>
+                        <Button Command="{Binding UpdateSelfCommand}"
+                                Visibility="{Binding HasSelfUpdate, Converter={x:Static local:Converters.BooleanToVisibilityConverter}}"
+                                ToolTip="Доступна новая версия Zapret-AU Lite. Нажмите для обновления."
+                                Margin="8,0,0,0"
+                                Height="24"
+                                Padding="8,0"
+                                Background="#059669"
+                                Foreground="#FFFFFF"
+                                BorderThickness="0"
+                                FontSize="10.5"
+                                FontWeight="SemiBold"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xf175;" FontFamily="{StaticResource UIconsFont}" FontSize="10.5" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <TextBlock Text="{Binding SelfUpdateButtonText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -428,6 +445,15 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="Запускать вместе с Windows" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center" />
                             <CheckBox Grid.Column="1" IsChecked="{Binding StartWithWindows, Mode=TwoWay}" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Автообновлять сам Zapret-AU Lite в фоне" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center" />
+                            <CheckBox Grid.Column="1" IsChecked="{Binding AutoUpdateSelfInBackground, Mode=TwoWay}" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
                 </Border>

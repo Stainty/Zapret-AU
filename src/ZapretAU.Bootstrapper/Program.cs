@@ -280,6 +280,7 @@ namespace ZapretAU.Bootstrapper
                     WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory,
                     UseShellExecute = false
                 };
+                psi.EnvironmentVariables["ZAPRET_AU_LAUNCHER_PATH"] = Application.ExecutablePath;
 
                 if (args != null && args.Length > 0)
                 {

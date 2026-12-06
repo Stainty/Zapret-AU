@@ -618,6 +618,23 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Image Source="Assets/icon.png" Width="24" Height="24" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <TextBlock Text="Zapret-AU" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <Button Command="{Binding UpdateSelfCommand}"
+                                Visibility="{Binding HasSelfUpdate, Converter={StaticResource BoolToVis}}"
+                                ToolTip="Доступна новая версия Zapret-AU. Нажмите для обновления."
+                                Margin="10,0,0,0"
+                                Height="24"
+                                Padding="10,0"
+                                Background="#059669"
+                                Foreground="#FFFFFF"
+                                BorderThickness="0"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xf175;" FontSize="11" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock Text="{Binding SelfUpdateButtonText}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -1031,6 +1048,7 @@
                                                 <CheckBox Content="Автоматически запускать сохранённую стратегию BAT" IsChecked="{Binding AutoResumeBat}" Margin="0,0,0,8"/>
                                                 <CheckBox Content="Запускать в свёрнутом виде в системный трей" IsChecked="{Binding StartMinimized}" Margin="0,0,0,8"/>
                                                 <CheckBox Content="Сворачивать в трей вместо закрытия (крестик)" IsChecked="{Binding CloseToTray}" Margin="0,0,0,8"/>
+                                                <CheckBox Content="Автоматически обновлять сам Zapret-AU в фоне (без подтверждения)" IsChecked="{Binding AutoUpdateSelfInBackground}" Margin="0,0,0,8"/>
                                                 <CheckBox Content="Автоматически синхронизировать IPSet раз в сутки" IsChecked="{Binding IsAutoIpSetSync}" Margin="0,0,0,6"/>
                                                 <TextBlock Text="{Binding LastIpSetSyncText, StringFormat='Последняя синхронизация: {0}'}" FontSize="10.5" Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="20,0,0,10"/>
                                                 

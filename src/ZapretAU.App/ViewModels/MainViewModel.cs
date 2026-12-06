@@ -30,6 +30,8 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly IpSetSyncService _ipSetSyncService;
     private readonly ZapretWorkflowCoordinator _workflowCoordinator;
     private readonly FlowsealControlService _flowsealControlService = new();
+    private readonly SelfUpdateService _selfUpdateService = new();
+    private SelfUpdateCheckResult? _selfUpdateInfo;
 
     private TrayIconManager? _trayManager;
     private AppSettings _settings;
@@ -135,6 +137,41 @@ public class MainViewModel : INotifyPropertyChanged
                 AddHistory("Настройки", value ? "Включен автозапуск сохраненной BAT-стратегии" : "Отключен автозапуск сохраненной BAT-стратегии");
             }
         }
+    }
+
+    public bool AutoUpdateSelfInBackground
+    {
+        get => _settings.AutoUpdateSelfInBackground;
+        set
+        {
+            if (_settings.AutoUpdateSelfInBackground != value)
+            {
+                _settings.AutoUpdateSelfInBackground = value;
+                _settingsService.SaveSettings(_settings);
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    private bool _hasSelfUpdate;
+    public bool HasSelfUpdate
+    {
+        get => _hasSelfUpdate;
+        set => SetField(ref _hasSelfUpdate, value);
+    }
+
+    private bool _isUpdatingSelf;
+    public bool IsUpdatingSelf
+    {
+        get => _isUpdatingSelf;
+        set => SetField(ref _isUpdatingSelf, value);
+    }
+
+    private string _selfUpdateButtonText = string.Empty;
+    public string SelfUpdateButtonText
+    {
+        get => _selfUpdateButtonText;
+        set => SetField(ref _selfUpdateButtonText, value);
     }
 
     public bool IsDarkTheme
@@ -567,6 +604,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand CheckAndInstallUpdateCommand { get; }
     public ICommand ToggleAdvancedModeCommand { get; }
     public ICommand ToggleThemeCommand { get; }
+    public ICommand UpdateSelfCommand { get; }
 
     // Stage 5: Execution Mode & Service Management Commands
     public ICommand LaunchBatCommand { get; }
@@ -643,6 +681,7 @@ public class MainViewModel : INotifyPropertyChanged
         CheckAndInstallUpdateCommand = new AsyncRelayCommand(CheckAndInstallUpdateAsync);
         ToggleAdvancedModeCommand = new RelayCommand(() => IsAdvancedMode = !IsAdvancedMode);
         ToggleThemeCommand = new RelayCommand(() => IsDarkTheme = !IsDarkTheme);
+        UpdateSelfCommand = new AsyncRelayCommand(() => UpdateSelfAsync(false), () => !IsUpdatingSelf);
         ZapretAU.App.Services.ThemeManager.ApplyTheme(_settings.IsDarkTheme);
 
         // Stage 5 commands
@@ -789,6 +828,7 @@ public class MainViewModel : INotifyPropertyChanged
                 await Task.Delay(TimeSpan.FromSeconds(3));
             }
             await CheckUpdatesAsync(isBackground: true);
+            await CheckSelfUpdateAsync();
         });
     }
 
@@ -1764,6 +1804,95 @@ public class MainViewModel : INotifyPropertyChanged
             $"Перезапустите стратегию или переустановите службу для применения изменений.",
             "YouTube WS (Zapret 2.0)", MessageBoxButton.OK, MessageBoxImage.Information);
         RefreshStatus();
+    }
+
+    private async Task CheckSelfUpdateAsync()
+    {
+        try
+        {
+            var res = await _selfUpdateService.CheckForSelfUpdateAsync(isLite: false);
+            if (!res.IsUpdateAvailable) return;
+
+            _selfUpdateInfo = res;
+            Application.Current?.Dispatcher?.Invoke(() =>
+            {
+                SelfUpdateButtonText = $"Обновить до v{res.LatestVersion}";
+                HasSelfUpdate = true;
+            });
+
+            if (AutoUpdateSelfInBackground)
+            {
+                await UpdateSelfAsync(silent: true);
+            }
+            else
+            {
+                _trayManager?.ShowNotification(
+                    "Доступно обновление Zapret-AU",
+                    $"Вышла новая версия v{res.LatestVersion}. Нажмите кнопку в шапке окна для обновления.");
+            }
+        }
+        catch
+        {
+            // Ignore self-update check errors in background
+        }
+    }
+
+    public async Task UpdateSelfAsync(bool silent)
+    {
+        if (_selfUpdateInfo == null || IsUpdatingSelf) return;
+
+        Application.Current?.Dispatcher?.Invoke(() =>
+        {
+            IsUpdatingSelf = true;
+            SelfUpdateButtonText = "Обновление...";
+            StatusMessage = $"Загрузка обновления Zapret-AU v{_selfUpdateInfo.LatestVersion}...";
+        });
+
+        try
+        {
+            var (ok, err) = await _selfUpdateService.DownloadAndApplySelfUpdateAsync(
+                _selfUpdateInfo,
+                restartMinimized: App.StartMinimized);
+
+            if (ok)
+            {
+                Application.Current?.Dispatcher?.Invoke(() => Application.Current.Shutdown());
+                return;
+            }
+
+            if (!silent)
+            {
+                Application.Current?.Dispatcher?.Invoke(() =>
+                    MessageBox.Show(
+                        $"Не удалось обновить Zapret-AU:\n{err}",
+                        "Ошибка самообновления",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error));
+            }
+        }
+        catch (Exception ex)
+        {
+            if (!silent)
+            {
+                Application.Current?.Dispatcher?.Invoke(() =>
+                    MessageBox.Show(
+                        $"Ошибка при обновлении Zapret-AU:\n{ex.Message}",
+                        "Ошибка самообновления",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error));
+            }
+        }
+        finally
+        {
+            Application.Current?.Dispatcher?.Invoke(() =>
+            {
+                IsUpdatingSelf = false;
+                if (_selfUpdateInfo != null)
+                {
+                    SelfUpdateButtonText = $"Обновить до v{_selfUpdateInfo.LatestVersion}";
+                }
+            });
+        }
     }
 
     private void ApplyDiscordFake()

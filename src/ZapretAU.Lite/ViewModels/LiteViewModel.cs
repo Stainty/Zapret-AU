@@ -20,6 +20,8 @@ public class LiteViewModel : INotifyPropertyChanged
     private readonly InstallationScanner _scanner = new();
     private readonly SettingsService _settingsService = new();
     private readonly WindowsAutoStartService _autoStartService = new("ZapretAU_Lite");
+    private readonly SelfUpdateService _selfUpdateService = new();
+    private SelfUpdateCheckResult? _selfUpdateInfo;
 
     private LiteTrayManager? _trayManager;
     private AppSettings _settings;
@@ -204,12 +206,48 @@ public class LiteViewModel : INotifyPropertyChanged
 
     public string LogToggleText => _isLogExpanded ? "Скрыть журнал" : "Журнал событий";
 
+    public bool AutoUpdateSelfInBackground
+    {
+        get => _settings.AutoUpdateSelfInBackground;
+        set
+        {
+            if (_settings.AutoUpdateSelfInBackground != value)
+            {
+                _settings.AutoUpdateSelfInBackground = value;
+                _settingsService.SaveSettings(_settings);
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    private bool _hasSelfUpdate;
+    public bool HasSelfUpdate
+    {
+        get => _hasSelfUpdate;
+        set => SetField(ref _hasSelfUpdate, value);
+    }
+
+    private bool _isUpdatingSelf;
+    public bool IsUpdatingSelf
+    {
+        get => _isUpdatingSelf;
+        set => SetField(ref _isUpdatingSelf, value);
+    }
+
+    private string _selfUpdateButtonText = string.Empty;
+    public string SelfUpdateButtonText
+    {
+        get => _selfUpdateButtonText;
+        set => SetField(ref _selfUpdateButtonText, value);
+    }
+
     public ICommand CheckUpdatesCommand { get; }
     public ICommand SyncIpSetCommand { get; }
     public ICommand BrowseFolderCommand { get; }
     public ICommand ToggleAutoUpdateCommand { get; }
     public ICommand ToggleThemeCommand { get; }
     public ICommand ToggleLogsCommand { get; }
+    public ICommand UpdateSelfCommand { get; }
 
     public LiteViewModel()
     {
@@ -222,6 +260,7 @@ public class LiteViewModel : INotifyPropertyChanged
         ToggleAutoUpdateCommand = new RelayCommand(() => IsAutoUpdateEnabled = !IsAutoUpdateEnabled);
         ToggleThemeCommand = new RelayCommand(() => IsDarkTheme = !IsDarkTheme);
         ToggleLogsCommand = new RelayCommand(() => IsLogExpanded = !IsLogExpanded);
+        UpdateSelfCommand = new AsyncRelayCommand(() => UpdateSelfAsync(false), () => !IsUpdatingSelf);
     }
 
     public void SetTrayManager(LiteTrayManager trayManager)
@@ -273,22 +312,25 @@ public class LiteViewModel : INotifyPropertyChanged
         await ResolveInstallationAsync();
 
         // Check updates strictly once at application startup (with safe background execution)
-        if (IsAutoUpdateEnabled && HasValidInstallation)
+        _ = Task.Run(async () =>
         {
-            _ = Task.Run(async () =>
+            if (App.StartMinimized)
             {
-                if (App.StartMinimized)
-                {
-                    // Delay network operations at Windows startup so network stack is fully initialized
-                    await Task.Delay(TimeSpan.FromSeconds(15));
-                }
-                else
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(3));
-                }
+                // Delay network operations at Windows startup so network stack is fully initialized
+                await Task.Delay(TimeSpan.FromSeconds(15));
+            }
+            else
+            {
+                await Task.Delay(TimeSpan.FromSeconds(3));
+            }
+
+            if (IsAutoUpdateEnabled && HasValidInstallation)
+            {
                 await CheckAndApplyUpdatesAsync(isBackground: true);
-            });
-        }
+            }
+
+            await CheckSelfUpdateAsync();
+        });
     }
 
     public async Task ResolveInstallationAsync()
@@ -615,6 +657,98 @@ public class LiteViewModel : INotifyPropertyChanged
         foreach (var entry in history.Take(25))
         {
             RecentLogs.Add(entry);
+        }
+    }
+
+    private async Task CheckSelfUpdateAsync()
+    {
+        try
+        {
+            var res = await _selfUpdateService.CheckForSelfUpdateAsync(isLite: true);
+            if (!res.IsUpdateAvailable) return;
+
+            _selfUpdateInfo = res;
+            Application.Current?.Dispatcher?.Invoke(() =>
+            {
+                SelfUpdateButtonText = $"Обновить до v{res.LatestVersion}";
+                HasSelfUpdate = true;
+            });
+
+            if (AutoUpdateSelfInBackground)
+            {
+                AddLog("Самообновление", $"Найдена новая версия Zapret-AU Lite v{res.LatestVersion}. Автоматическое обновление...");
+                await UpdateSelfAsync(silent: true);
+            }
+            else
+            {
+                _trayManager?.ShowNotification(
+                    "Доступно обновление Zapret-AU Lite",
+                    $"Вышла версия v{res.LatestVersion}. Нажмите кнопку в шапке окна для обновления.");
+            }
+        }
+        catch
+        {
+            // Ignore self-update check errors in background
+        }
+    }
+
+    public async Task UpdateSelfAsync(bool silent)
+    {
+        if (_selfUpdateInfo == null || IsUpdatingSelf) return;
+
+        Application.Current?.Dispatcher?.Invoke(() =>
+        {
+            IsUpdatingSelf = true;
+            SelfUpdateButtonText = "Обновление...";
+            LastOperationResult = $"Загрузка обновления Zapret-AU Lite v{_selfUpdateInfo.LatestVersion}...";
+        });
+
+        try
+        {
+            var (ok, err) = await _selfUpdateService.DownloadAndApplySelfUpdateAsync(
+                _selfUpdateInfo,
+                restartMinimized: App.StartMinimized);
+
+            if (ok)
+            {
+                Application.Current?.Dispatcher?.Invoke(() => Application.Current.Shutdown());
+                return;
+            }
+
+            AddLog("Самообновление", $"Ошибка: {err}", isError: true);
+            if (!silent)
+            {
+                Application.Current?.Dispatcher?.Invoke(() =>
+                    MessageBox.Show(
+                        $"Не удалось обновить Zapret-AU Lite:\n{err}",
+                        "Ошибка самообновления",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error));
+            }
+        }
+        catch (Exception ex)
+        {
+            AddLog("Самообновление", $"Ошибка: {ex.Message}", isError: true);
+            if (!silent)
+            {
+                Application.Current?.Dispatcher?.Invoke(() =>
+                    MessageBox.Show(
+                        $"Ошибка при обновлении Zapret-AU Lite:\n{ex.Message}",
+                        "Ошибка самообновления",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error));
+            }
+        }
+        finally
+        {
+            Application.Current?.Dispatcher?.Invoke(() =>
+            {
+                IsUpdatingSelf = false;
+                if (_selfUpdateInfo != null)
+                {
+                    SelfUpdateButtonText = $"Обновить до v{_selfUpdateInfo.LatestVersion}";
+                }
+            });
         }
     }
 
