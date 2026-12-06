@@ -439,6 +439,29 @@ public class MainViewModel : INotifyPropertyChanged
         _ => "Отключен"
     };
 
+    // Flowseal Control: YouTube WS (Zapret 2.0)
+    private string _youtubeWsMode = "ws-disorder";
+    public string YoutubeWsMode
+    {
+        get => _youtubeWsMode;
+        set
+        {
+            if (SetField(ref _youtubeWsMode, value))
+            {
+                OnPropertyChanged(nameof(YoutubeWsStatusDescription));
+            }
+        }
+    }
+
+    public string YoutubeWsStatusDescription => _youtubeWsMode.ToLowerInvariant() switch
+    {
+        "ws-disorder" => "Включён (ws-disorder — по умолчанию, улучшает прогрузку видео)",
+        "ws-disorder2" => "Включён (ws-disorder2 — альтернативные позиции разбиения)",
+        "ws-fake" => "Включён (ws-fake — отправка фейк-пакета + multidisorder)",
+        "disabled" => "Отключён (максимальная скорость, стандартный обход)",
+        _ => _youtubeWsMode
+    };
+
     // Flowseal Control: Active UDP Fakes
     public ObservableCollection<FakeFileInfo> AvailableFakes { get; } = new();
 
@@ -515,6 +538,7 @@ public class MainViewModel : INotifyPropertyChanged
 
     // Flowseal Control Commands
     public ICommand SaveGameFilterCommand { get; }
+    public ICommand SaveYoutubeWsCommand { get; }
     public ICommand ApplyDiscordFakeCommand { get; }
     public ICommand ApplyGameFakeCommand { get; }
     public ICommand RefreshFakesCommand { get; }
@@ -633,6 +657,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         // Flowseal Control commands
         SaveGameFilterCommand = new RelayCommand(SaveGameFilter);
+        SaveYoutubeWsCommand = new RelayCommand(SaveYoutubeWs);
         ApplyDiscordFakeCommand = new RelayCommand(ApplyDiscordFake);
         ApplyGameFakeCommand = new RelayCommand(ApplyGameFake);
         RefreshFakesCommand = new RelayCommand(RefreshFakes);
@@ -1674,6 +1699,11 @@ public class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(GameFilterUdpRange));
         OnPropertyChanged(nameof(GameFilterStatusDescription));
 
+        // 1.5. YouTube WS (Zapret 2.0)
+        _youtubeWsMode = _flowsealControlService.GetYoutubeWsMode(path);
+        OnPropertyChanged(nameof(YoutubeWsMode));
+        OnPropertyChanged(nameof(YoutubeWsStatusDescription));
+
         // 2. Fakes
         RefreshFakes();
 
@@ -1720,6 +1750,19 @@ public class MainViewModel : INotifyPropertyChanged
             $"• UDP порты: {GameFilterUdpRange}\n\n" +
             $"Перезапустите стратегию или службу для применения изменений.",
             "Игровой фильтр", MessageBoxButton.OK, MessageBoxImage.Information);
+        RefreshStatus();
+    }
+
+    private void SaveYoutubeWs()
+    {
+        if (_selectedInstallation == null) return;
+        _flowsealControlService.SaveYoutubeWsMode(_selectedInstallation.FolderPath, YoutubeWsMode);
+        AddHistory("YouTube WS", $"Сохранен режим: {YoutubeWsMode}");
+        MessageBox.Show(
+            $"Настройки YouTube WS успешно сохранены в utils\\youtube_ws.enabled!\n\n" +
+            $"• Режим: {YoutubeWsStatusDescription}\n\n" +
+            $"Перезапустите стратегию или переустановите службу для применения изменений.",
+            "YouTube WS (Zapret 2.0)", MessageBoxButton.OK, MessageBoxImage.Information);
         RefreshStatus();
     }
 

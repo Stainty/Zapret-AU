@@ -188,6 +188,52 @@ public class FlowsealControlService
 
     #endregion
 
+    #region 3.5. YouTube WS (utils\youtube_ws.enabled)
+
+    public string GetYoutubeWsMode(string zapretPath)
+    {
+        var flagFile = Path.Combine(zapretPath, "utils", "youtube_ws.enabled");
+        if (!File.Exists(flagFile))
+        {
+            return "ws-disorder";
+        }
+
+        try
+        {
+            foreach (var rawLine in File.ReadAllLines(flagFile))
+            {
+                var line = rawLine.Trim();
+                if (line.StartsWith("mode=", StringComparison.OrdinalIgnoreCase))
+                {
+                    var val = line.Substring(5).Trim().ToLowerInvariant();
+                    if (val is "disabled" or "ws-fake" or "ws-disorder" or "ws-disorder2")
+                        return val;
+                }
+            }
+        }
+        catch
+        {
+            // fallback
+        }
+
+        return "ws-disorder";
+    }
+
+    public void SaveYoutubeWsMode(string zapretPath, string mode)
+    {
+        var utilsDir = Path.Combine(zapretPath, "utils");
+        Directory.CreateDirectory(utilsDir);
+        var flagFile = Path.Combine(utilsDir, "youtube_ws.enabled");
+        var normalized = (mode ?? "ws-disorder").Trim().ToLowerInvariant();
+        if (normalized is not ("disabled" or "ws-fake" or "ws-disorder" or "ws-disorder2"))
+        {
+            normalized = "ws-disorder";
+        }
+        File.WriteAllText(flagFile, $"mode={normalized}\r\n", new UTF8Encoding(false));
+    }
+
+    #endregion
+
     #region 4. IPSet Filter Mode (lists\ipset-all.txt)
 
     public string GetIpSetFilterMode(string zapretPath)
@@ -471,6 +517,8 @@ public class FlowsealControlService
             CheckServiceExists("SmartByte", conflictList);
             CheckServiceExists("GoodbyeDPI", conflictList);
             CheckServiceExists("discordfix_zapret", conflictList);
+            CheckServiceExists("winws1", conflictList);
+            CheckServiceExists("winws2", conflictList);
 
             if (conflictList.Count > 0)
             {
@@ -570,7 +618,7 @@ public class FlowsealControlService
                     {
                         Title = "Зависший драйвер WinDivert",
                         Severity = DiagnosticSeverity.Warning,
-                        Message = "winws.exe не запущен, однако драйвер WinDivert остался активным в ядре.",
+                        Message = "winws.exe / winws2.exe не запущен, однако драйвер WinDivert остался активным в ядре.",
                         Recommendation = "Нажмите «Удалить конфликтные службы» для очистки драйвера WinDivert."
                     });
                 }
@@ -756,7 +804,7 @@ public class FlowsealControlService
 
     public int RemoveConflictingServices()
     {
-        var servicesToRemove = new[] { "GoodbyeDPI", "discordfix_zapret", "WinDivert", "WinDivert14" };
+        var servicesToRemove = new[] { "GoodbyeDPI", "discordfix_zapret", "winws1", "winws2", "WinDivert", "WinDivert14" };
         var removed = 0;
         foreach (var s in servicesToRemove)
         {
