@@ -42,7 +42,7 @@ public class SelfUpdateService
     public static string GetCurrentVersion()
     {
         var ver = Assembly.GetEntryAssembly()?.GetName().Version;
-        if (ver == null) return "2.0.0";
+        if (ver == null) return "1.2.0";
         return $"{ver.Major}.{ver.Minor}.{Math.Max(0, ver.Build)}";
     }
 
