@@ -804,7 +804,7 @@
                                     <StackPanel>
                                         <TextBlock Text="YouTube WS (youtube_ws.enabled)" Style="{StaticResource SectionTitleStyle}"/>
                                         <TextBlock Text="{Binding YoutubeWsStatusDescription}" FontSize="11" Foreground="#0284C7" Margin="0,0,0,6" TextWrapping="Wrap"/>
-                                        <TextBlock Text="Профиль wssize для googlevideo (Zapret 2.0): помогает при зависании загрузки видео ценой снижения скорости." FontSize="10.5" Foreground="{DynamicResource ThemeMutedForegroundBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                                        <TextBlock Text="Профиль wssize для googlevideo (Zapret 2.0): помогает при зависании загрузки видео ценой снижения скорости." Style="{StaticResource LabelStyle}" FontSize="11" Margin="0,0,0,10" TextWrapping="Wrap"/>
 
                                         <TextBlock Text="Режим YouTube WS:" Style="{StaticResource LabelStyle}"/>
                                         <ComboBox SelectedValue="{Binding YoutubeWsMode, Mode=TwoWay}" SelectedValuePath="Tag" Height="32" Margin="0,0,0,12" FontSize="11.5">
